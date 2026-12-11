@@ -33,7 +33,6 @@ export interface UserInfo {
 	email?: string
 	username?: string
 	user_image?: string
-	open_to?: 'Work' | 'Hiring' | string
 }
 
 export type DoctypePermissionType = 'read' | 'write' | 'create' | 'delete'

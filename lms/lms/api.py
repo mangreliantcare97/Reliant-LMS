@@ -1206,7 +1206,7 @@ def get_certified_participant_details(member: str):
 	details = frappe.db.get_value(
 		"User",
 		member,
-		["full_name", "user_image", "username", "creation", "headline", "open_to"],
+		["full_name", "user_image", "username", "creation", "headline"],
 		as_dict=1,
 	)
 	details["certificate_count"] = count
@@ -1241,10 +1241,6 @@ def get_certification_query(filters: dict = None):
 				else:
 					pattern = f"%{cstr(value)}%"
 				query = query.where(Certificate.member_name.like(pattern))
-			if field == "open_to_work":
-				query = query.where(User.open_to == "Work")
-			if field == "hiring":
-				query = query.where(User.open_to == "Hiring")
 	return query
 
 
@@ -3341,7 +3337,6 @@ def get_profile_details(username: str):
 			"headline",
 			"language",
 			"cover_image",
-			"open_to",
 			"linkedin",
 		],
 		as_dict=True,

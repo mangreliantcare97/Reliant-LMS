@@ -27,7 +27,6 @@
 					<ProfileAvatar
 						:image="profile.data.user_image"
 						:full-name="profile.data.full_name"
-						:open-to="profile.data.open_to"
 					/>
 				</div>
 				<div

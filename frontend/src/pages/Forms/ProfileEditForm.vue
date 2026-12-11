@@ -31,17 +31,6 @@
 					<FormControl v-model="profile.linkedin" :label="__('LinkedIn ID')" />
 				</div>
 				<div class="space-y-4">
-					<FormControl
-						v-model="profile.open_to"
-						type="select"
-						:options="[
-							{ label: '', value: '' },
-							{ label: __('Work'), value: 'Work' },
-							{ label: __('Hiring'), value: 'Hiring' },
-						]"
-						:label="__('Open to')"
-						:placeholder="__('Looking for new work or hiring talent?')"
-					/>
 					<Link
 						:label="__('Language')"
 						v-model="profile.language"
@@ -133,7 +122,6 @@ const profile = reactive({
 	language: '',
 	bio: '',
 	image: '',
-	open_to: '',
 	linkedin: '',
 })
 

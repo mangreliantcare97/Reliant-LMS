@@ -28,13 +28,6 @@
 			"label": "Cover Image"
 		},
 		{
-			"fieldname": "open_to",
-			"fieldtype": "Select",
-			"insert_after": "verify_terms",
-			"label": "Open to",
-			"options": "\nWork\nHiring"
-		},
-		{
 			"fieldname": "linkedin",
 			"fieldtype": "Data",
 			"insert_after": "mobile_no",

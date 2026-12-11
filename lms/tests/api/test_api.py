@@ -36,26 +36,6 @@ class TestLMSAPI(BaseTestUtils):
 		certified_participants_no_match = get_certified_participants(filters=filters)
 		self.assertEqual(len(certified_participants_no_match), 0)
 
-	def test_certified_participants_with_open_to_work(self):
-		filters = {"open_to_work": 1}
-		certified_participants_open_to_work = get_certified_participants(filters=filters)
-		self.assertEqual(len(certified_participants_open_to_work), 0)
-
-		frappe.db.set_value("User", self.student1.email, "open_to", "Work")
-		certified_participants_open_to_work = get_certified_participants(filters=filters)
-		self.assertEqual(len(certified_participants_open_to_work), 1)
-		frappe.db.set_value("User", self.student1.email, "open_to", "")
-
-	def test_certified_participants_with_open_to_hiring(self):
-		filters = {"hiring": 1}
-		certified_participants_hiring = get_certified_participants(filters=filters)
-		self.assertEqual(len(certified_participants_hiring), 0)
-
-		frappe.db.set_value("User", self.student1.email, "open_to", "Hiring")
-		certified_participants_hiring = get_certified_participants(filters=filters)
-		self.assertEqual(len(certified_participants_hiring), 1)
-		frappe.db.set_value("User", self.student1.email, "open_to", "")
-
 	def test_course_assessment_progress(self):
 		progress = get_course_assessment_progress(self.course.name, self.student1.name)
 		progress = frappe._dict(progress)

@@ -11,7 +11,6 @@ USER_FIELDS = {
 	"verify_terms",
 	"user_category",
 	"cover_image",
-	"open_to",
 	"linkedin",
 	"github",
 	"twitter",
@@ -31,6 +30,7 @@ USER_FIELDS = {
 	"city",
 	"college",
 	"branch",
+	"signup_pending",
 }
 
 SEEDED = {
