@@ -561,7 +561,7 @@ import {
 	onBeforeUnmount,
 	nextTick,
 } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { onBeforeRouteUpdate, useRouter, useRoute } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import {
 	getEditorTools,
@@ -1180,10 +1180,16 @@ const lessonIsComplete = computed(
 		Boolean(lesson.data?.progress) ||
 		(!!completedLesson.value && completedLesson.value === lesson.data?.name)
 )
-// The hold lasts only while the clock is still running: once it is done the
-// learner has waited long enough, whether or not the save has answered yet.
+// A lesson held back is red, so the hold is not a mystery: either an enforced
+// video that is still unwatched, which has no countdown to run, or a wait the
+// learner tried to cut short. The wait only lasts while the clock is running.
+const videoHeld = computed(
+	() => completionHeld.value && !lessonIsComplete.value
+)
 const nextHeld = computed(
-	() => nextRefused.value && !lessonIsComplete.value && dwellLeft.value > 0
+	() =>
+		!lessonIsComplete.value &&
+		(videoHeld.value || (nextRefused.value && dwellLeft.value > 0))
 )
 const settings = computed(() => settingsStore.settings?.data ?? {})
 // The assessments this lesson's own content carries. A rule can only hold a
@@ -1229,18 +1235,20 @@ const completionBlocker = computed(() => {
 const completionHint = computed(() => {
 	if (!lesson.data?.membership) return ''
 	if (lessonIsComplete.value) return __('Lesson complete')
-	if (nextHeld.value)
-		return __('Wait {0}s to complete this lesson').format(dwellLeft.value)
+	// First: a video that is still unwatched clears the dwell clock, so showing
+	// its frozen number would read as a wait that never ends.
 	if (completionHeld.value)
 		return __('Watch the video to the end to complete this lesson.')
+	if (nextHeld.value)
+		return __('Wait {0}s to complete this lesson').format(dwellLeft.value)
 	if (completionBlocker.value) return completionBlocker.value
 	if (!dwellSeconds.value || dwellLeft.value <= 0) return ''
 	return __('Completes automatically in {0}s').format(dwellLeft.value)
 })
 const completionIcon = computed(() => {
 	if (lessonIsComplete.value) return 'lucide-circle-check text-ink-green-8'
+	if (completionHeld.value) return 'lucide-monitor-play text-ink-red-7'
 	if (nextHeld.value) return 'lucide-circle-alert text-ink-red-7'
-	if (completionHeld.value) return 'lucide-monitor-play text-ink-gray-6'
 	if (completionBlocker.value) return 'lucide-circle-help text-ink-gray-6'
 	return 'lucide-clock text-ink-gray-6'
 })
@@ -1365,7 +1373,9 @@ const goPrev = () => {
 const onBlockNext = () => goNext()
 const onBlockOpen = (event: Event) => {
 	const number = (event as CustomEvent<string>).detail
-	if (number) goToLessonNumber(number)
+	// A block's Finish summary names a lesson by its number, so it takes the
+	// same hold as Next and the sidebar instead of being a way around the wait.
+	if (number && !refusesEarlyJump(number)) goToLessonNumber(number)
 }
 onMounted(() => {
 	window.addEventListener('lms:lesson-next', onBlockNext)
@@ -1377,15 +1387,40 @@ onBeforeUnmount(() => {
 	lessonNav.offered = false
 })
 
-// Pressing Next before the lesson's completion time keeps the learner here and
-// turns the hint red, so the wait is not a mystery. Answers false when the click
-// should go through.
-const refuseNextBeforeCompletion = (): boolean => {
-	if (!hasNext.value || lessonIsComplete.value) return false
+// A lesson ahead of this one stays shut while this one still owes its video or
+// its completion time, and the hint turns red so the hold is not a mystery.
+// Answers false for the current lesson, one already behind the learner, and any
+// lesson once nothing is owed.
+const refusesEarlyJump = (target: string): boolean => {
+	// A locked lesson's countdown is the page's own way out: never hold that.
+	if (lesson.data?.locked) return false
+	if (target === `${props.chapterNumber}-${props.lessonNumber}`) return false
+	const targetIndex = lessonNumbers.value.indexOf(target)
+	if (targetIndex < 0 || targetIndex <= currentIndex.value) return false
+	if (lessonIsComplete.value) return false
+	// An enforced video that is still unwatched holds the learner here too. It
+	// clears the dwell clock, so the hint names the video in red instead of a
+	// countdown, and the hold lasts until the video reaches its end.
+	if (completionHeld.value) return true
 	if (!dwellSeconds.value || dwellLeft.value <= 0) return false
 	nextRefused.value = true
 	return true
 }
+
+const refuseNextBeforeCompletion = (): boolean =>
+	hasNext.value && refusesEarlyJump(lessonNumbers.value[currentIndex.value + 1])
+
+// The sidebar's lesson rows are links around this page, and they only change
+// the params of this same route record, so the rule sits on the update rather
+// than on leaving the route.
+onBeforeRouteUpdate((to) => {
+	if (to.name !== 'Lesson') return true
+	if (to.params.courseName && to.params.courseName !== props.courseName)
+		return true
+	return !refusesEarlyJump(
+		`${to.params.chapterNumber}-${to.params.lessonNumber}`
+	)
+})
 
 const goNext = () => {
 	// The mobile pager is driven by the outline, so it needs the outline-derived

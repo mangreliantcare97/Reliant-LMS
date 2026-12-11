@@ -14,6 +14,7 @@ const pushMock = vi.hoisted(() => vi.fn())
 const replaceMock = vi.hoisted(() => vi.fn())
 const socketOnMock = vi.hoisted(() => vi.fn())
 const socketOffMock = vi.hoisted(() => vi.fn())
+const routeUpdateMock = vi.hoisted(() => vi.fn())
 const created = vi.hoisted(() => ({ list: [] as any[] }))
 const settingsData = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
 const stub = vi.hoisted(() => (name: string) => ({
@@ -27,6 +28,7 @@ vi.mock('vue-router', () => ({
 		query: {},
 	}),
 	useRouter: () => ({ push: pushMock, replace: replaceMock }),
+	onBeforeRouteUpdate: routeUpdateMock,
 }))
 
 vi.mock('frappe-ui', async () => {
@@ -206,6 +208,7 @@ beforeEach(() => {
 	replaceMock.mockReset()
 	socketOnMock.mockReset()
 	socketOffMock.mockReset()
+	routeUpdateMock.mockReset()
 })
 
 afterEach(() => {
@@ -583,6 +586,94 @@ describe('Lesson.vue completion hint', () => {
 		}
 	})
 
+	it('holds a jump to a later lesson from the sidebar too', async () => {
+		vi.useFakeTimers()
+		try {
+			settingsData.current = { lesson_dwell_time: 5 }
+			wrapper = await mountLesson({ chapterNumber: '1', lessonNumber: '2' })
+			findResource('lms.lms.utils.get_course_outline').data = [
+				{
+					name: 'CH-1',
+					lessons: [
+						{ name: 'L1', number: '1-1', locked: 0 },
+						{ name: 'L2', number: '1-2', locked: 0 },
+						{ name: 'L3', number: '1-3', locked: 0 },
+					],
+				},
+			]
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				name: 'L2',
+				membership: { progress: 0 },
+			}
+			await flushPromises()
+
+			// The sidebar rows only change this route's params, so the rule is an update guard.
+			const guard =
+				routeUpdateMock.mock.calls[routeUpdateMock.mock.calls.length - 1][0]
+			const goTo = (lessonNumber: string, courseName = 'COURSE-1') =>
+				guard({
+					name: 'Lesson',
+					params: { courseName, chapterNumber: '1', lessonNumber },
+				})
+
+			expect(goTo('3')).toBe(false)
+			await flushPromises()
+			expect(hintText(wrapper)).toBe('Wait 5s to complete this lesson')
+
+			// Backwards, the lesson itself, another course and another page stay open.
+			expect(goTo('1')).toBe(true)
+			expect(goTo('2')).toBe(true)
+			expect(goTo('3', 'OTHER-COURSE')).toBe(true)
+			expect(
+				guard({ name: 'CourseDetail', params: { courseName: 'COURSE-1' } })
+			).toBe(true)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('holds a lesson a block asks to open until the completion time passes', async () => {
+		vi.useFakeTimers()
+		try {
+			settingsData.current = { lesson_dwell_time: 5 }
+			wrapper = await mountLesson()
+			findResource('lms.lms.utils.get_course_outline').data = [
+				{
+					name: 'CH-1',
+					lessons: [
+						{ name: 'L1', number: '1-1', locked: 0 },
+						{ name: 'L2', number: '1-2', locked: 0 },
+					],
+				},
+			]
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				membership: { progress: 0 },
+			}
+			await flushPromises()
+
+			// The Finish summary in an AI lesson's block dispatches the number.
+			window.dispatchEvent(
+				new CustomEvent('lms:lesson-open', { detail: '1-2' })
+			)
+			await flushPromises()
+			expect(pushMock).not.toHaveBeenCalled()
+			expect(hintText(wrapper)).toBe('Wait 5s to complete this lesson')
+
+			// Once the clock has run out the same request opens the lesson.
+			vi.advanceTimersByTime(5000)
+			await flushPromises()
+			window.dispatchEvent(
+				new CustomEvent('lms:lesson-open', { detail: '1-2' })
+			)
+			await flushPromises()
+			expect(pushMock).toHaveBeenCalledTimes(1)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
 	it('names the video an enforced lesson is still waiting for', async () => {
 		settingsData.current = {
 			lesson_dwell_time: 5,
@@ -600,6 +691,70 @@ describe('Lesson.vue completion hint', () => {
 		expect(hintText(wrapper)).toBe(
 			'Watch the video to the end to complete this lesson.'
 		)
+	})
+
+	it('holds Next on a video lesson, naming the video in red', async () => {
+		settingsData.current = {
+			lesson_dwell_time: 5,
+			enforce_video_completion: 1,
+		}
+		document.body.append(document.createElement('video'))
+		wrapper = await mountLesson({ chapterNumber: '1', lessonNumber: '2' })
+		findResource('lms.lms.utils.get_course_outline').data = [
+			{
+				name: 'CH-1',
+				lessons: [
+					{ name: 'L1', number: '1-1', locked: 0 },
+					{ name: 'L2', number: '1-2', locked: 0 },
+					{ name: 'L3', number: '1-3', locked: 0 },
+				],
+			},
+		]
+		findResource('lms.lms.utils.get_lesson').data = {
+			...baseLesson,
+			name: 'L2',
+			membership: { progress: 0 },
+		}
+		await flushPromises()
+
+		// The video hold cleared the dwell clock, so the pill names the video and
+		// is red from the start instead of counting a wait that cannot run.
+		let hint = wrapper.get('[data-testid="completion-hint"]')
+		expect(hint.text()).toBe(
+			'Watch the video to the end to complete this lesson.'
+		)
+		expect(hint.classes()).toContain('bg-surface-red-2')
+		expect(hint.attributes('role')).toBe('alert')
+
+		;(wrapper.vm as any).goNext()
+		await flushPromises()
+		expect(pushMock).not.toHaveBeenCalled()
+
+		// The sidebar asks the same question, and gets the same answer.
+		const guard =
+			routeUpdateMock.mock.calls[routeUpdateMock.mock.calls.length - 1][0]
+		expect(
+			guard({
+				name: 'Lesson',
+				params: { courseName: 'COURSE-1', chapterNumber: '1', lessonNumber: '3' },
+			})
+		).toBe(false)
+		await flushPromises()
+		hint = wrapper.get('[data-testid="completion-hint"]')
+		expect(hint.text()).toBe(
+			'Watch the video to the end to complete this lesson.'
+		)
+
+		// Watching to the end releases the hold, and Next goes through.
+		findResource(
+			'lms.lms.doctype.course_lesson.course_lesson.save_progress'
+		).data = 40
+		;(wrapper.vm as any).markProgress()
+		await flushPromises()
+		expect(hintText(wrapper)).toBe('Lesson complete')
+		;(wrapper.vm as any).goNext()
+		await flushPromises()
+		expect(pushMock).toHaveBeenCalledTimes(1)
 	})
 
 	it('names the quiz a declined save is waiting for', async () => {
