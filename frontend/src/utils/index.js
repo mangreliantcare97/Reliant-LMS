@@ -28,6 +28,7 @@ import {
 } from '@/utils/blockTunes/clipboardTunes'
 import dayjs from '@/utils/dayjs'
 import { SafeEmbed } from '@/utils/safeEmbed'
+import { canSeeFlowEntry } from '@/utils/flowEntry'
 import LessonImage from '@/utils/lessonImage'
 import Table from '@editorjs/table'
 import DOMPurify from 'dompurify'
@@ -449,9 +450,8 @@ const getSidebarItems = (forMobile = false) => {
 					icon: markRaw(FlowIcon),
 					action: 'flow',
 					shortcut: 'Mod+I',
-					condition: () => {
-						return userResource?.data?.can_use_flow
-					},
+					// Staff only: a learner's sidebar has no place for it.
+					condition: () => canSeeFlowEntry(userResource?.data),
 				},
 			],
 		},

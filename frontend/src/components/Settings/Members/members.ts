@@ -34,8 +34,12 @@ const ROLE_LABELS: Record<string, () => string> = {
 	'Batch Evaluator': () => __('Evaluator'),
 }
 
+/** The filter value that lists sign-ups nobody has activated yet. */
+export const PENDING_APPROVAL = 'Pending'
+
 export const roleOptions = (): SelectOption[] => [
 	{ label: __('All'), value: 'All' },
+	{ label: __('Pending approval'), value: PENDING_APPROVAL },
 	...Object.entries(ROLE_LABELS).map(([value, label]) => ({
 		label: label(),
 		value,
@@ -100,6 +104,8 @@ export interface MemberRowActions {
 	/** The member's own page, which is not a settings page. */
 	profile: (row: SettingsListRow) => void
 	remove: (row: SettingsListRow) => void
+	/** Let a sign-up in: the account stays disabled until someone does. */
+	approve: (row: SettingsListRow) => void
 }
 
 export const memberColumns = (
@@ -123,9 +129,19 @@ export const memberColumns = (
 		key: 'actions',
 		type: 'actions',
 		ariaLabel: (row) => __('Actions for {0}').format(row.full_name),
-		// Editing is what a row click does now, so the menu carries the two
-		// things a click cannot: the person's public profile, and deletion.
+		// Editing is what a row click does now, so the menu carries the things a
+		// click cannot: activation for a sign-up, the person's public profile, and
+		// deletion.
 		options: (row) => [
+			...(row.enabled
+				? []
+				: [
+						{
+							label: __('Activate account'),
+							icon: 'lucide-user-check',
+							onClick: () => actions.approve(row),
+						},
+				  ]),
 			{
 				label: __('Go to Profile'),
 				icon: 'lucide-user',

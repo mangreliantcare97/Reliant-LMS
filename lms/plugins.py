@@ -148,7 +148,6 @@ def pdf_renderer(src):
 
 
 def show_custom_signup():
-	settings = frappe.get_single("LMS Settings")
-	if settings.custom_signup_content or settings.user_category:
-		return "lms/templates/signup-form.html"
-	return "frappe/templates/signup.html"
+	# Always the LMS form, not frappe's: this one asks the learner for a password.
+	# Staff activate the account, so no confirmation link has to be mailed.
+	return "lms/templates/signup-form.html"

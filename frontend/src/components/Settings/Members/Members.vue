@@ -23,6 +23,10 @@
 					{{ __('{0} admins').format(adminCount) }}
 					<span aria-hidden="true">·</span>
 					{{ __('{0} users').format(totalCount) }}
+					<template v-if="pendingCount">
+						<span aria-hidden="true">·</span>
+						{{ __('{0} pending').format(pendingCount) }}
+					</template>
 				</div>
 				<Select
 					v-model="role"
@@ -38,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { Select, createResource } from 'frappe-ui'
+import { Select, call, createResource, toast } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import MemberForm from '@/components/Settings/Members/MemberForm.vue'
@@ -48,6 +52,7 @@ import {
 	MEMBERS_METHOD,
 	confirmMemberDeletion,
 	memberColumns,
+	memberError,
 	roleOptions,
 } from '@/components/Settings/Members/members'
 import { useSettingsMethodResource } from '@/composables/useSettingsListResource'
@@ -90,6 +95,7 @@ const stats = createResource({
 
 const adminCount = computed(() => stats.data?.roles?.Moderator ?? 0)
 const totalCount = computed(() => stats.data?.total ?? 0)
+const pendingCount = computed(() => stats.data?.pending ?? 0)
 
 // The role goes to the server, so what is on screen was fetched under the old
 // one and none of it can be kept.
@@ -109,9 +115,22 @@ const openProfile = (row: SettingsListRow) => {
 	router.push({ name: 'Profile', params: { username: row.username } })
 }
 
+// A sign-up's account is created disabled; this is the staff side of letting it in.
+const approve = (row: SettingsListRow) =>
+	call('lms.lms.user.approve_signup', { user: row.name })
+		.then(() => {
+			toast.success(__('{0} can now sign in.').format(row.full_name))
+			list.reload()
+			stats.reload()
+		})
+		.catch((error) =>
+			toast.error(memberError(error, __('Unable to activate the account')))
+		)
+
 const columns = memberColumns({
 	profile: openProfile,
 	remove: (row) => confirmMemberDeletion(row, () => list.reload()),
+	approve,
 })
 
 const openForm = (row: SettingsListRow | null) => {

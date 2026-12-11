@@ -162,6 +162,16 @@
 			"insert_after": "college",
 			"label": "Branch",
 			"translatable": 1
+		},
+		{
+			"default": "0",
+			"fieldname": "signup_pending",
+			"fieldtype": "Check",
+			"hidden": 1,
+			"insert_after": "enabled",
+			"label": "Signup Pending",
+			"no_copy": 1,
+			"read_only": 1
 		}
 	],
 	"Communication": [

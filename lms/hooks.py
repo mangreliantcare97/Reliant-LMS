@@ -217,7 +217,10 @@ doc_events = {
 	"LMS Program Course": {"validate": CHILD_ROW_MOVE_GATE},
 	"LMS Program Member": {"validate": CHILD_ROW_MOVE_GATE},
 	"User": {
-		"validate": "lms.lms.user.validate_username_duplicates",
+		"validate": [
+			"lms.lms.user.validate_username_duplicates",
+			"lms.lms.user.keep_privilege_fields_to_staff",
+		],
 		"before_insert": "lms.lms.user.add_lms_student_role",
 	},
 	# Product events for Pulse: one per step a site takes (see lms.lms.telemetry).
@@ -273,6 +276,9 @@ override_whitelisted_methods = {
 	# The framework's setup password step saves through this, which also asks on Frappe Cloud v2
 	# and sites with email login links; drop it once the framework's own check does.
 	"frappe.core.doctype.user.user.set_first_password": "lms.lms.onboarding.set_first_password",
+	# A sign-up makes an account that stays disabled until a staff member activates it.
+	# Frappe's own sign-up page posts to its own method, so that is pointed here too.
+	"frappe.core.doctype.user.user.sign_up": "lms.lms.user.framework_sign_up",
 }
 #
 # each overriding function accepts a `data` argument;

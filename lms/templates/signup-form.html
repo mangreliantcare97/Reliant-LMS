@@ -27,6 +27,20 @@
                 placeholder="{{ _('jane@example.com') }}" required autocomplete="email">
             <p class="field-error text-base text-ink-red-8 mb-0"></p>
         </div>
+        <div class="form-group flex flex-col items-start gap-1.5 mb-0">
+            <label class="text-base text-ink-gray-6 w-full mb-0" for="signup_password">{{ _("Password") }} <span class="text-ink-red-5 select-none" aria-hidden="true">*</span></label>
+            <input type="password" id="signup_password" class="form-control"
+                placeholder="{{ _('At least 8 characters') }}" required minlength="8"
+                autocomplete="new-password">
+            <p class="field-error text-base text-ink-red-8 mb-0"></p>
+        </div>
+        <div class="form-group flex flex-col items-start gap-1.5 mb-0">
+            <label class="text-base text-ink-gray-6 w-full mb-0" for="signup_confirm_password">{{ _("Confirm Password") }} <span class="text-ink-red-5 select-none" aria-hidden="true">*</span></label>
+            <input type="password" id="signup_confirm_password" class="form-control"
+                placeholder="{{ _('Repeat your password') }}" required minlength="8"
+                autocomplete="new-password">
+            <p class="field-error text-base text-ink-red-8 mb-0"></p>
+        </div>
 
         {% if user_category %}
         <div class="form-group flex flex-col items-start gap-1.5 mb-0">
@@ -93,7 +107,7 @@
             clear_field_error("user_category");
         });
 
-        $("#signup_fullname, #signup_email").on("input", () => {
+        $("#signup_fullname, #signup_email, #signup_password, #signup_confirm_password").on("input", () => {
             toggle_signup_button();
         });
 
@@ -113,7 +127,10 @@
     }
 
     const toggle_signup_button = () => {
-        const filled = ($("#signup_fullname").val() || "").trim() && ($("#signup_email").val() || "").trim();
+        const filled = ($("#signup_fullname").val() || "").trim()
+            && ($("#signup_email").val() || "").trim()
+            && ($("#signup_password").val() || "")
+            && ($("#signup_confirm_password").val() || "");
         $(".signup-form .btn-signup").prop("disabled", !filled);
     }
 
@@ -137,6 +154,8 @@
         const email = ($("#signup_email").val() || "").trim();
         const full_name = frappe.utils.xss_sanitise(($("#signup_fullname").val() || "").trim());
         const user_category = $("#user_category").length ? $("#user_category").val() : "";
+        const password = $("#signup_password").val() || "";
+        const confirm_password = $("#signup_confirm_password").val() || "";
 
         if (!full_name) {
             login.show_field_error("signup_fullname", {{ _("Full name is required.") | tojson }});
@@ -145,6 +164,16 @@
 
         if (!email || !validate_email(email)) {
             login.show_field_error("signup_email", {{ _("Please enter a valid email.") | tojson }});
+            return false;
+        }
+
+        if (password.length < 8) {
+            login.show_field_error("signup_password", {{ _("Use at least 8 characters.") | tojson }});
+            return false;
+        }
+
+        if (password !== confirm_password) {
+            login.show_field_error("signup_confirm_password", {{ _("Passwords do not match.") | tojson }});
             return false;
         }
 
@@ -163,6 +192,7 @@
             args: {
                 "email": email,
                 "full_name": full_name,
+                "password": password,
                 "verify_terms": $("#signup-terms").prop("checked") ? 1 : 0,
                 "user_category": user_category
             },

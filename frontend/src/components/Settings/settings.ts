@@ -5,6 +5,10 @@ import {
 	invitesSettingsPage,
 	membersSettingsPage,
 } from '@/components/Settings/Members/members'
+import {
+	canApproveSignups,
+	pendingApprovalsSettingsPage,
+} from '@/components/Settings/Members/pendingApprovals'
 import { emailAccountsPage } from '@/components/Settings/EmailAccount/emailAccounts'
 import { emailTemplateSettingsPage } from '@/components/Settings/EmailTemplate/emailTemplate'
 import { sidebarSettingsPage } from '@/components/Settings/Sidebar/sidebar'
@@ -319,6 +323,18 @@ export const settingsTree: SettingsGroup[] = [
 				slug: 'invites',
 				icon: 'lucide-mail',
 				page: invitesSettingsPage,
+			},
+		],
+	},
+	{
+		label: __('Members'),
+		audience: canApproveSignups,
+		items: [
+			{
+				label: __('Pending approvals'),
+				slug: 'pending-approvals',
+				icon: 'lucide-user-check',
+				page: pendingApprovalsSettingsPage,
 			},
 		],
 	},

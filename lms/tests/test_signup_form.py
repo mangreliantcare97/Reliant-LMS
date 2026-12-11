@@ -82,9 +82,17 @@ class TestSignupForm(UnitTestCase):
 		# Regression: the button stayed grey with no hint which fields it waits on
 		# (#3012, fixed in #3051).
 		soup = BeautifulSoup(self.render(), "html.parser")
-		for field in ("signup_fullname", "signup_email"):
+		for field in ("signup_fullname", "signup_email", "signup_password", "signup_confirm_password"):
 			marker = soup.select_one(f'label[for="{field}"] span[aria-hidden="true"]')
 			self.assertEqual(marker.text, "*")
+
+	def test_the_form_asks_for_a_password(self):
+		"""Staff activation takes the place of a confirmation link, so the learner
+		sets the password here instead of being mailed one."""
+		soup = BeautifulSoup(self.render(), "html.parser")
+		for field in ("signup_password", "signup_confirm_password"):
+			self.assertEqual(soup.select_one(f'input#{field}')["type"], "password")
+		self.assertIn('"password": password', self.source())
 
 	def test_does_not_reuse_the_framework_signup_class(self):
 		html = self.render()

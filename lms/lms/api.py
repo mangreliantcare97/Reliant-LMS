@@ -1625,7 +1625,10 @@ def update_chapter_index(chapter: str, course: str, idx: int):
 # Matches SETTINGS_PAGE_LENGTH in the frontend, which pages `start` by this.
 MEMBERS_PAGE_LENGTH = 13
 
-MEMBER_FIELDS = ["name", "email", "full_name", "user_image", "username", "last_active"]
+# The role filter value that lists accounts made by sign-up and not yet activated.
+PENDING_APPROVAL = "Pending"
+
+MEMBER_FIELDS = ["name", "email", "full_name", "user_image", "username", "last_active", "enabled"]
 
 
 def member_roles(member: str) -> list[str]:
@@ -1670,18 +1673,27 @@ def get_members(start: int = 0, search: str = None, role: str = "All", limit_pag
 	frappe.only_for(["Moderator"])
 
 	lms_roles = LMS_ROLES
-	if not isinstance(role, str) or role not in (["All"] + lms_roles):
+	if not isinstance(role, str) or role not in (["All", PENDING_APPROVAL] + lms_roles):
 		frappe.throw(_("Invalid role filter."), frappe.ValidationError)
 	if search is not None and not isinstance(search, str):
 		frappe.throw(_("Invalid search query."), frappe.ValidationError)
 
-	filters = [
-		["enabled", "=", 1],
-		["name", "not in", ["Administrator", "Guest"]],
-	]
+	if role == PENDING_APPROVAL:
+		# Sign-ups nobody has activated yet. `signup_pending` is what makes them
+		# pending: an account a moderator disabled later is not waiting for this.
+		filters = [
+			["signup_pending", "=", 1],
+			["enabled", "=", 0],
+			["name", "not in", ["Administrator", "Guest"]],
+		]
+	else:
+		filters = [
+			["enabled", "=", 1],
+			["name", "not in", ["Administrator", "Guest"]],
+		]
 	or_filters = {}
 
-	if role != "All":
+	if role not in ("All", PENDING_APPROVAL):
 		role_users = frappe.get_all("Has Role", {"role": role, "parenttype": "User"}, pluck="parent")
 		if not role_users:
 			return []
@@ -1698,6 +1710,8 @@ def get_members(start: int = 0, search: str = None, role: str = "All", limit_pag
 		or_filters=or_filters,
 		page_length=resolve_page_length(limit_page_length, default=MEMBERS_PAGE_LENGTH),
 		start=start,
+		# The newest sign-ups are the ones waiting to be let in.
+		order_by="creation desc" if role == PENDING_APPROVAL else None,
 	)
 
 	for member in members:
@@ -1729,6 +1743,14 @@ def get_member_stats() -> dict:
 	return {
 		"total": frappe.db.count(
 			"User", {"enabled": 1, "name": ["not in", ["Administrator", "Guest"]]}
+		),
+		"pending": frappe.db.count(
+			"User",
+			{
+				"signup_pending": 1,
+				"enabled": 0,
+				"name": ["not in", ["Administrator", "Guest"]],
+			},
 		),
 		"roles": roles,
 	}
