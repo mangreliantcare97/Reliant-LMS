@@ -9,10 +9,15 @@
 		</span>
 		<slot />
 		<span class="text-xs text-ink-gray-6">
-			{{ __('You can only upload {0} files').format(type) }}
-			<span v-if="type === 'Audio'" class="block">
-				({{ audioUploadExtensions.join(', ').toUpperCase() }})
-			</span>
+			<template v-if="type === 'All Files'">
+				{{ __('You can upload any file type') }}
+			</template>
+			<template v-else>
+				{{ __('You can only upload {0} files').format(type) }}
+				<span v-if="type === 'Audio'" class="block">
+					({{ audioUploadExtensions.join(', ').toUpperCase() }})
+				</span>
+			</template>
 		</span>
 	</div>
 </template>

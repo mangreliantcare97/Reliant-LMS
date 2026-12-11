@@ -361,6 +361,7 @@ const assignmentOptions = computed(() => {
 		{ label: __('Audio'), value: 'Audio' },
 		{ label: __('Text'), value: 'Text' },
 		{ label: __('URL'), value: 'URL' },
+		{ label: __('All Files'), value: 'All Files' },
 	]
 })
 </script>

@@ -131,7 +131,7 @@ type Details =
 
 const props = defineProps<{ kind: PreviewKind; name: string }>()
 
-const uploadTypes = ['PDF', 'Image', 'Document', 'Audio']
+const uploadTypes = ['PDF', 'Image', 'Document', 'Audio', 'All Files']
 
 const icon = {
 	quiz: 'lucide-circle-help',

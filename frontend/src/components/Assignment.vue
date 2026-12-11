@@ -106,7 +106,7 @@
 								</div>
 								<!-- An evaluator listens here instead of downloading the file. -->
 								<AudioBlock
-									v-if="assignment.data.type == 'Audio'"
+									v-if="assignment.data.type == 'Audio' || attachmentIsAudio"
 									:key="attachment"
 									data-testid="assignment-audio"
 									:file="attachment"
@@ -328,7 +328,11 @@ import router from '@/router'
 import { assignmentVideoExtensions, validateFile } from '@/utils'
 import RichTextEditor from '@/components/RichTextEditor.vue'
 import { safeUrl } from '@/utils/safeUrl'
-import { audioUploadExtensions } from '@/utils/audio'
+import {
+	audioUploadExtensions,
+	fileExtension,
+	isAudioType,
+} from '@/utils/audio'
 import AudioBlock from '@/components/AudioBlock.vue'
 import { useAssessmentSchedule } from '@/composables/useAssessmentSchedule'
 import type { ScheduledAssessment } from '@/composables/useAssessmentSchedule'
@@ -340,7 +344,15 @@ type SubmissionStatus = 'Not Graded' | 'Pass' | 'Fail'
 interface AssignmentDetails extends ScheduledAssessment {
 	title: string
 	question: string
-	type: 'Document' | 'PDF' | 'URL' | 'Image' | 'Text' | 'Audio' | 'Video'
+	type:
+		| 'Document'
+		| 'PDF'
+		| 'URL'
+		| 'Image'
+		| 'Text'
+		| 'Audio'
+		| 'Video'
+		| 'All Files'
 }
 
 interface SubmissionDoc {
@@ -550,6 +562,7 @@ const saveSubmission = (file: { file_url: string }): void => {
 	attachment.value = file.file_url
 }
 
+// An All Files assignment takes any upload, so it falls through to no filter.
 const getType = (): string[] | undefined => {
 	const type = assignment.data?.type
 	if (type == 'Image') {
@@ -570,6 +583,11 @@ const getType = (): string[] | undefined => {
 		return assignmentVideoExtensions.map((extension) => `.${extension}`)
 	}
 }
+
+// An All Files answer can still be a recording, so it gets the player too.
+const attachmentIsAudio = computed(() =>
+	isAudioType(fileExtension(attachment.value ?? ''))
+)
 
 const removeSubmission = (): void => {
 	isDirty.value = true
@@ -639,7 +657,7 @@ const statusTheme = computed(() => {
 })
 
 const showUploader = (): boolean => {
-	return ['PDF', 'Image', 'Document', 'Audio', 'Video'].includes(
+	return ['PDF', 'Image', 'Document', 'Audio', 'Video', 'All Files'].includes(
 		assignment.data?.type ?? ''
 	)
 }

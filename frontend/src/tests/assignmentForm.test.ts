@@ -340,6 +340,27 @@ describe('AssignmentForm as a route', () => {
 		expect(insertOptions.current.makeParams().doc.type).toBe('Audio')
 	})
 
+	it('offers an All Files type that takes any upload', async () => {
+		const router = makeRouter()
+		await router.push({
+			name: 'AssignmentForm',
+			params: { assignmentID: 'new' },
+		})
+		const wrapper = await mountForm(router, moderator)
+
+		const typeField = wrapper
+			.findAllComponents({ name: 'FormControl' })
+			.find((field: any) => field.props('label') === 'Submission Type')
+		expect(
+			typeField.props('options').map((option: any) => option.value)
+		).toContain('All Files')
+
+		await fillRequired(wrapper)
+		await inputs(wrapper)[1].setValue('All Files')
+		await wrapper.find('[data-testid="assignment-save"]').trigger('click')
+		expect(insertOptions.current.makeParams().doc.type).toBe('All Files')
+	})
+
 	// Regression: empty create showed a raw server error (#3024, fixed in
 	// #3047).
 	it('names the first missing field instead of sending an empty assignment', async () => {

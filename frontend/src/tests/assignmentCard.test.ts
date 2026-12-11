@@ -26,6 +26,10 @@ vi.mock('frappe-ui', () => {
 			setup: (props) => () => h('div', props.title),
 		}),
 		Badge: passthrough('span'),
+		ErrorMessage: defineComponent({
+			props: ['message'],
+			setup: (props) => () => h('div', props.message),
+		}),
 		Button: defineComponent({
 			setup:
 				(_p, { slots }) =>
@@ -190,6 +194,33 @@ describe('the assignment card', () => {
 		).toContain('pitch.m4a')
 		const player = wrapper.get('[data-testid="assignment-audio"]')
 		expect(player.find('source').attributes('type')).toBe('audio/mp4')
+	})
+
+	it('takes any upload for an All Files assignment', async () => {
+		state.assignment = {
+			title: 'Evidence',
+			type: 'All Files',
+			question: '<p>Q</p>',
+		}
+		const wrapper = await mountAssignment()
+
+		const dropzone = wrapper.get('[data-testid="assignment-dropzone"]')
+		expect(dropzone.text()).toContain('any file type')
+	})
+
+	it("plays an audio answer on an All Files assignment", async () => {
+		state.assignment = {
+			title: 'Evidence',
+			type: 'All Files',
+			question: '<p>Q</p>',
+		}
+		const wrapper = await mountAssignment(
+			evaluator,
+			learnerSubmission({ assignment_attachment: '/private/files/voice.mp3' })
+		)
+
+		const player = wrapper.get('[data-testid="assignment-audio"]')
+		expect(player.find('source').attributes('type')).toBe('audio/mpeg')
 	})
 
 	it('shows an evaluator no empty drop zone when nothing was attached', async () => {
