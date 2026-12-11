@@ -1,5 +1,7 @@
 /**
  * SettingsFields, one file so the component and its editor toolchain load once.
+ * Import it up front so its initial transform is outside the first test's
+ * timeout.
  *
  * Code fields: CodeMirror 5 `mode` loads the CodeMirror 6 language, `rows` caps
  * the height, and autosave runs off the editor's emits since CodeMirror edits a
@@ -20,8 +22,8 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { EditorView } from '@codemirror/view'
 import type { SettingsField } from '@/types/settingsSchema'
+import SettingsFields from '@/components/Layouts/settings/desktop/SettingsFields.vue'
 
 vi.hoisted(() => {
 	// SettingsFields reaches @/utils, which pulls in plyr. Plyr touches
@@ -35,13 +37,17 @@ vi.hoisted(() => {
 
 vi.stubGlobal('__', (text: string) => text)
 
-const { loadLanguage } = vi.hoisted(() => ({
+const { contentAttributesOf, loadLanguage } = vi.hoisted(() => ({
+	contentAttributesOf: vi.fn((attributes: Record<string, string>) => attributes),
 	loadLanguage: vi.fn(async () => ({})),
 }))
 
-// Real module pulls in CodeMirror, which jsdom cannot lay out. The stub reports
-// what the field hands the editor. No password or required case below renders
-// a code field.
+// The tests verify the attributes passed to CodeMirror, not CodeMirror itself.
+vi.mock('@codemirror/view', () => ({
+	EditorView: { contentAttributes: { of: contentAttributesOf } },
+}))
+
+// No password or required case below renders a code field.
 vi.mock('frappe-ui/code-editor', () => ({
 	CodeEditor: {
 		props: ['modelValue', 'extensions', 'editable'],
@@ -53,18 +59,14 @@ vi.mock('frappe-ui/code-editor', () => ({
 	loadLanguage,
 }))
 
-const mountFields = async (
+const mountFields = (
 	fields: SettingsField[],
 	data: Record<string, unknown> = {}
-) => {
-	const SettingsFields = (
-		await import('@/components/Layouts/settings/desktop/SettingsFields.vue')
-	).default
-	return mount(SettingsFields, {
+) =>
+	mount(SettingsFields, {
 		props: { sections: [{ fields }], data },
 		global: { mocks: { __: (s: string) => s } },
 	})
-}
 
 const codeField = (over: Partial<SettingsField> = {}) =>
 	({
@@ -140,42 +142,34 @@ describe('SettingsFields renders a code field with the library editor', () => {
 	})
 
 	it('names the editor by its label and marks it required', async () => {
-		const of = vi.spyOn(EditorView.contentAttributes, 'of')
-		try {
-			const w = await mountFields([
-				codeField({ reqd: true, description: 'Raw HTML or Jinja.' }),
-			])
-			const labelId = w.get('[data-testid="code-field-label"]').attributes('id')
-			const descriptionId = w
-				.get('[data-testid="code-field-description"]')
-				.attributes('id')
+		contentAttributesOf.mockClear()
+		const w = await mountFields([
+			codeField({ reqd: true, description: 'Raw HTML or Jinja.' }),
+		])
+		const labelId = w.get('[data-testid="code-field-label"]').attributes('id')
+		const descriptionId = w
+			.get('[data-testid="code-field-description"]')
+			.attributes('id')
 
-			expect(labelId).toBeTruthy()
-			expect(descriptionId).toBeTruthy()
-			expect(of).toHaveBeenLastCalledWith({
-				'aria-labelledby': labelId,
-				'aria-describedby': descriptionId,
-				'aria-required': 'true',
-			})
-		} finally {
-			of.mockRestore()
-		}
+		expect(labelId).toBeTruthy()
+		expect(descriptionId).toBeTruthy()
+		expect(contentAttributesOf).toHaveBeenLastCalledWith({
+			'aria-labelledby': labelId,
+			'aria-describedby': descriptionId,
+			'aria-required': 'true',
+		})
 	})
 
 	it('leaves an optional, undescribed field unrequired and undescribed', async () => {
-		const of = vi.spyOn(EditorView.contentAttributes, 'of')
-		try {
-			const w = await mountFields([codeField()])
-			expect(of).toHaveBeenLastCalledWith({
-				'aria-labelledby': w
-					.get('[data-testid="code-field-label"]')
-					.attributes('id'),
-				'aria-describedby': '',
-				'aria-required': 'false',
-			})
-		} finally {
-			of.mockRestore()
-		}
+		contentAttributesOf.mockClear()
+		const w = await mountFields([codeField()])
+		expect(contentAttributesOf).toHaveBeenLastCalledWith({
+			'aria-labelledby': w
+				.get('[data-testid="code-field-label"]')
+				.attributes('id'),
+			'aria-describedby': '',
+			'aria-required': 'false',
+		})
 	})
 })
 
@@ -189,18 +183,14 @@ describe('SettingsFields draws the Content label the same either side of Use HTM
 		description: 'The body of the email.',
 	} as SettingsField
 
-	const mountWithRichText = async (fields: SettingsField[]) => {
-		const SettingsFields = (
-			await import('@/components/Layouts/settings/desktop/SettingsFields.vue')
-		).default
-		return mount(SettingsFields, {
+	const mountWithRichText = (fields: SettingsField[]) =>
+		mount(SettingsFields, {
 			props: { sections: [{ fields }], data: {} },
 			global: {
 				mocks: { __: (s: string) => s },
 				stubs: { RichTextEditor: true },
 			},
 		})
-	}
 
 	it('gives the rich text and code fields identical label and description', async () => {
 		const rich = await mountWithRichText([richField])
@@ -353,9 +343,6 @@ describe('SettingsFields focuses the field it is asked for', () => {
 		vi.useFakeTimers()
 		const scrollIntoView = vi.fn()
 		Element.prototype.scrollIntoView = scrollIntoView
-		const SettingsFields = (
-			await import('@/components/Layouts/settings/desktop/SettingsFields.vue')
-		).default
 		const w = mount(SettingsFields, {
 			props: {
 				sections: [
@@ -391,9 +378,6 @@ describe('SettingsFields focuses the field it is asked for', () => {
 	it('treats a name that is not a valid selector as no match', async () => {
 		const scrollIntoView = vi.fn()
 		Element.prototype.scrollIntoView = scrollIntoView
-		const SettingsFields = (
-			await import('@/components/Layouts/settings/desktop/SettingsFields.vue')
-		).default
 		const w = mount(SettingsFields, {
 			props: {
 				sections: [
