@@ -105,7 +105,10 @@ const textUses = (source: string) => {
 	return found
 }
 
+// readdirSync gives backslash-separated paths on Windows, and the guard below
+// names a POSIX one, so the list is normalised before it is compared.
 const sources = (readdirSync(SRC, { recursive: true }) as string[])
+	.map((f) => f.replaceAll('\\', '/'))
 	.filter((f) => /\.(vue|ts|js)$/.test(f) && !f.startsWith('tests/'))
 	.sort()
 

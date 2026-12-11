@@ -29,6 +29,7 @@ vi.mock('vue-router', () => ({
 		query: {},
 	}),
 	useRouter: () => ({ push: pushMock, replace: replaceMock }),
+	onBeforeRouteUpdate: vi.fn(),
 }))
 
 vi.mock('frappe-ui', async () => {

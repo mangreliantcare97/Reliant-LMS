@@ -15,7 +15,7 @@
 	>
 		<template #empty-actions>
 			<Button
-				variant="solid"
+				variant="subtle"
 				:label="__('Browse courses')"
 				:route="{ name: 'Home' }"
 			/>

@@ -15,6 +15,35 @@ vi.stubGlobal('__', (message: string) => {
 	}
 })
 
+// Node 26 defines a global `localStorage` getter that returns undefined unless
+// the process was started with --localstorage-file. Vitest keeps a global that
+// already exists rather than taking jsdom's, so `localStorage` was undefined in
+// every test and the teardown below threw on `clear()` before any assertion was
+// reported. A plain in-memory Storage gives the tests a working one on every
+// Node version: sessionStorage does not need this, Node does not define it.
+if (typeof window !== 'undefined' && !window.localStorage) {
+	const items = new Map<string, string>()
+	const storage: Storage = {
+		get length() {
+			return items.size
+		},
+		clear: () => items.clear(),
+		getItem: (key: string) => (items.has(key) ? items.get(key)! : null),
+		key: (index: number) => Array.from(items.keys())[index] ?? null,
+		removeItem: (key: string) => {
+			items.delete(key)
+		},
+		setItem: (key: string, value: string) => {
+			items.set(key, String(value))
+		},
+	}
+	Object.defineProperty(window, 'localStorage', {
+		value: storage,
+		configurable: true,
+		writable: true,
+	})
+}
+
 // jsdom has no matchMedia, and plyr, which @/utils imports, calls it on import.
 if (typeof window !== 'undefined')
 	window.matchMedia ??= (() => ({

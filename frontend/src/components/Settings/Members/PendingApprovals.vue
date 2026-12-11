@@ -31,7 +31,7 @@
 					<p class="truncate text-p-sm text-ink-gray-6">{{ row.email }}</p>
 					<p
 						v-if="row.password_set"
-						class="truncate text-p-sm text-ink-gray-5"
+						class="truncate text-p-sm text-ink-gray-6"
 					>
 						{{ __('Password set — activate to sign in') }}
 					</p>
