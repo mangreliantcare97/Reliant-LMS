@@ -23,12 +23,12 @@ from lms.lms.doctype.lms_program import lms_program
 from lms.lms.permissions import has_authored_content_permission, stored_authors
 from lms.lms.test_helpers import BaseTestUtils
 
-AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Programming Exercise", "LMS Assignment", "LMS Question")
+AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Assignment", "LMS Question")
 
 # Registered on assessment_has_permission, which narrows read as well as write; the
 # rest of AUTHORED_DOCTYPES (LMS Question) keeps has_authored_content_permission,
 # whose read is unchanged.
-ASSESSMENT_DOCTYPES = ("LMS Quiz", "LMS Programming Exercise", "LMS Assignment")
+ASSESSMENT_DOCTYPES = ("LMS Quiz", "LMS Assignment")
 
 # LMS Program carries `authors` too and is deliberately NOT in the tuple above.
 # frappe allows one has_permission hook per doctype and LMS Program's own hook
@@ -42,12 +42,11 @@ COMPOSED_CARRIERS = {"LMS Program": "lms.lms.doctype.lms_program.lms_program.has
 # never written, and it is to be treated as not existing — so an evaluator is not
 # an actor on that doctype and a refusal there would prove the missing row, not
 # this gate.
-EVALUATOR_DOCTYPES = ("LMS Quiz", "LMS Programming Exercise", "LMS Assignment")
+EVALUATOR_DOCTYPES = ("LMS Quiz", "LMS Assignment")
 
 # The field each doctype's write is measured on.
 EDITED_FIELD = {
 	"LMS Quiz": "title",
-	"LMS Programming Exercise": "title",
 	"LMS Assignment": "title",
 	"LMS Question": "question",
 }
@@ -109,13 +108,6 @@ class TestAuthoredContentScope(BaseTestUtils):
 	def _payload(self, doctype):
 		if doctype == "LMS Quiz":
 			return {"title": f"Scoped Quiz {self.hash}", "passing_percentage": 70, "total_marks": 0}
-		if doctype == "LMS Programming Exercise":
-			return {
-				"title": f"Scoped Exercise {self.hash}",
-				"language": "Python",
-				"problem_statement": "<p>Add two numbers.</p>",
-				"test_cases": [{"input": "1 2", "expected_output": "3"}],
-			}
 		if doctype == "LMS Assignment":
 			return {"title": f"Scoped Assignment {self.hash}", "type": "Text", "question": "<p>Explain.</p>"}
 		return {

@@ -169,38 +169,3 @@ class TestCourseDashboardAPI(BaseTestUtils):
 		summary = course_review_summary(self.course)
 		self.assertEqual((summary["responses"], summary["low_responses"], summary["average"]), (3, 1, 2.5))
 
-	def test_student_detail_lists_programming_exercises_with_the_latest_status(self):
-		exercise = self._seed(
-			"LMS Programming Exercise",
-			name=f"pe-{self.hash}",
-			title=f"Exercise {self.hash}",
-			language="Python",
-		)
-		self._seed(
-			"LMS Lesson Assessment",
-			parent=self.lessons[2],
-			parenttype="Course Lesson",
-			parentfield="assessments",
-			idx=1,
-			assessment_type="LMS Programming Exercise",
-			assessment_name=exercise,
-		)
-		for status, days in (("Failed", 2), ("Passed", 1)):
-			self._seed(
-				"LMS Programming Exercise Submission",
-				at=add_days(now_datetime(), -days),
-				exercise=exercise,
-				member=self.in_progress,
-				status=status,
-			)
-		for number, lesson in enumerate(self.lessons, start=1):
-			frappe.db.set_value("Lesson Reference", {"lesson": lesson}, "idx", number)
-		frappe.set_user(self.author)
-
-		detail = get_course_student_detail(self.course, self._enrollment(self.in_progress))
-		[row] = detail["chapters"][0]["lessons"][2]["assessments"]
-		self.assertEqual(
-			(row["type"], row["name"], row["status"], row["attempts"]), ("exercise", exercise, "passed", 1)
-		)
-		untried = get_course_student_detail(self.course, self._enrollment(self.completed))
-		self.assertEqual(untried["chapters"][0]["lessons"][2]["assessments"][0]["status"], "not_attempted")

@@ -355,8 +355,6 @@ def get_lesson_icon(body: str, content: str):
 				return AI_LESSON_ICONS[block["type"]]
 			if block.get("type") == "assignment":
 				return "icon-assignment"
-			if block.get("type") == "program":
-				return "icon-code"
 
 		return "icon-list"
 
@@ -1404,17 +1402,22 @@ def get_billing_country(country: str | None = None) -> str | None:
 	)
 
 
-def apply_gst(amount: float, country: str = None) -> tuple:
-	gst_applied = 0
-	apply_gst = frappe.db.get_single_value("LMS Settings", "apply_gst")
+# UK standard rate. The platform sells to learners in the UK only, so this is the
+# rate every price it bills carries.
+VAT_RATE = 0.20
+
+
+def apply_vat(amount: float, country: str = None) -> tuple:
+	vat_applied = 0
+	vat_enabled = frappe.db.get_single_value("LMS Settings", "apply_vat")
 
 	country = get_billing_country(country)
 
-	if apply_gst and country == "India":
-		gst_applied = amount * 0.18
-		amount += gst_applied
+	if vat_enabled and country == "United Kingdom":
+		vat_applied = amount * VAT_RATE
+		amount += vat_applied
 
-	return amount, gst_applied
+	return amount, vat_applied
 
 
 SELF_SCOPED_FILTERS = ("created", "enrolled")
@@ -1467,6 +1470,7 @@ COURSE_LIST_FILTERS = frozenset(
 		"upcoming",
 		"paid_course",
 		"rating",
+		"progress",
 	}
 )
 COURSE_LIST_ORDERS = frozenset({"enrollments desc", "rating desc", "published_on desc", "title asc"})
@@ -1785,6 +1789,24 @@ def update_course_filters(filters: dict) -> tuple:
 		filters.update({"name": ["in", created_courses]})
 		del filters["created"]
 
+	if filters.get("progress"):
+		# A learner's own courses split by how far they got: the Courses tab asks for
+		# one half or the other. The caller's value decides only whether a course is
+		# finished; the rows are always restricted to their own enrolments.
+		completed = filters["progress"] == "completed"
+		learner_courses = frappe.get_all(
+			"LMS Enrollment",
+			filters={
+				"member": frappe.session.user,
+				"progress": [">=", 100] if completed else ["<", 100],
+			},
+			pluck="course",
+		)
+		if name := filters.get("name"):
+			learner_courses = [course for course in learner_courses if course in name[1]]
+		filters.update({"name": ["in", learner_courses]})
+		del filters["progress"]
+
 	if filters.get("live"):
 		filters.update({"featured": 0})
 		show_featured = True
@@ -1916,6 +1938,9 @@ def build_course_details(course: str) -> dict:
 		return {}
 
 	course_details.instructors = get_public_instructors("LMS Course", course_details.name)
+	# Authoring is decided here, not from role flags in the browser: the course page
+	# hides its Settings, Dashboard and editor behind this one answer.
+	course_details.can_author = can_author_course(course_details.name)
 	course_details.membership = membership
 	course_details.rating_count = frappe.db.count("LMS Course Review", {"course": course})
 	course_details.update(get_course_content_stats(course))
@@ -2443,7 +2468,7 @@ def can_view_batch(batch: str) -> bool:
 @guest_access_required(dict)
 @answers_as_student("LMS Batch")
 def get_batch_details(batch: str, student_view: str | None = None):
-	from lms.lms.permissions import can_author_batch, can_instruct_batch, can_run_live_classes
+	from lms.lms.permissions import can_author_batch, can_instruct_batch
 	from lms.lms.student_view import batch_learners, hides_enrollment, is_viewing_as_student
 
 	if not can_view_batch(batch):
@@ -2484,9 +2509,6 @@ def get_batch_details(batch: str, student_view: str | None = None):
 			"evaluation",
 			"timezone",
 			"category",
-			"zoom_account",
-			"conferencing_provider",
-			"google_meet_account",
 			"video_link",
 			"meta_image",
 			"medium",
@@ -2497,9 +2519,6 @@ def get_batch_details(batch: str, student_view: str | None = None):
 	batch_details.instructors = get_public_instructors("LMS Batch", batch)
 	batch_details.can_manage = can_manage
 	batch_details.can_change_instructors = instructs
-	# The rule check_can_schedule_live_class applies.
-	can_create_classes = frappe.has_permission("LMS Live Class", "create")
-	batch_details.can_schedule_classes = as_staff and can_run_live_classes(batch) and can_create_classes
 	batch_details.accept_enrollments = batch_details.start_date > getdate()
 
 	if (
@@ -2787,9 +2806,6 @@ def get_assessments(batch: str) -> list:
 		elif assessment.assessment_type == "LMS Quiz":
 			assessment = get_quiz_details(assessment, member)
 
-		elif assessment.assessment_type == "LMS Programming Exercise":
-			assessment = get_exercise_details(assessment, member)
-
 	return assessments
 
 
@@ -2854,31 +2870,6 @@ def get_quiz_details(assessment: dict, member: str) -> dict:
 		assessment.url = f"/quiz-submission/{existing_submission[0].name}"
 	else:
 		assessment.url = f"/quiz/{assessment.assessment_name}"
-
-	return assessment
-
-
-def get_exercise_details(assessment: dict, member: str) -> dict:
-	assessment.title = frappe.db.get_value("LMS Programming Exercise", assessment.assessment_name, "title")
-	filters = {"member": member, "exercise": assessment.assessment_name}
-
-	if frappe.db.exists("LMS Programming Exercise Submission", filters):
-		assessment.submission = frappe.db.get_value(
-			"LMS Programming Exercise Submission",
-			filters,
-			["name", "status"],
-			as_dict=True,
-		)
-		assessment.completed = True
-		assessment.status = assessment.submission.status
-		assessment.edit_url = (
-			f"/programming-exercise-submission/{assessment.assessment_name}/{assessment.submission.name}"
-		)
-	else:
-		assessment.status = "Not Attempted"
-		assessment.color = "red"
-		assessment.completed = False
-		assessment.edit_url = f"/programming-exercise-submission/{assessment.assessment_name}/new"
 
 	return assessment
 
@@ -3112,11 +3103,6 @@ def get_assessment_meta(assessment_type: str):
 		docfield = "quiz"
 		fields = ["percentage"]
 		not_attempted = 0
-	elif assessment_type == "LMS Programming Exercise":
-		doctype = "LMS Programming Exercise Submission"
-		docfield = "exercise"
-		fields = ["status"]
-		not_attempted = "Not Attempted"
 
 	return doctype, docfield, fields, not_attempted
 
@@ -3258,7 +3244,7 @@ def get_discussion_replies(topic: str):
 @frappe.whitelist()
 def get_order_summary(doctype: str, docname: str, coupon: str | None = None, country: str | None = None):
 	details = get_paid_course_details(docname) if doctype == "LMS Course" else get_paid_batch_details(docname)
-	# Resolved once, so the currency and the GST cannot follow different countries.
+	# Resolved once, so the currency and the VAT cannot follow different countries.
 	country = get_billing_country(country)
 
 	regular_currency = details.currency
@@ -3270,7 +3256,7 @@ def get_order_summary(doctype: str, docname: str, coupon: str | None = None, cou
 	details.original_amount_formatted = fmt_money(details.amount, 0, details.currency)
 
 	adjust_amount_for_coupon(details, coupon, doctype, docname, regular_currency)
-	get_gst_details(details, country)
+	get_vat_details(details, country)
 
 	details.total_amount = details.amount
 	details.total_amount_formatted = fmt_money(details.amount, 0, details.currency)
@@ -3332,12 +3318,12 @@ def adjust_amount_for_coupon(details: dict, coupon: str, doctype: str, docname: 
 	details.coupon = coupon_name
 
 
-def get_gst_details(details: dict, country: str):
-	if details.currency != "INR":
+def get_vat_details(details: dict, country: str):
+	if details.currency != "GBP":
 		return
 
-	details.amount, details.gst_applied = apply_gst(details.amount, country)
-	details.gst_amount_formatted = fmt_money(details.gst_applied, 0, details.currency)
+	details.amount, details.vat_applied = apply_vat(details.amount, country)
+	details.vat_amount_formatted = fmt_money(details.vat_applied, 0, details.currency)
 
 
 def apply_coupon(
@@ -3576,7 +3562,7 @@ def is_payment_for_this_checkout(data: dict, doctype: str, docname: str) -> bool
 			"payment_for_document",
 			"currency",
 			"amount",
-			"amount_with_gst",
+			"amount_with_vat",
 		],
 		as_dict=True,
 	)
@@ -3792,7 +3778,7 @@ def get_payment_doc(payment_name: str) -> dict:
 	return frappe.db.get_value(
 		"LMS Payment",
 		payment_name,
-		["name", "member", "coupon", "payment_for_certificate", "amount", "amount_with_gst"],
+		["name", "member", "coupon", "payment_for_certificate", "amount", "amount_with_vat"],
 		as_dict=True,
 	)
 
@@ -3874,7 +3860,7 @@ def handle_usage_limit_overshoot(payment_doc: dict, redemption_count: int, usage
 
 
 def get_payment_total(payment_doc: dict) -> float:
-	return flt(payment_doc.amount_with_gst) or flt(payment_doc.amount)
+	return flt(payment_doc.amount_with_vat) or flt(payment_doc.amount)
 
 
 def enroll_in_course(course: str, payment_name: str, member: str):
@@ -4510,17 +4496,6 @@ def get_editorjs_blocks(content):
 	return valid_blocks
 
 
-def _latest_exercise_submissions(exercises: list, member: str) -> dict:
-	"""The member's latest submission of each programming exercise, by exercise."""
-	latest = {}
-	for row in frappe.get_all(
-		"LMS Programming Exercise Submission",
-		filters={"exercise": ["in", [name for name in exercises if name] or [""]], "member": member},
-		fields=["name", "status", "exercise", "exercise_title", "creation"],
-		order_by="creation desc",
-	):
-		latest.setdefault(row.exercise, row)
-	return latest
 
 
 # EditorJS nests a handful of levels, and a nested list adds two per level.

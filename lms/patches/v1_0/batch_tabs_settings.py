@@ -9,7 +9,6 @@ def execute():
 		"show_emails",
 		"show_assessments",
 		"show_discussions",
-		"show_live_class",
 	]
 
 	for field in fields:

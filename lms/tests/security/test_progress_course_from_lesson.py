@@ -84,7 +84,8 @@ class TestProgressCourseFromLesson(BaseTestUtils):
 
 	def test_unenrolled_course_writes_nothing_when_no_course_is_passed(self):
 		first = self.lessons_b[0].name
-		self.assertEqual(self._as_student(first), 0)
+		with self.assertRaises(frappe.PermissionError):
+			self._as_student(first)
 		self.assertEqual(self._progress_rows(first), 0)
 
 	def test_matching_course_still_records_progress(self):
@@ -98,7 +99,8 @@ class TestProgressCourseFromLesson(BaseTestUtils):
 	def test_guest_writes_nothing(self):
 		frappe.set_user("Guest")
 		try:
-			self.assertEqual(save_progress(self.lesson_a.name, self.course_a.name), 0)
+			with self.assertRaises(frappe.PermissionError):
+				save_progress(self.lesson_a.name, self.course_a.name)
 		finally:
 			frappe.set_user("Administrator")
 		self.assertEqual(frappe.db.count("LMS Course Progress", {"member": "Guest"}), 0)

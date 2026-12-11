@@ -19,3 +19,6 @@ test-results
 playwright-report
 blob-report
 playwright/.auth
+
+# Bench-shaped directory `docker/live-frontend.sh` runs the dev server from.
+.lms-vite-dev

@@ -1,4 +1,4 @@
-# Batches, live classes and certificates
+# Batches and certificates
 
 ## Make a batch
 
@@ -22,7 +22,6 @@ Add students with `method call lms.lms.api.add_students_to_batch -F batch=<b> -F
 1. It checks the seats left.
 2. It enrolls the student in each course of the batch.
 3. It emails the student a confirmation, if the site sends email.
-4. It invites the student to the batch's upcoming live classes.
 
 The call returns `added` and `errors`. A student who cannot be added, for example when the batch is full, is listed in `errors` with the reason, and the rest are still added.
 
@@ -33,22 +32,6 @@ Read the batch with `method call lms.lms.utils.get_batch_details -F batch=<b>`. 
 Read a student's progress with `method call lms.lms.utils.get_batch_student_progress -F member=<user> -F batch=<b>`. Read the batch as a whole with `get_batch_chart_data -F batch=<b>`.
 
 Email all students with `method call lms.lms.api.send_batch_announcement` and the arguments `batch`, `subject`, `content` (HTML) and `reply_to`. The students get it as BCC.
-
-## Live classes
-
-A live class runs on Zoom or Google Meet. It needs one of these to be set up first:
-
-- **Zoom**: an enabled `LMS Zoom Settings` account. The person who schedules the class also needs their own Google Calendar connected, because the invites go out through it.
-- **Google Meet**: an enabled `LMS Google Meet Settings` account with a connected Google Calendar.
-
-If neither is set up, ask the human to set it up in the app. An agent cannot do the Google sign-in.
-
-| Provider | Call |
-|---|---|
-| Zoom | `method call lms.lms.doctype.lms_batch.lms_batch.create_live_class` with `batch_name`, `zoom_account`, `title`, `duration` (minutes), `date`, `time`, `timezone` and `auto_recording` (`No Recording`, `Local` or `Cloud`) |
-| Google Meet | `method call lms.lms.doctype.lms_batch.lms_batch.create_google_meet_live_class` with `batch_name`, `google_meet_account`, `title`, `duration`, `date`, `time` and `timezone` |
-
-Only a batch instructor can schedule a class. Get the host's start link with `method call lms.lms.api.get_live_class_start_url -F live_class=<name>`. List your upcoming classes with `method call lms.lms.api.get_admin_live_classes`. To change a class, update the `LMS Live Class` document. Learning moves the calendar event with it. Deleting a class removes the calendar event, but not the Zoom meeting.
 
 ## Evaluations and certificates
 

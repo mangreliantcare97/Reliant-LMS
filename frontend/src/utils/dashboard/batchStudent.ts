@@ -6,7 +6,6 @@ import {
 	relativeDay,
 } from '@/utils/dashboard/studentSheet'
 import type {
-	ClassStripCell,
 	DaysAgo,
 	LessonMark,
 	SheetAssessmentGroup,
@@ -20,8 +19,6 @@ import type {
 	StudentActivity,
 	StudentAssessment,
 	StudentAssessmentStatus,
-	StudentClass,
-	StudentClassStatus,
 	StudentCourseAssessment,
 	StudentCourseOutline,
 } from '@/types'
@@ -31,10 +28,6 @@ export const courseFinished = (course: StudentCourseOutline): boolean =>
 
 export const allCoursesFinished = (detail: BatchStudentDetail): boolean =>
 	detail.courses.length > 0 && detail.courses.every(courseFinished)
-
-// Same rule as the server's at-risk check: under half of the classes held.
-export const isLowAttendance = (attended: number, held: number): boolean =>
-	held > 0 && attended * 2 < held
 
 // Literal class names, so Tailwind emits each one.
 const segmentClass = (
@@ -80,39 +73,6 @@ export const sheetSegments = (
 	}))
 }
 
-// Literal class names, so Tailwind emits each one.
-const CLASS_CELLS: Record<StudentClassStatus, string> = {
-	attended: 'border-transparent bg-surface-green-4',
-	missed: 'border-transparent bg-surface-red-4',
-	upcoming: 'border-dashed border-outline-gray-3',
-}
-
-const classTip = (cls: StudentClass): string => {
-	const date = dayjs(cls.date).format('ddd D MMM')
-	if (cls.status === 'attended')
-		return __('{0} · {1} · attended {2} min').format(
-			date,
-			cls.title,
-			String(cls.minutes ?? 0)
-		)
-	if (cls.status === 'missed')
-		return __('{0} · {1} · missed').format(date, cls.title)
-	return __('{0} · {1} · upcoming').format(date, cls.title)
-}
-
-// One square per class, oldest first, so a batch of any length stays compact.
-export const sheetClassStrip = (classes: StudentClass[]): ClassStripCell[] =>
-	[...classes]
-		.sort((a, b) =>
-			`${a.date} ${a.time ?? ''}`.localeCompare(`${b.date} ${b.time ?? ''}`)
-		)
-		.map((cls) => ({
-			key: cls.name,
-			date: cls.date,
-			tip: classTip(cls),
-			cell: CLASS_CELLS[cls.status],
-		}))
-
 const BADGES: Record<
 	Exclude<StudentAssessmentStatus, 'not_attempted'>,
 	{ label: () => string; theme: BadgeProps['theme'] }
@@ -125,7 +85,6 @@ const BADGES: Record<
 const KINDS: Record<StudentAssessment['type'], () => string> = {
 	quiz: () => __('Quiz'),
 	assignment: () => __('Assignment'),
-	exercise: () => __('Programming exercise'),
 }
 
 const assessmentRow = (
@@ -232,13 +191,8 @@ const submissionText = (event: StudentActivity, title: string): string => {
 
 const eventText = (event: StudentActivity): string => {
 	const title = assessmentTitle(event.title ?? '')
-	if (event.kind === 'attended') return __('Attended {0}').format(title)
-	if (event.kind === 'missed') return __('Missed {0}').format(title)
 	if (event.kind.startsWith('quiz_')) return quizText(event, title)
-	if (
-		event.kind.startsWith('assignment_') ||
-		event.kind.startsWith('exercise_')
-	)
+	if (event.kind.startsWith('assignment_'))
 		return submissionText(event, title)
 	if (event.kind === 'course_completed')
 		return __('Completed {0}').format(title)
@@ -262,7 +216,7 @@ const eventDot = (kind: string): string => {
 	if (kind.endsWith('_to_review')) return 'bg-surface-amber-7'
 	if (kind === 'course_completed' || kind === 'evaluation_requested')
 		return 'bg-surface-blue-6'
-	if (kind === 'missed' || kind === 'joined') return 'bg-surface-gray-5'
+	if (kind === 'joined') return 'bg-surface-gray-5'
 	return 'bg-surface-green-7'
 }
 

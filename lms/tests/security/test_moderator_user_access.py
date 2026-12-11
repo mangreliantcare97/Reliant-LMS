@@ -3,9 +3,10 @@
 
 import frappe
 from frappe.core.doctype.user.user import change_password
+from frappe.utils.password import check_password
 
 from lms.install import give_user_list_permission
-from lms.lms.api import add_member, delete_member, update_member
+from lms.lms.api import add_member, delete_member, reset_member_password, update_member
 from lms.lms.test_helpers import BaseTestUtils
 from lms.patches.v2_0.limit_moderator_user_access import execute as limit_moderator_user_access
 
@@ -84,6 +85,29 @@ class TestModeratorUserAccess(BaseTestUtils):
 
 		self.assertEqual(member["name"], email)
 		self.assertEqual(frappe.db.get_value("User", email, "user_type"), "Website User")
+
+	def test_a_new_member_gets_a_password_the_admin_can_send(self):
+		frappe.set_user(self.moderator.name)
+		email = f"muapass-{self.hash}@example.com"
+		member = add_member(email, "Pat", "Pass")
+
+		self.assertTrue(member["password"])
+		self.assertEqual(check_password(email, member["password"]), email)
+
+	def test_a_moderator_resets_a_members_password(self):
+		frappe.set_user(self.moderator.name)
+		email = f"muareset-{self.hash}@example.com"
+		add_member(email, "Rita", "Reset")
+
+		reset = reset_member_password(email)
+
+		self.assertTrue(reset["password"])
+		self.assertEqual(check_password(email, reset["password"]), email)
+
+	def test_a_moderator_cannot_reset_a_system_managers_password(self):
+		frappe.set_user(self.moderator.name)
+		with self.assertRaises(frappe.PermissionError):
+			reset_member_password(self.admin.name)
 
 	def test_a_member_is_added_with_its_profile(self):
 		frappe.set_user(self.moderator.name)

@@ -67,7 +67,7 @@
 			:description="
 				canAnnounce
 					? __(
-							'Send everyone in this batch a message, like a schedule change or a reminder before a live class.'
+							'Send everyone in this batch a message, like a schedule change or a reminder.'
 					  )
 					: __('Messages from your instructors about this batch show up here.')
 			"

@@ -34,7 +34,6 @@ In 2021, we were looking for a Learning Management System to launch Mon.School f
 
 - **Structured Learning**: Design a course with a 3-level hierarchy, where your courses have chapters and you can group your lessons within these chapters. This ensures that the context of the lesson is set by the chapter.
 
-- **Live Classes**: Group learners into batches based on courses and duration. You can then create Zoom live class for these batches right from the app. Learners get to see the list of live classes they have to take as a part of this batch.
 
 - **Quizzes and Assignments**: Create quizzes where questions can have single-choice, multiple-choice options, or can be open ended. Instructors can also add assignments which learners can submit as PDF's or Documents.
 
@@ -160,6 +159,8 @@ You need Docker, docker-compose and git setup on your machine. Refer [Docker doc
 **Step 3**: The site [http://lms.localhost:8000/lms](http://lms.localhost:8000/lms) should now be available. The default credentials are:
 - Username: Administrator
 - Password: admin
+
+**Live frontend reload**: with the stack running, run `bash docker/live-frontend.sh` and open [http://localhost:8080/lms](http://localhost:8080/lms). Edits under `frontend/` hot-reload without rebuilding assets. Run `yarn install` in `frontend/` first if its dependencies are missing.
 
 ### Local
 

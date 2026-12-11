@@ -97,7 +97,7 @@ const text = computed(() =>
 				notPermitted: __('You are not permitted to create a batch.'),
 				bannerTitle: __('This is your batch page'),
 				bannerDescription: __(
-					'Learners see it like this. Fill in the grey placeholders, then save. Classes, announcements and the dashboard open after the first save.'
+					'Learners see it like this. Fill in the grey placeholders, then save. Announcements and the dashboard open after the first save.'
 				),
 		  }
 )

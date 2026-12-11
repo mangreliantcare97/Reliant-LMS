@@ -7,7 +7,6 @@ import { openFormRoute } from '@/composables/useFormRoute'
 export type BatchRouteName =
 	| 'BatchDetail'
 	| 'BulkCertificates'
-	| 'NewLiveClass'
 	| 'NewAnnouncement'
 	| 'NewBatchCourse'
 	| 'NewAssessment'
@@ -61,14 +60,8 @@ export type BatchDetails = {
 	/** Per-batch, unlike the session-wide `user.data.is_instructor`: a tagged
 	 * instructor/evaluator on THIS batch, or a Moderator/Batch Evaluator. */
 	can_manage?: boolean
-	/** Narrower than `can_manage`: a listed instructor of THIS batch, or a
-	 * Moderator. Only they may schedule its live classes. */
-	can_schedule_classes?: boolean
 	/** Child table rows; `course` is the LMS Course docname. */
 	courses?: { course: string }[]
-	zoom_account?: string
-	google_meet_account?: string
-	conferencing_provider?: string
 }
 
 export type BatchDetailsResource = {
@@ -80,10 +73,9 @@ export type BatchDetailsResource = {
 }
 
 /**
- * Bulk Certificates, Live Class and Announcement all need batch context that a
- * URL cannot carry — `students`, `courses`, and the conferencing account that
- * selects which endpoint a live class is created through. None of it is on a
- * plain `LMS Batch` fetch; all of it comes from this one endpoint.
+ * Bulk Certificates and Announcement need batch context that a URL cannot
+ * carry — `students` and `courses`. None of it is on a plain `LMS Batch`
+ * fetch; all of it comes from this one endpoint.
  *
  * **This does NOT share BatchDetail's instance, and must not try to.** The
  * page's resource deliberately carries no `cache` key: the router reuses

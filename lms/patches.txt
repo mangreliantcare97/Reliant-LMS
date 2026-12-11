@@ -82,7 +82,6 @@ lms.patches.v1_0.create_batch_source
 [post_model_sync]
 lms.patches.v1_0.batch_tabs_settings
 execute:frappe.delete_doc("Notification", "Assignment Submission Notification")
-lms.patches.v1_0.change_jobs_url #19-01-2024
 lms.patches.v1_0.custom_perm_for_discussions #14-01-2024
 lms.patches.v1_0.rename_evaluator_role
 lms.patches.v1_0.change_navbar_urls
@@ -102,27 +101,18 @@ lms.patches.v2_0.migrate_batch_student_data #10-02-2025
 lms.patches.v2_0.delete_old_enrollment_doctypes
 lms.patches.v2_0.delete_unused_custom_fields
 lms.patches.v2_0.update_certificate_request_status
-lms.patches.v2_0.update_job_city_and_country
 lms.patches.v2_0.update_course_evaluator_data
-lms.patches.v2_0.move_zoom_settings #20-05-2025
-lms.patches.v2_0.link_zoom_account_to_live_class
-lms.patches.v2_0.link_zoom_account_to_batch
 lms.patches.v2_0.sidebar_for_certified_members
 lms.patches.v2_0.move_batch_instructors_to_evaluators
-lms.patches.v2_0.enable_programming_exercises_in_sidebar
 lms.patches.v2_0.count_in_program
 lms.patches.v2_0.fix_scorm_lesson_reference_idx #02-09-2025
 lms.patches.v2_0.certified_members_to_certifications #05-10-2025
-lms.patches.v2_0.fix_job_application_resume_urls
 lms.patches.v2_0.open_to_opportunities
 lms.patches.v2_0.open_to_work
 lms.patches.v2_0.share_enrollment
 lms.patches.v2_0.give_user_list_permission #11-02-2026
 lms.patches.v2_0.rename_badge_assignment_event
-lms.patches.v2_0.enable_allow_job_posting
-lms.patches.v2_0.set_conferencing_provider_for_zoom
 lms.patches.v2_0.sync_evaluator_roles
-lms.patches.v2_0.fix_livecode_url_default
 lms.patches.v2_0.give_event_permission #10-03-2026
 lms.patches.v2_0.delete_duplicate_course_progress #13-05-2026
 lms.patches.v2_0.restore_system_manager_perms #13-05-2026
@@ -134,8 +124,6 @@ lms.patches.v2_0.set_question_marks_from_quizzes #05-09-2026
 lms.patches.v2_0.seed_sidebar_items #02-09-2026
 execute:from lms.patches.v2_0.reconcile_custom_docperm_permlevels import reconcile; reconcile(["LMS Assignment"])
 execute:from lms.patches.v2_0.reconcile_custom_docperm_permlevels import reconcile; reconcile(["Course Chapter"])
-execute:from lms.patches.v2_0.reconcile_custom_docperm_permlevels import reconcile; reconcile(["LMS Programming Exercise"])
-lms.patches.v2_0.unhide_existing_test_cases #09-09-2026
 lms.patches.v2_0.migrate_raven_rule_vocabulary #29-09-2026
 lms.patches.v2_0.backfill_lesson_assessment_placements #22-09-2026
 execute:from lms.patches.v2_0.reconcile_custom_docperm_permlevels import reconcile; reconcile(["LMS Question"])
@@ -145,8 +133,8 @@ lms.patches.v2_0.repair_program_member_rows
 lms.patches.v2_0.limit_moderator_user_access
 lms.patches.v2_0.revoke_staff_user_read
 lms.patches.v2_0.clean_lesson_content
-execute:from lms.patches.v2_0.reconcile_custom_docperm_permlevels import reconcile; reconcile(["LMS Live Class"])
 execute:from lms.patches.v2_0.reconcile_custom_docperm_permlevels import reconcile; reconcile(["LMS Program"])
+lms.patches.v2_0.remove_programming_exercises #09-12-2026
 lms.patches.v2_0.keep_quiz_completion_on_passing
 lms.patches.v2_0.move_public_scorm_to_private
 lms.patches.v2_0.add_course_progress_member_course_index
@@ -154,3 +142,6 @@ lms.patches.v2_0.mark_batch_announcements
 lms.patches.v2_0.move_instructors_and_evaluators_to_people
 lms.patches.v2_0.move_usd_amounts_to_country_prices
 lms.patches.v2_0.unbundle_course_certificate
+lms.patches.v2_0.remove_live_class_and_job_doctypes #08-12-2026
+lms.patches.v2_0.use_gbp_currency #10-12-2026
+lms.patches.v2_0.rename_gst_fields_to_vat #11-12-2026

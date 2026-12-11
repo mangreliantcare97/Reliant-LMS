@@ -24,7 +24,6 @@ vi.mock('@/pages/Batches/Batches.vue', stub)
 vi.mock('@/pages/Batches/NewBatchPage.vue', stub)
 vi.mock('@/pages/Batches/BatchDetail.vue', stub)
 vi.mock('@/pages/Forms/BulkCertificatesForm.vue', stub)
-vi.mock('@/pages/Forms/LiveClassForm.vue', stub)
 vi.mock('@/pages/Forms/AnnouncementForm.vue', stub)
 vi.mock('@/pages/Forms/BatchCourseForm.vue', stub)
 vi.mock('@/pages/Forms/AssessmentForm.vue', stub)
@@ -39,10 +38,6 @@ vi.mock('@/pages/Programs/Programs.vue', stub)
 vi.mock('@/pages/Forms/ProgramForm.vue', stub)
 vi.mock('@/pages/Programs/ProgramDetail.vue', stub)
 vi.mock('@/pages/Programs/ProgramEnrollment.vue', stub)
-vi.mock('@/pages/ProgrammingExercises/ProgrammingExercises.vue', stub)
-vi.mock('@/pages/Forms/ProgrammingExerciseForm.vue', stub)
-vi.mock('@/pages/ProgrammingExercises/ProgrammingExerciseSubmissions.vue', stub)
-vi.mock('@/pages/ProgrammingExercises/ProgrammingExerciseSubmission.vue', stub)
 
 // HeaderButton wraps frappe-ui's Button in a Tooltip below the mobile
 // breakpoint, and the hand-written frappe-ui mock here has no Tooltip. Stub it
@@ -173,7 +168,6 @@ describe('the retired assignment paths', () => {
 describe('the batch-detail form routes', () => {
 	it.each([
 		['/batches/B1/certificates', 'BulkCertificates'],
-		['/batches/B1/live-class/new', 'NewLiveClass'],
 		['/batches/B1/announcement/new', 'NewAnnouncement'],
 		['/batches/B1/course/new', 'NewBatchCourse'],
 		['/batches/B1/assessment/new', 'NewAssessment'],
@@ -204,10 +198,10 @@ describe('the batch-detail form routes', () => {
 		// tab change; a form route that dropped the hash would re-render the
 		// page on tab 0 behind the open form.
 		const router = makeRouter()
-		await router.push('/batches/B1#classes')
-		await openBatchForm(router, 'NewLiveClass', 'B1', '#classes')
+		await router.push('/batches/B1#students')
+		await openBatchForm(router, 'NewBatchStudent', 'B1', '#students')
 		expect(router.currentRoute.value.fullPath).toBe(
-			'/batches/B1/live-class/new#classes'
+			'/batches/B1/student/new#students'
 		)
 	})
 
@@ -438,74 +432,5 @@ describe('the program form route', () => {
 			.getRoutes()
 			.filter((record) => record.path === '/programs/:programName')
 		expect(claimants.map((record) => record.name)).toEqual(['ProgramDetail'])
-	})
-})
-
-// Guards the exercise paths resolving to the right pages. The edit/ route came
-// with #2662; this branch's route realignment made both forms pages and moved
-// submissions to /programming-exercise-submission, so the table was re-pinned.
-describe('the programming-exercise route table', () => {
-	it('resolves /programming-exercises/edit/:id to the form', async () => {
-		const router = await routerAt('/programming-exercises/edit/EX-0001')
-		expect(router.currentRoute.value.name).toBe('ProgrammingExerciseForm')
-		expect(router.currentRoute.value.params.exerciseID).toBe('EX-0001')
-	})
-
-	it('addresses both forms as pages of their own', async () => {
-		const create = await routerAt('/programming-exercises/new')
-		expect(create.currentRoute.value.matched.map((r) => r.name)).toEqual([
-			'NewProgrammingExercise',
-		])
-		const edit = await routerAt('/programming-exercises/edit/EX-0001')
-		expect(edit.currentRoute.value.matched.map((r) => r.name)).toEqual([
-			'ProgrammingExerciseForm',
-		])
-	})
-
-	it('resolves the static submissions list, not a form', async () => {
-		const router = await routerAt('/programming-exercises/submissions')
-		expect(router.currentRoute.value.name).toBe(
-			'ProgrammingExerciseSubmissions'
-		)
-	})
-
-	it('resolves the bare list page', async () => {
-		const router = await routerAt('/programming-exercises')
-		expect(router.currentRoute.value.name).toBe('ProgrammingExercises')
-	})
-
-	it('resolves a single submission outside the plural namespace', async () => {
-		const router = await routerAt(
-			'/programming-exercise-submission/EX-0001/SUB-1'
-		)
-		expect(router.currentRoute.value.name).toBe('ProgrammingExerciseSubmission')
-		expect(router.currentRoute.value.params.exerciseID).toBe('EX-0001')
-		expect(router.currentRoute.value.params.submissionID).toBe('SUB-1')
-	})
-
-	// Unlike /quiz-submission, :exerciseID stays: a first attempt has no
-	// submission yet to read the exercise off.
-	it('addresses a new submission for an exercise', async () => {
-		const router = await routerAt(
-			'/programming-exercise-submission/EX-0001/new'
-		)
-		expect(router.currentRoute.value.name).toBe('ProgrammingExerciseSubmission')
-		expect(router.currentRoute.value.params.exerciseID).toBe('EX-0001')
-		expect(router.currentRoute.value.params.submissionID).toBe('new')
-	})
-})
-
-// Guards old submission links (emails, bookmarks) breaking after the move.
-// Came with this branch's route realignment for the assessment redesign.
-// Added on feat/assessment-visual-redesign to pin the redirect and its query.
-describe('the retired programming-exercise paths', () => {
-	it('redirects the old submission address, keeping its query', async () => {
-		const router = await routerAt(
-			'/programming-exercises/EX-0001/submission/SUB-1?fromLesson=1'
-		)
-		expect(router.currentRoute.value.name).toBe('ProgrammingExerciseSubmission')
-		expect(router.currentRoute.value.params.exerciseID).toBe('EX-0001')
-		expect(router.currentRoute.value.params.submissionID).toBe('SUB-1')
-		expect(router.currentRoute.value.query.fromLesson).toBe('1')
 	})
 })

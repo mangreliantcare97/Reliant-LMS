@@ -1,12 +1,9 @@
 # Copyright (c) 2022, Frappe and contributors
 # For license information, please see license.txt
 
-import base64
-import json
-from datetime import date, timedelta
+from datetime import date
 
 import frappe
-import requests
 from frappe import _
 from frappe.desk.doctype.notification_log.notification_log import make_notification_logs
 from frappe.model.document import Document
@@ -14,7 +11,6 @@ from frappe.query_builder import Bracket
 from frappe.utils import (
 	add_days,
 	cint,
-	format_datetime,
 	get_email_address,
 	get_email_addresses,
 	get_time,
@@ -25,13 +21,10 @@ from pypika.terms import LiteralValue
 
 from lms.lms.people import PeopleTable
 from lms.lms.permissions import (
-	CONFERENCING_ACCOUNT_FIELDS,
 	administrable_assessment_names,
 	authored_batch_condition,
 	can_author_batch,
 	can_instruct_batch,
-	can_run_live_classes,
-	can_use_conferencing_account,
 	courses_authored_by,
 	evaluator_role_reads_batch,
 	is_site_administrator,
@@ -54,17 +47,11 @@ from lms.lms.utils import (
 	update_payment_record,
 )
 
-# Bounds how long a Zoom call can hold the worker if the API stops responding.
-# Generous because these are admin actions (create a class, read attendance),
-# not page renders — a spurious timeout would break a working integration.
-ZOOM_REQUEST_TIMEOUT_SECONDS = 30
-
-
 class LMSBatch(Document):
 	def before_insert(self):
-		# Frappe fills an unset currency with the system default; a free one starts in the primary.
-		if not self.paid_batch:
-			self.currency = get_primary_currency()
+		# Frappe fills an unset currency with the site's system default, which need
+		# not be the one this platform bills in. Every price here is in it.
+		self.currency = get_primary_currency()
 
 	def validate(self):
 		self._validate_mandatory()
@@ -81,7 +68,6 @@ class LMSBatch(Document):
 		self.validate_timetable()
 		self.validate_evaluation_end_date()
 		self.validate_late_enrollment()
-		self.validate_conferencing_provider()
 
 	def on_update(self):
 		if self.has_value_changed("published") and self.published:
@@ -93,10 +79,6 @@ class LMSBatch(Document):
 		frappe.db.delete("LMS Batch Enrollment", {"batch": self.name})
 		frappe.db.delete("LMS Batch Feedback", {"batch": self.name})
 		delete_discussions("LMS Batch", self.name)
-		# A live class owns a calendar Event that only its own after_delete removes.
-		for live_class in frappe.get_all("LMS Live Class", {"batch_name": self.name}, pluck="name"):
-			# nosemgrep: lms-unjustified-ignore-permissions - the batch delete was authorised; its classes go with it
-			frappe.delete_doc("LMS Live Class", live_class, ignore_permissions=True)
 		# A coupon outlives one of the items it applies to.
 		frappe.db.delete("LMS Coupon Item", {"reference_doctype": "LMS Batch", "reference_name": self.name})
 		self._unlink_learner_records()
@@ -286,49 +268,6 @@ class LMSBatch(Document):
 			if date < getdate(self.start_date) or date > getdate(self.end_date):
 				frappe.throw(_("Row #{0} Date cannot be outside the batch duration.").format(schedule.idx))
 
-	def validate_conferencing_provider(self):
-		self.validate_conferencing_accounts()
-		if self.is_new() or not self.conferencing_provider:
-			return
-
-		if self.conferencing_provider == "Google Meet":
-			if not self.google_meet_account:
-				frappe.throw(_("Please select a Google Meet account for this batch."))
-
-			google_meet_settings = frappe.get_doc("LMS Google Meet Settings", self.google_meet_account)
-			if not google_meet_settings.enabled:
-				frappe.throw(
-					_(
-						"The selected Google Meet account is disabled. Please enable it or select another account."
-					)
-				)
-
-			if not google_meet_settings.google_calendar:
-				frappe.throw(
-					_("Add a Google Calendar to the selected Google Meet account to use it for live classes.")
-				)
-
-		elif self.conferencing_provider == "Zoom":
-			if not self.zoom_account:
-				frappe.throw(_("Please select a Zoom account for this batch."))
-
-	def validate_conferencing_accounts(self):
-		"""An account newly set on the batch must be one the user may use. Not through the
-		batch's stored account: that is the one being replaced."""
-		for doctype, field in CONFERENCING_ACCOUNT_FIELDS.items():
-			account = self.get(field)
-			if (
-				account
-				and self.has_value_changed(field)
-				and not can_use_conferencing_account(doctype, account)
-			):
-				frappe.throw(
-					_(
-						"You can't set this account on the batch. Choose your own account, or ask its owner or a Moderator to set it."
-					),
-					frappe.PermissionError,
-				)
-
 	def on_payment_authorized(self, payment_status):
 		if payment_status in ["Authorized", "Completed"]:
 			update_payment_record("LMS Batch", self.name)
@@ -407,194 +346,6 @@ def send_system_notification_for_published_batch(batch):
 	frappe.db.set_value("LMS Batch", batch.name, "notification_sent", 1)
 
 
-@frappe.whitelist(methods=["POST"])
-def create_live_class(
-	batch_name: str,
-	zoom_account: str,
-	title: str,
-	duration: int,
-	date: str,
-	time: str,
-	timezone: str,
-	auto_recording: str,
-	description: str = None,
-):
-	# Checked before any Zoom call, or an unauthorised request still burns a
-	# real meeting that the later save() only orphans.
-	check_can_schedule_live_class(batch_name)
-	if not zoom_account:
-		frappe.throw(_("Please select a Zoom account for this batch."))
-
-	from lms.lms.doctype.lms_live_class.lms_live_class import (
-		check_class_can_use_account,
-		get_live_class_calendar,
-	)
-
-	check_class_can_use_account("LMS Zoom Settings", zoom_account, batch_name)
-	# Also before the Zoom call: the class cannot be saved without a calendar, and
-	# a meeting made first would be left on the Zoom account with no class for it.
-	get_live_class_calendar("Zoom")
-
-	payload = {
-		"topic": title,
-		"start_time": format_datetime(f"{date} {time}", "yyyy-MM-ddTHH:mm:ssZ"),
-		"duration": duration,
-		"agenda": description,
-		"timezone": timezone,
-		"settings": {
-			"private_meeting": True,
-			"auto_recording": "none" if auto_recording == "No Recording" else auto_recording.lower(),
-		},
-	}
-	headers = {
-		"Authorization": "Bearer " + authenticate(zoom_account),
-		"content-type": "application/json",
-	}
-	response = requests.post(
-		"https://api.zoom.us/v2/users/me/meetings",
-		headers=headers,
-		data=json.dumps(payload),
-		timeout=ZOOM_REQUEST_TIMEOUT_SECONDS,
-	)
-
-	if response.status_code == 201:
-		data = json.loads(response.text)
-		payload.update(
-			{
-				"doctype": "LMS Live Class",
-				"start_url": data.get("start_url"),
-				"join_url": data.get("join_url"),
-				"meeting_id": data.get("id"),
-				"uuid": data.get("uuid"),
-				"title": title,
-				"host": frappe.session.user,
-				"date": date,
-				"time": time,
-				"batch_name": batch_name,
-				"password": data.get("password"),
-				"description": description,
-				"auto_recording": auto_recording,
-				"zoom_account": zoom_account,
-			}
-		)
-		class_details = frappe.get_doc(payload)
-		class_details.flags.conferencing_account_checked = True
-		try:
-			class_details.save()
-		except Exception:
-			# The meeting already exists on Zoom; without its class nothing points at it.
-			delete_zoom_meeting(data.get("id"), headers)
-			raise
-		return class_details
-	else:
-		frappe.throw(_("Error creating live class. Please try again. {0}").format(response.text))
-
-
-def delete_zoom_meeting(meeting_id, headers):
-	"""Best effort: the save's own error is the one to report, not this one. Logged
-	deferred, because that error rolls back the request and an Error Log written in
-	it would go with it."""
-	try:
-		response = requests.delete(
-			f"https://api.zoom.us/v2/meetings/{meeting_id}",
-			headers=headers,
-			timeout=ZOOM_REQUEST_TIMEOUT_SECONDS,
-		)
-		if response.ok:
-			return
-		detail = f"Zoom answered {response.status_code}: {response.text}"
-	except Exception:
-		detail = frappe.get_traceback()
-	frappe.log_error(
-		title=f"Could not delete orphaned Zoom meeting {meeting_id}", message=detail, defer_insert=True
-	)
-
-
-@frappe.whitelist(methods=["POST"])
-def create_google_meet_live_class(
-	batch_name: str,
-	google_meet_account: str,
-	title: str,
-	duration: int,
-	date: str,
-	time: str,
-	timezone: str,
-	description: str = None,
-):
-	check_can_schedule_live_class(batch_name)
-	if not google_meet_account:
-		frappe.throw(_("Please select a Google Meet account for this batch."))
-
-	from lms.lms.doctype.lms_live_class.lms_live_class import (
-		check_class_can_use_account,
-		get_live_class_calendar,
-	)
-
-	check_class_can_use_account("LMS Google Meet Settings", google_meet_account, batch_name)
-	google_meet_settings = frappe.get_doc("LMS Google Meet Settings", google_meet_account)
-	if not google_meet_settings.enabled:
-		frappe.throw(_("Please enable the Google Meet account to use this feature."))
-
-	# The same check as the Zoom path: a calendar that is set, authorised, and
-	# pushes to Google, before anything is made.
-	get_live_class_calendar("Google Meet", google_meet_account)
-
-	class_details = frappe.get_doc(
-		{
-			"doctype": "LMS Live Class",
-			"title": title,
-			"host": frappe.session.user,
-			"date": date,
-			"time": time,
-			"duration": duration,
-			"timezone": timezone,
-			"description": description,
-			"batch_name": batch_name,
-			"conferencing_provider": "Google Meet",
-			"google_meet_account": google_meet_account,
-		}
-	)
-	class_details.flags.conferencing_account_checked = True
-	class_details.save()
-	return class_details
-
-
-def check_can_schedule_live_class(batch_name):
-	if not can_run_live_classes(batch_name):
-		frappe.throw(
-			_("Only the batch's editors and live class conductors can schedule live classes."),
-			frappe.PermissionError,
-		)
-	if not frappe.has_permission("LMS Live Class", "create"):
-		frappe.throw(
-			_("You do not have permission to create a live class for this batch."), frappe.PermissionError
-		)
-
-
-def authenticate(zoom_account):
-	zoom = frappe.get_doc("LMS Zoom Settings", zoom_account)
-	if not zoom.enabled:
-		frappe.throw(_("Please enable the zoom account to use this feature."))
-
-	authenticate_url = (
-		f"https://zoom.us/oauth/token?grant_type=account_credentials&account_id={zoom.account_id}"
-	)
-
-	headers = {
-		"Authorization": "Basic "
-		+ base64.b64encode(
-			bytes(
-				zoom.client_id + ":" + zoom.get_password(fieldname="client_secret", raise_exception=False),
-				encoding="utf8",
-			)
-		).decode()
-	}
-	response = requests.request(
-		"POST", authenticate_url, headers=headers, timeout=ZOOM_REQUEST_TIMEOUT_SECONDS
-	)
-	return response.json()["access_token"]
-
-
 def get_enrollment_close_date(batch: str | dict) -> date | None:
 	"""The last day, in the site's timezone, a learner can enroll: the start date, or
 	the last enrolment date when late enrolment is on. `batch` is a name or a row
@@ -644,29 +395,8 @@ def get_batch_timetable(batch: str):
 		order_by="date",
 	)
 
-	show_live_class = frappe.db.get_value("LMS Batch", batch, "show_live_class")
-	if show_live_class:
-		live_classes = get_live_classes(batch)
-		timetable.extend(live_classes)
-
 	timetable = get_timetable_details(timetable)
 	return timetable
-
-
-def get_live_classes(batch):
-	live_classes = frappe.get_all(
-		"LMS Live Class",
-		{"batch_name": batch},
-		["name", "title", "date", "time as start_time", "duration", "join_url as url"],
-		order_by="date",
-	)
-	for class_ in live_classes:
-		class_.end_time = class_.start_time + timedelta(minutes=class_.duration)
-		class_.reference_doctype = "LMS Live Class"
-		class_.reference_docname = class_.name
-		class_.icon = "icon-call"
-
-	return live_classes
 
 
 def get_timetable_details(timetable):
@@ -714,7 +444,6 @@ def send_batch_start_reminder():
 			"start_date",
 			"start_time",
 			"medium",
-			"show_live_class",
 			"evaluation",
 			"evaluation_end_date",
 		],
@@ -729,12 +458,8 @@ def send_batch_start_reminder():
 
 
 def send_mail(batch, student):
-	if batch.show_live_class:
-		subject = _("Your batch {0} is starting tomorrow").format(batch.title)
-		template = "batch_start_reminder"
-	else:
-		subject = _("You're enrolled in {0} – start whenever you're ready").format(batch.title)
-		template = "batch_start_reminder_recorded"
+	subject = _("Your batch {0} is starting tomorrow").format(batch.title)
+	template = "batch_start_reminder"
 
 	args = {
 		"student_name": student.member_name,
@@ -767,7 +492,7 @@ def has_permission(doc, ptype="read", user=None):
 
 	if ptype not in ("read", "select", "print"):
 		# A new batch has no People yet; creation stays governed by the DocPerm grant.
-		# Graders and conductors read the batch; only editors change it.
+		# Graders read the batch; only editors change it.
 		if doc.is_new():
 			return True
 		if ptype == "delete":

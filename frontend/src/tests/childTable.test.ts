@@ -1,7 +1,7 @@
 /**
- * ChildTable's add-row button label. `ProgrammingExerciseForm` had always
- * passed `:placeholder="__('Add Test Case')"`, but ChildTable never declared
- * the prop, so every table read "Add Row" regardless.
+ * ChildTable's add-row button label. A form had always passed a custom
+ * `:placeholder`, but ChildTable never declared the prop, so every table read
+ * "Add Row" regardless.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'

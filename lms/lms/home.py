@@ -121,18 +121,10 @@ def _batches(user: str) -> list[dict]:
 		if not batch:
 			continue
 		finished = bool(batch.end_date and getdate(batch.end_date) < today)
-		next_class = frappe.db.get_value(
-			"LMS Live Class",
-			{"batch_name": row.batch, "date": [">=", today]},
-			"date",
-			order_by="date asc",
-		)
 		if finished:
 			meta = _("Ended {0}").format(_when(batch.end_date))
 		elif batch.start_date and getdate(batch.start_date) > today:
 			meta = _("Starts {0}").format(_when(batch.start_date))
-		elif next_class:
-			meta = _("Next live class {0}").format(_when(next_class))
 		elif batch.end_date:
 			meta = _("Ends {0}").format(_when(batch.end_date))
 		else:
@@ -337,18 +329,10 @@ def _batch_items(names: set[str]) -> list[dict]:
 	for row in rows:
 		people = frappe.db.count("LMS Batch Enrollment", {"batch": row.name})
 		if row.published:
-			next_class = frappe.db.get_value(
-				"LMS Live Class",
-				{"batch_name": row.name, "date": [">=", today]},
-				"date",
-				order_by="date asc",
-			)
 			if row.end_date and getdate(row.end_date) < today:
 				meta = _("Ended {0}").format(_when(row.end_date))
 			elif row.start_date and getdate(row.start_date) > today:
 				meta = _("Starts {0}").format(_when(row.start_date))
-			elif next_class:
-				meta = _("Next live class {0}").format(_when(next_class))
 			else:
 				meta = _("In progress")
 			meta += " · " + (_("1 person") if people == 1 else _("{0} people").format(people))

@@ -1,6 +1,6 @@
 <template>
 	<!-- First time only when there is nothing at all to show: an evaluator or moderator with
-	     evaluations or live classes ahead still gets them. -->
+	     evaluations ahead still gets them. -->
 	<AdminWelcome
 		v-if="home.fetched && !items.length && !hasSchedule"
 		:example="home.data?.example"
@@ -120,40 +120,9 @@
 			</section>
 
 			<aside
-				v-if="liveClasses?.data?.length || evals?.data?.length"
+				v-if="evals?.data?.length"
 				class="flex flex-[1_1_280px] flex-col gap-7"
 			>
-				<section v-if="liveClasses?.data?.length" aria-labelledby="admin-live">
-					<h2
-						id="admin-live"
-						class="mb-2 flex h-7 items-center text-lg-semibold text-ink-gray-9"
-					>
-						{{ __('Upcoming Live Classes') }}
-					</h2>
-					<div class="flex flex-col gap-4">
-						<div
-							v-for="cls in liveClasses.data"
-							:key="cls.name"
-							class="rounded-5 border border-outline-gray-2 p-3 hover:border-outline-gray-3"
-						>
-							<div class="mb-1 font-semibold leading-5 text-ink-gray-9">
-								{{ cls.title }}
-							</div>
-							<div
-								v-if="cls.description"
-								class="mb-4 leading-5 text-ink-gray-6"
-							>
-								{{ cls.description }}
-							</div>
-							<LiveClassCard
-								:cls="cls"
-								class="space-y-3"
-								ended-class="text-ink-amber-7"
-							/>
-						</div>
-					</div>
-				</section>
-
 				<section v-if="evals?.data?.length" aria-labelledby="admin-evals">
 					<h2
 						id="admin-evals"
@@ -220,7 +189,6 @@ import { formatTimezone } from '@/utils/timezone'
 import { profileRoute } from '@/utils/routes'
 import AdminWelcome from '@/pages/Home/AdminWelcome.vue'
 import AiConnect from '@/components/AI/AiConnect.vue'
-import LiveClassCard from '@/pages/Home/LiveClassCard.vue'
 import ResumeCard from '@/pages/Home/ResumeCard.vue'
 import { greeting } from '@/pages/Home/greeting'
 import { useTelemetry } from '@framework/ui/telemetry/index'
@@ -240,7 +208,6 @@ type MadeItem = {
 }
 
 const props = defineProps<{
-	liveClasses?: { data?: any[] }
 	evals?: { data?: any[] }
 }>()
 
@@ -264,9 +231,7 @@ const onSite = computed(() => home.data?.scope === 'site')
 const ownItems = computed(() =>
 	onSite.value ? [] : items.value.filter((item) => !item.example)
 )
-const hasSchedule = computed(() =>
-	Boolean(props.liveClasses?.data?.length || props.evals?.data?.length)
-)
+const hasSchedule = computed(() => Boolean(props.evals?.data?.length))
 const drafts = computed(() => ownItems.value.filter((item) => !item.published))
 
 // Courses and batches are different things, so each has its own tab. Drafts sit among them,
@@ -345,17 +310,8 @@ const when = (date: string) => {
 
 // Remind them of what is coming up this week; otherwise, what is waiting on them.
 const subtitle = computed(() => {
-	const cls = props.liveClasses?.data?.find((row) => withinWeek(row.date))
 	const evaluation = props.evals?.data?.find((row) => withinWeek(row.date))
 	const parts: string[] = []
-	if (cls)
-		parts.push(
-			__('Live class {0} at {1}: {2}.').format(
-				when(cls.date),
-				formatTime(cls.time),
-				cls.title
-			)
-		)
 	if (evaluation)
 		parts.push(
 			__('Evaluation for {0} {1} at {2}.').format(

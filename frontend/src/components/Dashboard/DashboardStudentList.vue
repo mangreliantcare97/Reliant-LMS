@@ -237,7 +237,7 @@ const props = defineProps<{
 	start: number
 	listOptions: ListViewOptions
 	emptyDescription: string
-	// The filter applied from a card, the funnel or the attendance chart.
+	// The filter applied from a card or the funnel.
 	filterLabel: string | null
 	// Filters the applied one can be swapped for in place, and the applied one.
 	filterChoices?: FilterChoice[]

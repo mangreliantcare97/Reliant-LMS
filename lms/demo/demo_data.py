@@ -280,13 +280,11 @@ def _submit_quiz(course: str, quiz: str, right: int) -> None:
 	for index, question in enumerate(questions):
 		doc = frappe.get_doc("LMS Question", question)
 		correct = index < right
-		options = [i for i in range(1, 11) if doc.get(f"option_{i}")]
-		pick = next(i for i in options if bool(doc.get(f"is_correct_{i}")) == correct)
 		rows.append(
 			{
 				"question_name": question,
 				"question": doc.question,
-				"answer": doc.get(f"option_{pick}"),
+				"answer": _demo_answer(doc, correct),
 				"is_correct": int(correct),
 				"marks": int(correct),
 				"marks_out_of": 1,
@@ -306,6 +304,21 @@ def _submit_quiz(course: str, quiz: str, right: int) -> None:
 			"passing_percentage": frappe.db.get_value("LMS Quiz", quiz, "passing_percentage"),
 		}
 	).insert(ignore_permissions=True)
+
+
+def _demo_answer(question, correct: bool) -> str:
+	"""An answer the check accepts or rejects: one typed word, or the right options."""
+	if question.type == "User Input":
+		return question.possibility_1 if correct else "not sure"
+	options = [i for i in range(1, 11) if question.get(f"option_{i}")]
+	if correct:
+		return ", ".join(
+			question.get(f"option_{i}")
+			for i in options
+			if question.get(f"is_correct_{i}")
+		)
+	wrong = next((i for i in options if not question.get(f"is_correct_{i}")), None)
+	return question.get(f"option_{wrong}") if wrong else ""
 
 
 # The batch

@@ -6,6 +6,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, nowdate
 
+from lms.lms.pricing import validate_currency
+
 
 class LMSCoupon(Document):
 	def validate(self):
@@ -13,6 +15,11 @@ class LMSCoupon(Document):
 		self.validate_expiry_date()
 		self.validate_applicable_items()
 		self.validate_usage_limit()
+		self.validate_currency()
+
+	def validate_currency(self):
+		# Blank means the discounted item's own currency, which is the platform's.
+		validate_currency(self.currency, _("The coupon amount"))
 
 	def convert_to_uppercase(self):
 		if self.code:

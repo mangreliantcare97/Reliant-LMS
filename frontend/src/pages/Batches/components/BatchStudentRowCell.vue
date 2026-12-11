@@ -15,16 +15,6 @@
 	>
 		{{ progressLabel }}
 	</span>
-	<span
-		v-else-if="columnKey === 'attendance'"
-		class="text-sm tabular-nums"
-		:class="lowAttendance ? 'font-medium text-ink-red-7' : 'text-ink-gray-7'"
-	>
-		<span v-if="lowAttendance" class="sr-only"
-			>{{ __('Low attendance') }}:</span
-		>
-		{{ attendanceLabel }}
-	</span>
 	<span v-else-if="columnKey === 'last_active'" class="text-sm text-ink-gray-6">
 		{{ lastActiveLabel }}
 	</span>
@@ -46,7 +36,6 @@
 import { Avatar, Button, Dropdown } from 'frappe-ui'
 import type { DropdownOption } from 'frappe-ui'
 import { computed } from 'vue'
-import { isLowAttendance } from '@/utils/dashboard/batchStudent'
 import { timeAgo } from '@/utils/format'
 import type { BatchStudentRow } from '@/types'
 
@@ -60,18 +49,6 @@ const props = defineProps<{
 const progressLabel = computed<string>(() => {
 	const percent = String(Math.round(props.student.progress))
 	return props.compact ? __('{0}% done').format(percent) : `${percent}%`
-})
-
-const lowAttendance = computed<boolean>(() =>
-	isLowAttendance(props.student.attended, props.student.held)
-)
-
-const attendanceLabel = computed<string>(() => {
-	if (!props.student.held) return '—'
-	const percent = String(
-		Math.round((props.student.attended / props.student.held) * 100)
-	)
-	return props.compact ? __('{0}% attendance').format(percent) : `${percent}%`
 })
 
 const lastActiveLabel = computed<string>(() =>

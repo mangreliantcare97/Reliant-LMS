@@ -52,6 +52,22 @@ def _plan(title: str = "Fire exits") -> dict:
 						"answer_index": 1,
 						"explanation": "Use the stairs.",
 					},
+					{
+						"idea": 0,
+						"type": "one_word",
+						"question": "Fill in the blank: leave the building using the ____.",
+						"answers": ["stairs", "staircase"],
+						"explanation": "Use the stairs.",
+					},
+					{
+						"idea": 0,
+						"type": "multiple",
+						"question": "Which of these are ways out? Select all that apply.",
+						"options": ["Stairs", "Ramp", "Lift"],
+						"answer_indexes": [0, 1],
+						"answer_index": 0,
+						"explanation": "Never the lift in a fire.",
+					},
 				],
 			},
 		],
@@ -123,10 +139,22 @@ class TestCoursePlan(BaseTestUtils):
 
 		quiz = frappe.get_doc("LMS Quiz", blocks[2]["data"]["quiz"])
 		self.assertEqual(quiz.drafted_for_course, self.course)
-		self.assertEqual(len(quiz.questions), 2)
+		self.assertEqual(len(quiz.questions), 4)
 		right = frappe.get_doc("LMS Question", quiz.questions[0].question)
 		self.assertTrue(right.is_correct_2)
 		self.assertFalse(right.is_correct_1)
+
+		# A check mixes methods: a typed answer and a question with several right options.
+		one_word = frappe.get_doc("LMS Question", quiz.questions[2].question)
+		self.assertEqual(one_word.type, "User Input")
+		self.assertEqual((one_word.possibility_1, one_word.possibility_2), ("stairs", "staircase"))
+		multiple = frappe.get_doc("LMS Question", quiz.questions[3].question)
+		self.assertEqual(multiple.type, "Choices")
+		self.assertTrue(multiple.multiple)
+		self.assertEqual(
+			(multiple.is_correct_1, multiple.is_correct_2, multiple.is_correct_3),
+			(1, 1, 0),
+		)
 
 	def test_the_about_text_says_more_than_the_outcome(self):
 		about = "Fire alarms go off when you least expect them. This course walks you through it."

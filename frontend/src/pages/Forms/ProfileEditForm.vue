@@ -29,8 +29,6 @@
 					<FormControl v-model="profile.last_name" :label="__('Last Name')" />
 					<FormControl v-model="profile.headline" :label="__('Headline')" />
 					<FormControl v-model="profile.linkedin" :label="__('LinkedIn ID')" />
-					<FormControl v-model="profile.github" :label="__('GitHub ID')" />
-					<FormControl v-model="profile.twitter" :label="__('Twitter ID')" />
 				</div>
 				<div class="space-y-4">
 					<FormControl
@@ -137,8 +135,6 @@ const profile = reactive({
 	image: '',
 	open_to: '',
 	linkedin: '',
-	github: '',
-	twitter: '',
 })
 
 // Every key above is a User fieldname except `image`, which edits `user_image`.

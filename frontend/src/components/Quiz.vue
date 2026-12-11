@@ -148,7 +148,7 @@
 						v-if="
 							introTips.length &&
 							questions.length &&
-							!attemptsExhausted &&
+							!startBlocked &&
 							!scheduleBlocked
 						"
 						class="space-y-3 px-5 pt-5 @lg:px-8 @lg:pt-6"
@@ -195,6 +195,15 @@
 								</Button>
 							</div>
 						</template>
+						<template v-else-if="alreadyPassed">
+							<FeedbackBanner :correct="true">
+								{{
+									__(
+										'You passed this quiz with {0}%. A retake is only for a quiz you have not passed.'
+									).format(bestAttemptPercentage)
+								}}
+							</FeedbackBanner>
+						</template>
 						<template v-else-if="attemptsExhausted">
 							<FeedbackBanner :correct="false">
 								{{
@@ -211,7 +220,7 @@
 							v-if="
 								quiz.data.enable_proctoring &&
 								attemptsReady &&
-								!attemptsExhausted &&
+								!startBlocked &&
 								!scheduleBlocked
 							"
 							class="-mx-3.5 -mt-3.5 grid border-b border-outline-gray-1 @2xl:grid-cols-2 @2xl:divide-x @2xl:divide-outline-gray-1 rtl:divide-x-reverse"
@@ -288,7 +297,7 @@
 								isFullscreenEnforced &&
 								!isDeviceFullscreenSupported &&
 								attemptsReady &&
-								!attemptsExhausted &&
+								!startBlocked &&
 								!scheduleBlocked
 							"
 							theme="red"
@@ -306,7 +315,7 @@
 								isFullscreenEnforced &&
 								fullscreenEntryFailed &&
 								attemptsReady &&
-								!attemptsExhausted &&
+								!startBlocked &&
 								!scheduleBlocked
 							"
 							theme="red"
@@ -324,7 +333,7 @@
 								!quiz.data.enable_proctoring &&
 								isFullscreenEnforced &&
 								attemptsReady &&
-								!attemptsExhausted &&
+								!startBlocked &&
 								!scheduleBlocked
 							"
 							theme="blue"
@@ -343,7 +352,7 @@
 							v-if="
 								questions.length &&
 								attemptsReady &&
-								!attemptsExhausted &&
+								!startBlocked &&
 								!scheduleBlocked
 							"
 							class="flex flex-wrap items-center justify-between gap-3"
@@ -1837,18 +1846,22 @@ const attempts = createResource<QuizAttempt[]>({
 	},
 })
 
-watch(
-	() => quiz.data,
-	() => {
-		if (quiz.data) {
-			populateQuestions()
+	watch(
+		() => quiz.data,
+		() => {
+			if (quiz.data) {
+				populateQuestions()
+			}
+			if (quiz.data) {
+				// Loaded even without an attempt cap: a pass is enough to retire the
+				// quiz, and only these rows say whether this learner already has one.
+				attempts.reload()
+			}
+			if (quiz.data && quiz.data.max_attempts) {
+				resetQuiz()
+			}
 		}
-		if (quiz.data && quiz.data.max_attempts) {
-			attempts.reload()
-			resetQuiz()
-		}
-	}
-)
+	)
 
 const quizSubmission = createResource<QuizSubmissionResult>({
 	url: 'lms.lms.doctype.lms_quiz.lms_quiz.submit_quiz',
@@ -1963,7 +1976,7 @@ watch(
 )
 
 const startQuiz = async (): Promise<void> => {
-	if (scheduleBlocked.value) return
+	if (scheduleBlocked.value || startBlocked.value) return
 	if (!quiz.data || !questions.value.length || quiz.loading) return
 	if (isFullscreenEnforced.value && !isFullscreenActive.value) {
 		const entered = await enterFullscreenForQuiz()
@@ -2106,18 +2119,42 @@ const attemptsRemain = computed(
 		(attempts.data?.length ?? 0) < quiz.data.max_attempts
 )
 
+// A pass retires the quiz: another attempt can only lower the best score, and the
+// lesson is already complete. Only a learner short of the pass mark may retake it.
 const canRetake = computed(
-	() => attemptsRemain.value && !endedOnViolations.value
+	() => attemptsRemain.value && !endedOnViolations.value && !passed.value
 )
 
-// Ending on violations says what to do next in the line above it.
+// Ending on violations says what to do next in the line above it; so does a pass.
 const retakeNote = computed(() => {
-	if (endedOnViolations.value) return ''
+	if (endedOnViolations.value || passed.value) return ''
 	if (!attemptsRemain.value) return __('No attempts left.')
 	return attemptsLeft.value === null
 		? ''
 		: attemptsLeftLabel(attemptsLeft.value)
 })
+
+// A learner who comes back to a quiz they have already passed has nothing left to
+// do here, so the start screen says so instead of offering another attempt.
+const alreadyPassed = computed(() => {
+	if (props.preview || !quiz.data) return false
+	const passMark = Number(quiz.data.passing_percentage) || 0
+	// An open-ended attempt is unscored until an evaluator grades it, so it says
+	// nothing about the pass yet.
+	return (attempts.data ?? []).some(
+		(attempt) =>
+			attempt.percentage != null && Number(attempt.percentage) >= passMark
+	)
+})
+
+const bestAttemptPercentage = computed(() =>
+	Math.max(0, ...(attempts.data ?? []).map((attempt) => Number(attempt.percentage) || 0))
+)
+
+// Anything that closes the start screen: no attempts left, or a pass in hand.
+const startBlocked = computed(
+	() => attemptsExhausted.value || alreadyPassed.value
+)
 
 const handleViolation = (
 	eventType: string,

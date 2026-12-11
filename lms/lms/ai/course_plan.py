@@ -336,6 +336,35 @@ def _make_quiz(course, activity: dict) -> str:
 
 
 def _make_question(question: dict) -> str:
+	if (question.get("type") or "single") == "one_word":
+		return _make_one_word_question(question)
+	return _make_choice_question(question)
+
+
+def _make_one_word_question(question: dict) -> str:
+	"""A fill-in-the-blank question: the learner types a word, auto-graded against possibilities."""
+	doc = frappe.get_doc(
+		{
+			"doctype": "LMS Question",
+			"question": frappe.utils.escape_html(question["question"]),
+			"type": "User Input",
+			"key_idea": cint(question.get("idea")),
+		}
+	)
+	for i, answer in enumerate((question.get("answers") or [])[:10], 1):
+		doc.set(f"possibility_{i}", answer)
+	# nosemgrep: lms-unjustified-ignore-permissions - written by the Flow worker for the admin's draft
+	doc.insert(ignore_permissions=True)
+	return doc.name
+
+
+def _make_choice_question(question: dict) -> str:
+	"""A single or multiple choice question; a multiple one has two or more right options."""
+	if question.get("type") == "multiple":
+		right = {cint(index) for index in question.get("answer_indexes") or []}
+	else:
+		right = {cint(question.get("answer_index"))}
+
 	doc = frappe.get_doc(
 		{
 			"doctype": "LMS Question",
@@ -346,8 +375,8 @@ def _make_question(question: dict) -> str:
 	)
 	for i, option in enumerate(question["options"][:10], 1):
 		doc.set(f"option_{i}", option)
-		doc.set(f"is_correct_{i}", int(i - 1 == cint(question["answer_index"])))
-		if i - 1 == cint(question["answer_index"]):
+		doc.set(f"is_correct_{i}", int(i - 1 in right))
+		if i - 1 in right:
 			doc.set(f"explanation_{i}", question.get("explanation"))
 	# nosemgrep: lms-unjustified-ignore-permissions - written by the Flow worker for the admin's draft
 	doc.insert(ignore_permissions=True)

@@ -1,0 +1,51 @@
+version: "3.7"
+name: lms-demo
+
+services:
+  mariadb:
+    image: mariadb:10.8
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --skip-innodb-read-only-compressed # Temporary fix for MariaDB 10.6
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+    volumes:
+      - mariadb-data:/var/lib/mysql
+
+  redis:
+    image: redis:alpine
+
+  # A fresh named volume is owned by root, which the frappe user cannot write to.
+  # Fix its ownership once before bench init runs in the frappe service.
+  bench-data-init:
+    image: frappe/bench:latest
+    user: root
+    entrypoint: ["sh", "-c"]
+    command: ["chown 1000:1000 /bench"]
+    volumes:
+      - bench-data:/bench
+    restart: "no"
+
+  frappe:
+    image: frappe/bench:latest
+    depends_on:
+      bench-data-init:
+        condition: service_completed_successfully
+    command: bash -lc "sed -i 's/\r$//' /workspace/docker/init-demo.sh && bash /workspace/docker/init-demo.sh"
+    environment:
+      - SHELL=/bin/bash
+    working_dir: /home/frappe
+    volumes:
+      # Repo root, so init-demo.sh installs this working tree as apps/lms.
+      - ..:/workspace
+      - bench-data:/home/frappe/frappe-bench
+      - ./mariadb-client.cnf:/etc/mysql/mariadb.conf.d/99-mariadb-client.cnf:ro
+    ports:
+      - 8000:8000
+      - 9000:9000
+
+volumes:
+  mariadb-data:
+  bench-data:

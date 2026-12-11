@@ -15,10 +15,8 @@ from lms.lms.api import (
 	create_lesson,
 	delete_lesson,
 	export_course_as_file,
-	get_admin_live_classes,
 	get_created_batches,
 	get_created_courses,
-	get_live_class_start_url,
 	get_members,
 	save_evaluation_details,
 	upsert_chapter,
@@ -175,31 +173,6 @@ class TestAgentApis(BaseTestUtils):
 			with self.assertRaises(frappe.ValidationError):
 				export_course_as_file(self.courses[4])
 		self.assertEqual(zips(), before)
-
-	def test_the_start_link_is_returned_to_the_instructor_only(self):
-		live_class = frappe.get_doc(
-			{
-				"doctype": "LMS Live Class",
-				"title": f"Agent Class {self.hash}",
-				"batch_name": self.batch,
-				"host": self.instructor,
-				"date": add_days(nowdate(), 1),
-				"time": "10:00:00",
-				"duration": 60,
-				"timezone": "Asia/Kolkata",
-				"conferencing_provider": "Zoom",
-				"start_url": "https://example.com/start",
-				"join_url": "https://example.com/join",
-			}
-		)
-		live_class.db_insert()
-		self._as(self.instructor)
-		self.assertEqual(get_live_class_start_url(live_class.name), "https://example.com/start")
-		row = next(row for row in get_admin_live_classes(limit_page_length=50) if row.name == live_class.name)
-		self.assertEqual((row.batch_name, row.timezone), (self.batch, "Asia/Kolkata"))
-		frappe.set_user(self.students[2])
-		with self.assertRaises(frappe.PermissionError):
-			get_live_class_start_url(live_class.name)
 
 	def test_a_batch_instructor_reads_the_timetable(self):
 		self._as(self.instructor)

@@ -118,7 +118,6 @@ import { sessionStore } from '@/stores/session'
 import AdminBatchDashboard from '@/pages/Batches/components/AdminBatchDashboard.vue'
 import StudentBatchDashboard from '@/pages/Batches/components/BatchDashboard.vue'
 import BatchOverview from '@/pages/Batches/BatchOverview.vue'
-import LiveClass from '@/pages/Batches/components/LiveClass.vue'
 import Announcements from '@/pages/Batches/components/Announcements.vue'
 import BatchForm from '@/pages/Batches/BatchForm.vue'
 import BatchHeaderActions from '@/pages/Batches/components/BatchHeaderActions.vue'
@@ -297,13 +296,6 @@ const tabs = computed(() => {
 			component: markRaw(StudentBatchDashboard),
 			icon: 'lucide-clipboard-pen',
 			when: !isAdmin.value && isStudent.value,
-		},
-		{
-			key: 'classes',
-			label: __('Classes'),
-			component: markRaw(LiveClass),
-			icon: 'lucide-laptop',
-			when: enrolled,
 		},
 		{
 			key: 'announcements',

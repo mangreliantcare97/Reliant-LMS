@@ -73,15 +73,24 @@ The plan:
 """
 	+ cast_guide()
 	+ """
-- Check: a question bank of 2 or 3 multiple choice questions for every Lesson key idea, each
-  tagged with the idea it tests (0 for the first Lesson key idea, 1 for the next, and so on), with
-  3 or 4 options, the index of the right option, and an explanation with its source. Each learner
-  gets a few of them, chosen around what they found hard.
-- Every question in a Check or a Scenario has one answer that the material proves right and
-  the others wrong. Never ask for an opinion or a description of their own work ("Which best
-  describes how your work supports the policy?"): ask what to do, what comes first, what a rule
-  requires, or which case breaks it. Learners never hear the word "material": an explanation
-  names the document, such as "the Quality Manual says", or just states the fact.
+- Check: a question bank of 2 or 3 questions for every Lesson key idea, each tagged with the
+  idea it tests (0 for the first Lesson key idea, 1 for the next, and so on), with an explanation
+  with its source. Vary the method across the bank so it does not feel like the same question
+  repeated:
+  - "single": 3 or 4 options and one right answer (`answer_index`).
+  - "multiple": 3 or 4 options with two or three right answers (`answer_indexes`), worded
+    "Select all that apply".
+  - "one_word": a fill-in-the-blank sentence whose blank is written as ____, with a short answer
+    the material states outright (`answers`, lower case, up to three accepted spellings).
+  Every bank has at least one single, one multiple and one one_word question. Each learner gets a
+  few of them, chosen around what they found hard.
+- Every question in a Check or a Scenario has an answer the material proves right and the others
+  wrong. A multiple question's right options must all be clearly right and every wrong option
+  clearly wrong; a one_word question must have a short answer the material states outright. Never
+  ask for an opinion or a description of their own work ("Which best describes how your work
+  supports the policy?"): ask what to do, what comes first, what a rule requires, or which case
+  breaks it. Learners never hear the word "material": an explanation names the document, such as
+  "the Quality Manual says", or just states the fact.
 - Options give nothing away by their form. All options are about the same length and written
   the same way, so the right one is never the longest or the most detailed. Wrong options are
   mistakes a real person makes, such as a wrong order, a wrong deadline or the wrong person to

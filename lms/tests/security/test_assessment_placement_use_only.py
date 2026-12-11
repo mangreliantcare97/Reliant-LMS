@@ -12,7 +12,6 @@ from lms.lms.utils import get_batch_student_progress
 SUBMISSION_FIELDS = {
 	"LMS Quiz": ("LMS Quiz Submission", "quiz"),
 	"LMS Assignment": ("LMS Assignment Submission", "assignment"),
-	"LMS Programming Exercise": ("LMS Programming Exercise Submission", "exercise"),
 }
 
 
@@ -49,7 +48,6 @@ class TestAssessmentPlacementGrantsUseOnly(BaseTestUtils):
 		cls.assessments = {
 			"LMS Quiz": cls._create_quiz(cls._create_quiz_questions(), title=f"APU Quiz {suffix}").name,
 			"LMS Assignment": cls._create_assignment(title=f"APU Assignment {suffix}").name,
-			"LMS Programming Exercise": cls._create_programming_exercise(title=f"APU Exercise {suffix}").name,
 		}
 		for doctype, name in cls.assessments.items():
 			cls._set_authors(doctype, name, [cls.author.name])
@@ -87,7 +85,6 @@ class TestAssessmentPlacementGrantsUseOnly(BaseTestUtils):
 		blocks = [
 			{"type": "quiz", "data": {"quiz": cls.assessments["LMS Quiz"]}},
 			{"type": "assignment", "data": {"assignment": cls.assessments["LMS Assignment"]}},
-			{"type": "program", "data": {"exercise": cls.assessments["LMS Programming Exercise"]}},
 		]
 		frappe.set_user(cls.placer.name)
 		try:
@@ -248,14 +245,10 @@ class TestPlacingNeedsExistingUse(BaseTestUtils):
 		cls.titles = {
 			"LMS Quiz": f"APN Quiz {suffix}",
 			"LMS Assignment": f"APN Assignment {suffix}",
-			"LMS Programming Exercise": f"APN Exercise {suffix}",
 		}
 		cls.assessments = {
 			"LMS Quiz": cls._create_quiz(cls._create_quiz_questions(), title=cls.titles["LMS Quiz"]).name,
 			"LMS Assignment": cls._create_assignment(title=cls.titles["LMS Assignment"]).name,
-			"LMS Programming Exercise": cls._create_programming_exercise(
-				title=cls.titles["LMS Programming Exercise"]
-			).name,
 		}
 		for doctype, name in cls.assessments.items():
 			cls._set_authors(doctype, name, [cls.author.name])
@@ -284,7 +277,6 @@ class TestPlacingNeedsExistingUse(BaseTestUtils):
 		block_type, key = {
 			"LMS Quiz": ("quiz", "quiz"),
 			"LMS Assignment": ("assignment", "assignment"),
-			"LMS Programming Exercise": ("program", "exercise"),
 		}[doctype]
 		return frappe.as_json({"blocks": [{"type": block_type, "data": {key: name}}]})
 

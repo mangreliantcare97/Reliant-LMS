@@ -23,7 +23,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Role",
-   "options": "Editor\nGrader\nLive class conductor",
+   "options": "Editor\nGrader",
    "reqd": 1
   }
  ],

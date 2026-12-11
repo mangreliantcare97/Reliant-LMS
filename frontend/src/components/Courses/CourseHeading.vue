@@ -51,10 +51,27 @@
 					aria-hidden="true"
 					class="lucide-dot hidden @xl:block size-5 shrink-0 me-1.5"
 				/>
-				<span class="lucide-users-round size-4" />
-				<span>
-					{{ __('{0} students').format(formatAmount(course.enrollments)) }}
-				</span>
+				<router-link
+					v-if="editable"
+					:to="{
+						name: 'CourseDetail',
+						params: { courseName: course.name },
+						hash: '#dashboard',
+					}"
+					:title="__('See who is enrolled')"
+					class="flex items-center gap-1.5 hover:text-ink-gray-9"
+				>
+					<span class="lucide-users-round size-4" />
+					<span>
+						{{ __('{0} students').format(formatAmount(course.enrollments)) }}
+					</span>
+				</router-link>
+				<template v-else>
+					<span class="lucide-users-round size-4" />
+					<span>
+						{{ __('{0} students').format(formatAmount(course.enrollments)) }}
+					</span>
+				</template>
 			</div>
 			<div v-if="doc && form" class="flex items-center gap-3">
 				<span

@@ -17,7 +17,6 @@ MODES = ("enrolled", "not-enrolled")
 SUBMISSIONS = {
 	"LMS Quiz": ("LMS Quiz Submission", "quiz"),
 	"LMS Assignment": ("LMS Assignment Submission", "assignment"),
-	"LMS Programming Exercise": ("LMS Programming Exercise Submission", "exercise"),
 }
 
 

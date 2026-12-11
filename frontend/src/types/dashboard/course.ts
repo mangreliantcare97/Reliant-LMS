@@ -153,7 +153,7 @@ export type LessonResultStatus =
 	| 'not_attempted'
 
 export interface LessonResult {
-	type: 'quiz' | 'assignment' | 'exercise'
+	type: 'quiz' | 'assignment'
 	name: string
 	title: string
 	status: LessonResultStatus

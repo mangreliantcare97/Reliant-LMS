@@ -7,7 +7,7 @@ export type PersonRow = { member: string; role: PeopleRole }
 // Mirrors lms/lms/people.py, which enforces them.
 export const ROLES: Record<PeopleDoctype, PeopleRole[]> = {
 	'LMS Course': ['Editor', 'Grader'],
-	'LMS Batch': ['Editor', 'Live class conductor', 'Grader'],
+	'LMS Batch': ['Editor', 'Grader'],
 }
 /** Who each People picker offers, decided by the server. */
 export const SEARCH_PEOPLE = 'lms.lms.people.search_people'
@@ -96,7 +96,6 @@ export function roleLabel(role: PeopleRole): string {
 	return {
 		Editor: __('Editor'),
 		Grader: __('Grader'),
-		'Live class conductor': __('Live class conductor'),
 	}[role]
 }
 
@@ -105,14 +104,10 @@ export function roleDescription(role: PeopleRole, eligible: boolean): string {
 		return {
 			Editor: __('Needs the Course Creator role'),
 			Grader: __('Only evaluators can grade'),
-			'Live class conductor': __(
-				'Needs the Course Creator or Batch Evaluator role'
-			),
 		}[role]
 	}
 	return {
 		Editor: __('Edits content and settings'),
 		Grader: __('Grades work and evaluates learners'),
-		'Live class conductor': __('Schedules and runs live classes'),
 	}[role]
 }

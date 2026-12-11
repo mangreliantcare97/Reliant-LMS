@@ -39,9 +39,6 @@
   "medium",
   "confirmation_email_template",
   "column_break_flwy",
-  "conferencing_provider",
-  "zoom_account",
-  "google_meet_account",
   "notification_sent",
   "section_break_jedp",
   "video_link",
@@ -56,7 +53,6 @@
   "schedule_tab",
   "timetable_template",
   "column_break_anya",
-  "show_live_class",
   "allow_future",
   "section_break_ontp",
   "timetable",
@@ -245,12 +241,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "0",
-   "fieldname": "show_live_class",
-   "fieldtype": "Check",
-   "label": "Show live class"
-  },
-  {
    "fieldname": "section_break_ontp",
    "fieldtype": "Section Break"
   },
@@ -375,26 +365,6 @@
    "label": "Certification"
   },
   {
-   "fieldname": "conferencing_provider",
-   "fieldtype": "Select",
-   "label": "Conferencing Provider",
-   "options": "\nZoom\nGoogle Meet"
-  },
-  {
-   "depends_on": "eval:doc.conferencing_provider=='Zoom'",
-   "fieldname": "zoom_account",
-   "fieldtype": "Link",
-   "label": "Zoom Account",
-   "options": "LMS Zoom Settings"
-  },
-  {
-   "depends_on": "eval:doc.conferencing_provider=='Google Meet'",
-   "fieldname": "google_meet_account",
-   "fieldtype": "Link",
-   "label": "Google Meet Account",
-   "options": "LMS Google Meet Settings"
-  },
-  {
    "fieldname": "video_link",
    "fieldtype": "Attach",
    "label": "Preview Video"
@@ -444,7 +414,7 @@
    "mandatory_depends_on": "allow_late_enrollment"
   },
   {
-   "description": "Who edits, grades and runs live classes. Editors are mirrored into Instructors, Graders into the evaluator fields.",
+   "description": "Who edits and grades. Editors are mirrored into Instructors, Graders into the evaluator fields.",
    "fieldname": "people",
    "fieldtype": "Table",
    "label": "People",

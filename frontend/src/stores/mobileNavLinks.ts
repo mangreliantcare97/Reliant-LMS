@@ -121,15 +121,14 @@ export async function loadMobileNavLinks(
 	if (canAssess(viewer)) {
 		addLink(others, 'Quizzes', 'CircleHelp', 'Quizzes')
 		addLink(others, 'Assignments', 'Pencil', 'Assignments')
-		addLink(others, 'Programming Exercises', 'Code', 'ProgrammingExercises')
 	}
 
 	addSessionLinks(others, viewer)
 
 	// Last, and over both lists: the flags say what exists on this site, so they
 	// must outrank everything added after the sidebar was read. Filtering earlier
-	// would reach the admin-configured links only, leaving a disabled Programming
-	// Exercises or Notifications on the phone — both arrive in `otherLinks`.
+	// would reach the admin-configured links only, leaving a disabled
+	// Notifications on the phone, which also arrives in `otherLinks`.
 	// Safe over the session rows: `isLinkEnabled` keeps anything the settings do
 	// not name, and `get_sidebar_settings` never names profile, log_in or log_out.
 	const isEnabled = (link: NavLink): boolean =>

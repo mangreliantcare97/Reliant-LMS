@@ -27,7 +27,7 @@
 						</div>
 						<div
 							v-if="
-								orderSummary.data.gst_applied ||
+								orderSummary.data.vat_applied ||
 								orderSummary.data.discount_amount
 							"
 							class="space-y-1"
@@ -43,12 +43,12 @@
 							<div class="text-ink-gray-6">{{ __('Discount') }}:</div>
 							<div>- {{ orderSummary.data.discount_amount_formatted }}</div>
 						</div>
-						<div v-if="orderSummary.data.gst_applied" class="space-y-1">
+						<div v-if="orderSummary.data.vat_applied" class="space-y-1">
 							<div class="text-ink-gray-6 uppercase text-xs">
-								{{ __('GST Amount') }}:
+								{{ __('VAT Amount') }}:
 							</div>
 							<div class="text-ink-gray-9">
-								{{ orderSummary.data.gst_amount_formatted }}
+								{{ orderSummary.data.vat_amount_formatted }}
 							</div>
 						</div>
 						<div class="space-y-1 border-t border-outline-gray-3 pt-4 mt-2">
@@ -184,10 +184,10 @@
 								:required="!!fieldMeta.source?.reqd"
 							/>
 							<FormControl
-								v-if="billingDetails.country == 'India'"
-								:label="__('GST Number')"
-								v-model="billingDetails.gstin"
-								:required="!!fieldMeta.gstin?.reqd"
+								v-if="billingDetails.country == 'United Kingdom'"
+								:label="__('VAT Number')"
+								v-model="billingDetails.vat_number"
+								:required="!!fieldMeta.vat_number?.reqd"
 							/>
 							<FormControl
 								v-if="billingDetails.country == 'India'"
@@ -356,7 +356,7 @@ const setBillingDetails = (data) => {
 	billingDetails.pincode = data?.pincode || getDefault('pincode')
 	billingDetails.phone = data?.phone || getDefault('phone')
 	billingDetails.source = data?.source || getDefault('source')
-	billingDetails.gstin = data?.gstin || getDefault('gstin')
+	billingDetails.vat_number = data?.vat_number || getDefault('vat_number')
 	billingDetails.pan = data?.pan || getDefault('pan')
 	normalizeState()
 }
@@ -461,7 +461,7 @@ const validateAddress = () => {
 		'pincode',
 		'country',
 		'phone',
-		'gstin',
+		'vat_number',
 		'pan',
 	]
 	let mandatoryFields = billingFields.filter((f) => fieldMeta[f]?.reqd)
@@ -475,9 +475,6 @@ const validateAddress = () => {
 					.replace(/\b\w/g, (s) => s.toUpperCase())
 			)
 	}
-
-	if (billingDetails.gstin && !billingDetails.pan)
-		return 'Please enter a valid pan number.'
 
 	if (billingDetails.country != 'India') return
 

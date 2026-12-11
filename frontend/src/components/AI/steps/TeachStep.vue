@@ -210,6 +210,7 @@ import {
 } from '@/composables/useVoice'
 import { TUTOR_NAME } from '@/utils/characters'
 import { toolLabels } from '@/utils/lessonChat'
+import { resourceErrorMessage } from '@/utils/resource'
 
 const props = withDefaults(
 	defineProps<{
@@ -283,7 +284,9 @@ const start = async () => {
 		session.value = await lessonApi.startTeaching(props.lesson)
 		emit('refresh')
 	} catch (err) {
-		toast.error((err as Error).message)
+		toast.error(
+			resourceErrorMessage(err, __('Could not start the lesson with Lumi.'))
+		)
 	} finally {
 		starting.value = false
 	}

@@ -29,11 +29,9 @@ class TestStudentView(BaseTestUtils):
 		cls.questions = cls._create_quiz_questions()
 		cls.quiz = cls._create_quiz(cls.questions, f"SV quiz {suffix}")
 		cls.assignment = cls._create_assignment(f"SV assignment {suffix}")
-		cls.programming_exercise = cls._create_programming_exercise(f"SV exercise {suffix}")
 		cls.lessons = [
 			cls._place_in_lesson(cls.course, "LMS Quiz", cls.quiz.name).name,
 			cls._place_in_lesson(cls.course, "LMS Assignment", cls.assignment.name).name,
-			cls._place_in_lesson(cls.course, "LMS Programming Exercise", cls.programming_exercise.name).name,
 		]
 
 		cls._create_evaluator(cls.instructor.name)
@@ -49,7 +47,6 @@ class TestStudentView(BaseTestUtils):
 		self._create_lesson_progress(member, self.course, self.lessons[0])
 		self._create_quiz_submission(member)
 		self._create_assignment_submission(member)
-		self._create_programming_exercise_submission(member)
 		frappe.db.set_value("LMS Enrollment", {"course": self.course, "member": member}, "progress", 50)
 
 	def count_progress(self, member):
@@ -58,10 +55,6 @@ class TestStudentView(BaseTestUtils):
 			"quiz": frappe.db.count("LMS Quiz Submission", {"member": member, "quiz": self.quiz.name}),
 			"assignment": frappe.db.count(
 				"LMS Assignment Submission", {"member": member, "assignment": self.assignment.name}
-			),
-			"exercise": frappe.db.count(
-				"LMS Programming Exercise Submission",
-				{"member": member, "exercise": self.programming_exercise.name},
 			),
 		}
 

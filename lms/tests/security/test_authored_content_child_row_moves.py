@@ -152,36 +152,6 @@ class TestAuthoredContentChildRowMoves(AuthoredContentChildRowActors):
 			"the stripped row was not what was holding the bystander out",
 		)
 
-	def test_a_row_whose_stored_parent_is_gone_is_not_saved(self):
-		"""An orphan row is saved by nobody, Administrator included.
-
-		A child row is saved through its stored parent, so a row whose parent has been
-		deleted is reported missing before any permission is asked. Orphan rows in that
-		state exist wherever an exercise was destroyed by a bulk `frappe.db.delete`,
-		which left its `LMS Test Case` rows standing. One costs nothing this app can
-		reach: it is loaded by no parent and can only arrive in a hand-written payload.
-		"""
-		fields = {"input": "3 4", "expected_output": "7"}
-		source = self._exercise(self.author.name, "Deleted Source Exercise")
-		row = self._seed_row("LMS Test Case", source, "LMS Programming Exercise", "test_cases", fields)
-		destination = self._exercise(self.bystander.name, "Orphan Destination Exercise")
-		frappe.db.delete("LMS Programming Exercise", {"name": source})
-		self.assertFalse(frappe.db.exists("LMS Programming Exercise", source))
-
-		for user in (self.bystander.name, "Administrator"):
-			with self.subTest(user=user):
-				with self.assertRaises(frappe.DoesNotExistError):
-					self._move(
-						"LMS Test Case",
-						row,
-						destination,
-						"LMS Programming Exercise",
-						"test_cases",
-						fields,
-						user,
-					)
-				self.assertEqual(frappe.db.get_value("LMS Test Case", row, "parent"), source)
-
 	def test_every_child_table_the_authored_doctypes_carry_is_registered(self):
 		"""The coverage pin, read off the parents rather than off a list.
 

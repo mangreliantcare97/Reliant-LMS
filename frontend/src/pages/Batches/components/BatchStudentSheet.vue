@@ -172,77 +172,6 @@
 				</div>
 			</section>
 
-			<section
-				v-if="student?.classes.length"
-				ref="attendanceSection"
-				data-section="attendance"
-				class="flex scroll-mt-4 flex-col py-2 first:pt-0 last:pb-0"
-				:aria-label="__('Attendance')"
-			>
-				<button
-					type="button"
-					class="-mx-2 flex min-h-9 items-center gap-2 rounded-[8px] px-2 text-start hover:bg-surface-gray-1"
-					:aria-expanded="attendanceOpen"
-					@click="attendanceOpen = !attendanceOpen"
-				>
-					<span class="flex-1 text-[14px] font-semibold text-ink-gray-8">
-						{{ __('Attendance') }}
-					</span>
-					<span class="text-[12px] text-ink-gray-6">
-						{{ attendanceMeta }}
-					</span>
-					<span
-						class="size-4 text-ink-gray-4"
-						:class="chevronClass(attendanceOpen)"
-						aria-hidden="true"
-					/>
-				</button>
-				<div v-if="attendanceOpen" class="flex flex-col gap-2 pt-2">
-					<div class="flex flex-wrap gap-1">
-						<span
-							v-for="cls in classStrip"
-							:key="cls.key"
-							data-class
-							role="img"
-							class="box-border size-4 rounded-[4px] border"
-							:class="cls.cell"
-							:title="cls.tip"
-							:aria-label="cls.tip"
-						/>
-					</div>
-					<div
-						class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-gray-6"
-					>
-						<span
-							class="w-full tabular-nums sm:me-auto sm:w-auto"
-							data-class-range
-						>
-							{{ classRange }}
-						</span>
-						<span class="inline-flex items-center gap-1.5">
-							<span
-								class="size-2.5 rounded-[3px] bg-surface-green-4"
-								aria-hidden="true"
-							/>
-							{{ __('Attended') }}
-						</span>
-						<span class="inline-flex items-center gap-1.5">
-							<span
-								class="size-2.5 rounded-[3px] bg-surface-red-4"
-								aria-hidden="true"
-							/>
-							{{ __('Missed') }}
-						</span>
-						<span class="inline-flex items-center gap-1.5">
-							<span
-								class="box-border size-2.5 rounded-[3px] border border-dashed border-outline-gray-3"
-								aria-hidden="true"
-							/>
-							{{ __('Upcoming') }}
-						</span>
-					</div>
-				</div>
-			</section>
 
 			<section
 				ref="coursesSection"
@@ -359,9 +288,7 @@ import { TRACK_LABELS, TRACK_THEMES } from '@/utils/dashboard/filters'
 import {
 	allCoursesFinished,
 	courseFinished,
-	isLowAttendance,
 	sheetAssessmentGroups,
-	sheetClassStrip,
 	sheetCourses,
 	sheetSegments,
 	sheetTimeline,
@@ -395,10 +322,8 @@ const emit = defineEmits<{
 
 const show = defineModel<boolean>({ required: true })
 
-const attendanceOpen = ref<boolean>(true)
 const assessmentsOpen = ref<boolean>(true)
 const coursesOpen = ref<boolean>(false)
-const attendanceSection = ref<HTMLElement | null>(null)
 const assessmentsSection = ref<HTMLElement | null>(null)
 const coursesSection = ref<HTMLElement | null>(null)
 
@@ -428,7 +353,6 @@ const load = (): void => {
 watch(
 	() => props.enrollment,
 	() => {
-		attendanceOpen.value = true
 		assessmentsOpen.value = true
 		coursesOpen.value = false
 		load()
@@ -478,16 +402,6 @@ const lastActiveText = computed<string>(() => {
 const segments = computed(() =>
 	student.value ? sheetSegments(student.value, upcoming.value) : []
 )
-const classStrip = computed(() =>
-	student.value ? sheetClassStrip(student.value.classes) : []
-)
-const classRange = computed<string>(() => {
-	const dates = classStrip.value.map((cls) => cls.date)
-	if (!dates.length) return ''
-	const first = fullDate(dates[0]!)
-	const last = fullDate(dates[dates.length - 1]!)
-	return first === last ? first : `${first} – ${last}`
-})
 const assessmentGroups = computed(() =>
 	student.value ? sheetAssessmentGroups(student.value) : []
 )
@@ -515,23 +429,7 @@ const assessmentsMeta = computed<string>(() => {
 	return review ? __('{0} · {1} to review').format(meta, String(review)) : meta
 })
 
-const attendanceMeta = computed<string>(() => {
-	const data = student.value
-	if (!data) return ''
-	if (upcoming.value || !data.held)
-		return __('{0} classes scheduled').format(String(data.classes.length))
-	return __('{0} of {1} attended').format(
-		String(data.attended),
-		String(data.held)
-	)
-})
-
 const fullDate = (at: string): string => dayjs(at).format('D MMM YYYY')
-
-const classStart = (date: string, time: string | null): string =>
-	time
-		? dayjs(`${date.slice(0, 10)} ${time}`).format('ddd D MMM, h:mm a')
-		: dayjs(date).format('ddd D MMM')
 
 interface Focus {
 	label: string
@@ -547,13 +445,10 @@ const startingFocus = (data: BatchStudentDetail): Focus => {
 	let label = __('Batch starts in {0} days').format(String(days))
 	if (days === 0) label = __('Batch starts today')
 	else if (days === 1) label = __('Batch starts tomorrow')
-	const first = data.classes[0]
 	return {
 		label,
 		labelClass: 'text-ink-gray-6',
-		title: first
-			? `${first.title} · ${classStart(first.date, first.time)}`
-			: __('Starts {0}').format(startText.value),
+		title: __('Starts {0}').format(startText.value),
 	}
 }
 
@@ -665,30 +560,8 @@ const facts = computed<Fact[]>(() => {
 	const data = student.value
 	if (!data) return []
 	const plain = 'text-ink-gray-8'
-	const lowAttendance =
-		!upcoming.value && isLowAttendance(data.attended, data.held)
 	const { total, passed } = assessmentCount.value
 	return [
-		{
-			label: __('Attendance'),
-			value:
-				upcoming.value || !data.held
-					? '—'
-					: __('{0} of {1} classes').format(
-							String(data.attended),
-							String(data.held)
-					  ),
-			valueClass: lowAttendance ? 'font-medium text-ink-red-7' : plain,
-			alert: lowAttendance ? __('Low attendance') : undefined,
-			hint: data.classes.length ? __('Jump to attendance') : undefined,
-			jump: data.classes.length
-				? () =>
-						revealSection(
-							() => attendanceSection.value,
-							() => (attendanceOpen.value = true)
-						)
-				: null,
-		},
 		{
 			label: __('Assessments'),
 			value:
@@ -762,7 +635,7 @@ const removal = computed(() => {
 		label: __('Remove from batch'),
 		title: __('Remove {0} from the batch?').format(name),
 		message: __(
-			'They lose access to the batch, its live classes and announcements. Their course enrollments, progress and payment records are kept.'
+			'They lose access to the batch and its announcements. Their course enrollments, progress and payment records are kept.'
 		),
 		doctype: 'LMS Batch Enrollment',
 		enrollment: props.enrollment,

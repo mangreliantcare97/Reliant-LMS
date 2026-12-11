@@ -50,9 +50,9 @@ ICON_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 class LMSCourse(Document):
 	def before_insert(self):
-		# Frappe fills an unset currency with the system default; a free one starts in the primary.
-		if not (self.paid_course or self.paid_certificate):
-			self.currency = get_primary_currency()
+		# Frappe fills an unset currency with the site's system default, which need
+		# not be the one this platform bills in. Every price here is in it.
+		self.currency = get_primary_currency()
 
 	def validate(self):
 		self.keep_ai_material()

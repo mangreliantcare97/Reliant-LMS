@@ -64,7 +64,7 @@ class TestPaymentLink(BaseTestUtils):
 			f"payinstr-{hash}@example.com", "Ina", "Instructor", ["Course Creator"]
 		)
 		cls.course = cls._create_course(title=f"Paid Payments Course {hash}", instructor=cls.instructor.email)
-		cls.course.db_set({"paid_course": 1, "course_price": 500, "currency": "INR"}, update_modified=False)
+		cls.course.db_set({"paid_course": 1, "course_price": 500, "currency": "GBP"}, update_modified=False)
 
 	def setUp(self):
 		super().setUp()
@@ -113,9 +113,9 @@ class TestPaymentLink(BaseTestUtils):
 		self.assertEqual(len(self.controller.create_order_calls), 1)
 		self.assertIsNone(self.controller.get_payment_url_calls[0].get("order_id"))
 
-	def test_payment_url_receives_the_amount_in_rupees(self):
-		"""LMS passes the order total untouched; converting to paise is the
-		controller's job."""
+	def test_payment_url_receives_the_order_total_unchanged(self):
+		"""LMS passes the order total untouched; converting it to the gateway's
+		own unit is the controller's job."""
 		self._buy_course()
 
 		self.assertEqual(self.controller.get_payment_url_calls[0]["amount"], 500)
@@ -131,9 +131,9 @@ class TestPaymentLink(BaseTestUtils):
 		)
 
 	def _buy_course_billed_to(self, billing_country, country):
-		original = frappe.db.get_single_value("LMS Settings", "apply_gst")
-		frappe.db.set_single_value("LMS Settings", "apply_gst", 1)
-		self.addCleanup(frappe.db.set_single_value, "LMS Settings", "apply_gst", original)
+		original = frappe.db.get_single_value("LMS Settings", "apply_vat")
+		frappe.db.set_single_value("LMS Settings", "apply_vat", 1)
+		self.addCleanup(frappe.db.set_single_value, "LMS Settings", "apply_vat", original)
 
 		frappe.call(
 			payments_module.get_payment_link,
@@ -152,20 +152,20 @@ class TestPaymentLink(BaseTestUtils):
 		)
 		return frappe.get_last_doc("LMS Payment", filters={"member": frappe.session.user})
 
-	def test_gst_follows_the_billing_address_not_the_country_argument(self):
-		payment = self._buy_course_billed_to("India", country="Nepal")
+	def test_vat_follows_the_billing_address_not_the_country_argument(self):
+		payment = self._buy_course_billed_to("United Kingdom", country="Nepal")
 
-		self.assertEqual(self.controller.get_payment_url_calls[0]["amount"], 590)
-		self.assertEqual(payment.amount_with_gst, 590)
+		self.assertEqual(self.controller.get_payment_url_calls[0]["amount"], 600)
+		self.assertEqual(payment.amount_with_vat, 600)
 
-	def test_no_gst_for_a_billing_address_outside_india(self):
-		payment = self._buy_course_billed_to("Nepal", country="India")
+	def test_no_vat_for_a_billing_address_outside_the_uk(self):
+		payment = self._buy_course_billed_to("Nepal", country="United Kingdom")
 
 		self.assertEqual(self.controller.get_payment_url_calls[0]["amount"], 500)
-		self.assertEqual(payment.amount_with_gst, 0)
+		self.assertEqual(payment.amount_with_vat, 0)
 
 	def test_a_checkout_without_a_billing_country_is_refused(self):
-		"""Without one the price would follow an older address and the GST the
+		"""Without one the price would follow an older address and the VAT the
 		profile, which can disagree."""
 		with self.assertRaises(frappe.ValidationError):
 			payments_module.get_payment_link(
@@ -176,24 +176,24 @@ class TestPaymentLink(BaseTestUtils):
 			)
 		self.assertEqual(self.controller.get_payment_url_calls, [])
 
-	def test_the_summary_takes_currency_and_gst_from_one_country(self):
-		"""A buyer billed in India whose profile says Nepal is charged INR, so GST
-		applies too. GST used to read the profile while the currency read the address."""
-		original = frappe.db.get_single_value("LMS Settings", "apply_gst")
-		frappe.db.set_single_value("LMS Settings", "apply_gst", 1)
-		self.addCleanup(frappe.db.set_single_value, "LMS Settings", "apply_gst", original)
+	def test_the_summary_takes_currency_and_vat_from_one_country(self):
+		"""A buyer billed in the UK whose profile says Nepal is charged GBP, so VAT
+		applies too. VAT used to read the profile while the currency read the address."""
+		original = frappe.db.get_single_value("LMS Settings", "apply_vat")
+		frappe.db.set_single_value("LMS Settings", "apply_vat", 1)
+		self.addCleanup(frappe.db.set_single_value, "LMS Settings", "apply_vat", original)
 		buyer = self._create_user(
-			f"gst-buyer-{frappe.generate_hash(length=6)}@example.com", "Gst", "Buyer", ["LMS Student"]
+			f"vat-buyer-{frappe.generate_hash(length=6)}@example.com", "Vat", "Buyer", ["LMS Student"]
 		)
 		frappe.db.set_value("User", buyer.name, "country", "Nepal")
 		frappe.get_doc(
 			{
 				"doctype": "Address",
-				"address_title": "Gst Buyer",
+				"address_title": "Vat Buyer",
 				"address_type": "Billing",
 				"address_line1": "1 Test Street",
 				"city": "Test City",
-				"country": "India",
+				"country": "United Kingdom",
 				"email_id": buyer.name,
 			}
 		).insert(ignore_permissions=True)
@@ -202,8 +202,8 @@ class TestPaymentLink(BaseTestUtils):
 
 		summary = get_order_summary("LMS Course", self.course.name)
 
-		self.assertEqual(summary.currency, "INR")
-		self.assertEqual(summary.gst_applied, 90)
+		self.assertEqual(summary.currency, "GBP")
+		self.assertEqual(summary.vat_applied, 100)
 
 	def test_the_request_carrying_the_order_id_is_written_last(self):
 		"""The controller writes two Integration Requests per attempt: the paise

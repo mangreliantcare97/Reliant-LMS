@@ -70,13 +70,6 @@ export interface SheetSegmentGroup {
 	segments: { key: number; segment: string; tip: string }[]
 }
 
-export interface ClassStripCell {
-	key: string
-	date: string
-	tip: string
-	cell: string
-}
-
 export interface SheetAssessmentRow {
 	key: string
 	title: string

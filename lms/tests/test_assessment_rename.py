@@ -143,20 +143,6 @@ class TestAssessmentRename(BaseTestUtils):
 		self.assertEqual(self._placements(self._resave(lesson)), [("LMS Assignment", new)])
 		self.assertEqual(self._placements(self._resave(legacy)), [("LMS Assignment", new)])
 
-	def test_renaming_a_programming_exercise_keeps_its_placement(self):
-		"""Regression from #2826, as above, for programming exercises.
-		Added for audit finding #58."""
-		exercise = self._create_programming_exercise(title=f"Rename exercise {self.hash}")
-		old, new = exercise.name, f"renamed-exercise-{self.hash}"
-		lesson = self._lesson(
-			"Rename exercise lesson", _editorjs({"type": "program", "data": {"exercise": old}})
-		)
-
-		frappe.rename_doc("LMS Programming Exercise", old, new)
-
-		self.assertEqual(json.loads(self._stored(lesson))["blocks"][0]["data"]["exercise"], new)
-		self.assertEqual(self._placements(self._resave(lesson)), [("LMS Programming Exercise", new)])
-
 	def test_content_written_by_the_editor_keeps_its_own_encoding(self):
 		"""JSON.stringify leaves non-ASCII unescaped; the rewrite must not escape the rest.
 		Edge case of the audit finding #58 fix."""

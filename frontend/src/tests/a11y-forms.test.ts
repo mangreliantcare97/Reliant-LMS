@@ -73,7 +73,6 @@ const EDITOR_FILES = [
 	'components/Notes/Notes.vue',
 	'components/DiscussionReplies.vue',
 	'components/InlineEdit/AboutSection.vue',
-	'pages/Forms/JobForm.vue',
 	'pages/Forms/EmailTemplateForm.vue',
 	'components/ContactUsEmail.vue',
 ]
@@ -121,14 +120,10 @@ describe('rich text editors', () => {
 })
 
 const FILTERS: Array<[string, string, string]> = [
-	['pages/Jobs.vue', 'Link', 'Country'],
-	['pages/Jobs.vue', 'Select', 'Type'],
-	['pages/Jobs.vue', 'Select', 'Work Mode'],
 	['pages/Assignments.vue', 'Select', 'Type'],
 	['pages/QuizSubmissions.vue', 'Link', 'Filter by Quiz'],
 	['pages/QuizSubmissions.vue', 'Link', 'Filter by Member'],
 	['pages/QuizSubmissions.vue', 'Link', 'Filter by Course'],
-	['pages/ProgrammingExercises/ProgrammingExercises.vue', 'Select', 'Type'],
 	['components/Programs/ProgramProgressSummary.vue', 'FormControl', 'Search'],
 	['pages/CertifiedParticipants.vue', 'ClearableCombobox', 'Category'],
 ]
@@ -155,9 +150,9 @@ describe('placeholder-only filters', () => {
 })
 
 describe('named controls and focus outlines', () => {
-	// Guards: unnamed lesson preview switches, marks input and tags trigger, no
-	// JobForm h1, and lost focus outlines. Introduced in #2164, #2469, #2659 and
-	// #2662; test added with the a11y audit remediation.
+	// Guards: unnamed lesson preview switches, marks input and tags trigger, and
+	// lost focus outlines. Introduced in #2164, #2469, #2659 and #2662; test added
+	// with the a11y audit remediation.
 	it('names the lesson preview switches and rings the title', () => {
 		const file = 'pages/LessonForm.vue'
 		const switches = elements(file).filter((el) => el.tag === 'SwitchRow')
@@ -172,7 +167,7 @@ describe('named controls and focus outlines', () => {
 		expect(boundClass?.exp?.content).toMatch(/\bfocus:ring-2\b/)
 	})
 
-	it('names the marks input and tags trigger, and gives JobForm an h1', () => {
+	it('names the marks input and tags trigger', () => {
 		const marks = elements('pages/QuizSubmission.vue').find(
 			(e) => e.tag === 'FormControl' && attr(e, 'type') === 'number'
 		)!
@@ -182,8 +177,6 @@ describe('named controls and focus outlines', () => {
 			.map((el) => attr(el, 'aria-label') ?? '')
 		// "Add tag" beside "Tag"; with no tags the visible "Add tags" names it.
 		expect(tagButtons).toContain("tags.length ? __('Add tag') : undefined")
-		const h1 = elements('pages/Forms/JobForm.vue').find((e) => e.tag === 'h1')!
-		expect(attr(h1, 'class')).toContain('sr-only')
 	})
 
 	it('outlines the code box inputs on focus', () => {

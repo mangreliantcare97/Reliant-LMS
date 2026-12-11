@@ -340,10 +340,10 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 
 		self.assertEqual(self._paid(payment), 0)
 
-	def test_a_total_with_gst_beyond_cents_enrolls(self):
-		"""GST leaves the total with more decimals than cents, and the checkout URL
+	def test_a_total_with_vat_beyond_cents_enrolls(self):
+		"""VAT leaves the total with more decimals than cents, and the checkout URL
 		carries it as the float's own text."""
-		total = 99.99 * 1.18
+		total = 99.99 * 1.20
 		payment = self._payment(amount=total)
 		record_gateway_request(payment, amount=str(total))
 

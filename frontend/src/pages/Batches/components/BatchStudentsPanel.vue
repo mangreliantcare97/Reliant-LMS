@@ -63,7 +63,6 @@ import type {
 	BatchFilter,
 	BatchStudentRow,
 	BatchStudentsParams,
-	ClassAttendanceFilter,
 	ListColumn,
 	ListRow as ListRowData,
 	ListViewOptions,
@@ -79,9 +78,6 @@ const emit = defineEmits<{
 }>()
 
 const stage = defineModel<BatchFilter | null>('stage', { default: null })
-const classFilter = defineModel<ClassAttendanceFilter | null>('classFilter', {
-	default: null,
-})
 
 const {
 	search,
@@ -111,29 +107,19 @@ const {
 		batch: props.batchName,
 		stage: stage.value,
 		...paging,
-		live_class: classFilter.value?.liveClass ?? null,
-		attendance: classFilter.value?.attendance ?? null,
 	}),
-	filters: [classFilter],
 	onRemoved: (done) => {
 		reportRemoved(done)
 		emit('removed')
 	},
 })
 
-const filterLabel = computed<string | null>(() => {
-	if (classFilter.value)
-		return (
-			classFilter.value.attendance === 'missed'
-				? __('Missed {0}')
-				: __('Attended {0}')
-		).format(classFilter.value.label)
-	return stage.value ? BATCH_FILTER_LABELS[stage.value]() : null
-})
+const filterLabel = computed<string | null>(() =>
+	stage.value ? BATCH_FILTER_LABELS[stage.value]() : null
+)
 
 const clearFilter = (): void => {
 	stage.value = null
-	classFilter.value = null
 }
 
 const asStudent = (row: ListRowData): BatchStudentRow => row as BatchStudentRow
@@ -141,7 +127,6 @@ const asStudent = (row: ListRowData): BatchStudentRow => row as BatchStudentRow
 const columns = computed<ListColumn[]>(() => [
 	{ label: __('Student'), key: 'member_name', width: 'minmax(0, 2fr)' },
 	{ label: __('Progress'), key: 'progress', width: 'minmax(0, 0.8fr)' },
-	{ label: __('Attendance'), key: 'attendance', width: 'minmax(0, 0.8fr)' },
 	{
 		label: __('Last active'),
 		key: 'last_active',
@@ -203,7 +188,7 @@ const removeTitle = computed<string>(() => {
 
 const removeMessage = computed<string>(() =>
 	__(
-		'They lose access to the batch, its live classes and announcements. Their course enrollments, progress and payment records are kept.'
+		'They lose access to the batch and its announcements. Their course enrollments, progress and payment records are kept.'
 	)
 )
 

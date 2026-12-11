@@ -27,20 +27,6 @@ USER_FIELDS = {
 	"certification",
 	"skill_details",
 	"skill",
-	"carrer_preference_details",
-	"preferred_functions",
-	"preferred_location",
-	"career_preference_column",
-	"preferred_industries",
-	"dream_companies",
-	"work_environment",
-	"attire",
-	"collaboration",
-	"role",
-	"work_environment_column",
-	"location_preference",
-	"time",
-	"company_type",
 	"headline",
 	"city",
 	"college",
@@ -110,11 +96,11 @@ class TestInstall(IntegrationTestCase):
 
 		self.assertEqual(user_field_names(), USER_FIELDS)
 		field = frappe.db.get_value(
-			"Custom Field", "User-preferred_functions", ["fieldtype", "options", "insert_after"], as_dict=True
+			"Custom Field", "User-skill", ["fieldtype", "options", "insert_after"], as_dict=True
 		)
 		self.assertEqual(
 			(field.fieldtype, field.options, field.insert_after),
-			("Table MultiSelect", "Preferred Function", "carrer_preference_details"),
+			("Table MultiSelect", "Skills", "skill_details"),
 		)
 
 	def test_custom_fields_ship_in_the_shape_create_custom_fields_takes(self):

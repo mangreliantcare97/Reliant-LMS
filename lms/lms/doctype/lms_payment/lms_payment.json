@@ -21,7 +21,7 @@
   "original_amount",
   "discount_amount",
   "amount",
-  "amount_with_gst",
+  "amount_with_vat",
   "column_break_yxpl",
   "currency",
   "coupon",
@@ -31,7 +31,7 @@
   "payment_id",
   "order_id",
   "column_break_monu",
-  "gstin",
+  "vat_number",
   "pan"
  ],
  "fields": [
@@ -78,9 +78,9 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "gstin",
+   "fieldname": "vat_number",
    "fieldtype": "Data",
-   "label": "GSTIN"
+   "label": "VAT Number"
   },
   {
    "fieldname": "pan",
@@ -171,10 +171,10 @@
    "read_only": 1
   },
   {
-   "depends_on": "eval:doc.currency == \"INR\"",
-   "fieldname": "amount_with_gst",
+   "depends_on": "eval:doc.currency == \"GBP\"",
+   "fieldname": "amount_with_vat",
    "fieldtype": "Currency",
-   "label": "Amount with GST"
+   "label": "Amount with VAT"
   },
   {
    "depends_on": "coupon",

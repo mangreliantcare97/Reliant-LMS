@@ -48,13 +48,12 @@ class TestAssessmentSubmissionScope(BaseTestUtils):
 		frappe.set_user("Administrator")
 		super().tearDown()
 
-	def test_both_halves_are_registered_for_all_three_submission_doctypes(self):
+	def test_both_halves_are_registered_for_every_submission_doctype(self):
 		from lms import hooks
 
 		for doctype in (
 			"LMS Quiz Submission",
 			"LMS Assignment Submission",
-			"LMS Programming Exercise Submission",
 		):
 			with self.subTest(doctype=doctype):
 				self.assertEqual(

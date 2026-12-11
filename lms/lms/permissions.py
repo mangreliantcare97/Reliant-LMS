@@ -9,6 +9,8 @@ all rely on, mirroring the dedicated permissions module pattern used by frappe
 core (frappe/permissions.py), CRM (crm.permissions.*), and Raven (raven.permissions).
 """
 
+from os.path import splitext
+
 import frappe
 from frappe import _
 from frappe.permissions import get_role_permissions
@@ -17,7 +19,7 @@ from pypika import Case
 from pypika import functions as fn
 from pypika.terms import LiteralValue
 
-from lms.lms.people import EDITOR, GRADER, LIVE_CLASS_CONDUCTOR, can_own, has_role, is_grader
+from lms.lms.people import EDITOR, GRADER, can_own, has_role, is_grader
 from lms.lms.utils import (
 	get_membership,
 	guest_access_allowed,
@@ -183,11 +185,7 @@ def chapter_query_conditions(user=None) -> str:
 
 def can_author_batch(batch: str | None, *, user: str | None = None) -> bool:
 	"""Batch staff: its owner or anyone in its People. Reaches staff views, not edits."""
-	return (
-		owns("LMS Batch", batch, user=user)
-		or certifies("LMS Batch", batch, user=user)
-		or conducts_live_classes(batch, user=user)
-	)
+	return owns("LMS Batch", batch, user=user) or certifies("LMS Batch", batch, user=user)
 
 
 def can_instruct_batch(batch: str | None, *, user: str | None = None) -> bool:
@@ -196,20 +194,9 @@ def can_instruct_batch(batch: str | None, *, user: str | None = None) -> bool:
 	return owns("LMS Batch", batch, user=user) or _batch_tags(batch, "Course Instructor", "instructor", user)
 
 
-def conducts_live_classes(batch: str | None, *, user: str | None = None) -> bool:
-	"""A Live class conductor of the stored batch."""
-	user = user or frappe.session.user
-	return _exists_batch(batch) and has_role("LMS Batch", batch, LIVE_CLASS_CONDUCTOR, user)
-
-
-def can_run_live_classes(batch: str | None, *, user: str | None = None) -> bool:
-	"""Who schedules and changes the batch's live classes: its editors and conductors."""
-	return can_instruct_batch(batch, user=user) or conducts_live_classes(batch, user=user)
-
-
 def certifies(doctype: str, name: str | None, *, user: str | None = None) -> bool:
 	"""Who issues the course's or batch's certificates: a Moderator, an Editor or a
-	Grader. Not its owner as such, nor a live class conductor."""
+	Grader. Not its owner as such."""
 	user = user or frappe.session.user
 	if is_site_administrator(user) or has_moderator_role(user):
 		return True
@@ -251,13 +238,6 @@ def evaluator_role_reads_batch(batch: str | None, *, user: str | None = None) ->
 	return bool(frappe.db.get_value("LMS Batch", batch, "published"))
 
 
-def can_read_all_live_class_attendance(user: str | None = None) -> bool:
-	"""Site administrators, Moderators and Batch Evaluators read every class's attendance."""
-	user = user or frappe.session.user
-	roles = frappe.get_roles(user)
-	return is_site_administrator(user) or "Moderator" in roles or "Batch Evaluator" in roles
-
-
 def _is_course_editor(course: str | None, user: str) -> bool:
 	"""An Editor of the course, mirrored into Course Instructor."""
 	return isinstance(course, str) and bool(
@@ -284,37 +264,7 @@ def authored_batch_condition(field, user: str):
 	return (
 		field.isin(_taught("LMS Batch", user))
 		| field.isin(_role_parents("LMS Batch", GRADER, user))
-		| field.isin(_role_parents("LMS Batch", LIVE_CLASS_CONDUCTOR, user))
 		| field.isin(owned)
-	)
-
-
-# The LMS Batch / LMS Live Class field that names each kind of conferencing account.
-CONFERENCING_ACCOUNT_FIELDS = {
-	"LMS Zoom Settings": "zoom_account",
-	"LMS Google Meet Settings": "google_meet_account",
-}
-
-
-def can_use_conferencing_account(
-	doctype: str, account: str | None, batch: str | None = None, *, user: str | None = None
-) -> bool:
-	"""An account the user can read, their own, or the one stored on a batch they
-	are an instructor of. False for a missing account too, so callers can refuse
-	both with one message and not reveal which accounts exist."""
-	user = user or frappe.session.user
-	if not isinstance(account, str) or not account or not frappe.db.exists(doctype, account):
-		return False
-	if frappe.has_permission(doctype, "read", account, user=user):
-		return True
-	if frappe.db.get_value(doctype, account, "member") == user:
-		return True
-	if not isinstance(batch, str) or not batch:
-		return False
-
-	field = CONFERENCING_ACCOUNT_FIELDS[doctype]
-	return frappe.db.get_value("LMS Batch", batch, field) == account and can_run_live_classes(
-		batch, user=user
 	)
 
 
@@ -793,9 +743,71 @@ def file_has_permission(doc, ptype="read", user=None):
 	return False
 
 
+# Extensions a web server may execute or hand to an interpreter. Frappe's own
+# upload allowlist (handler.upload_file) runs only for guests and callers without
+# desk access, so Administrator can still write one of these into the site's
+# files directory.
+EXECUTABLE_EXTENSIONS = frozenset(
+	{
+		".php",
+		".php3",
+		".php4",
+		".php5",
+		".php7",
+		".phtml",
+		".pht",
+		".phar",
+		".cgi",
+		".pl",
+		".pm",
+		".py",
+		".rb",
+		".sh",
+		".bash",
+		".zsh",
+		".asp",
+		".aspx",
+		".jsp",
+		".jspx",
+		".war",
+		".jar",
+		".exe",
+		".dll",
+		".bat",
+		".cmd",
+		".com",
+		".scr",
+		".msi",
+		".vbs",
+		".wsf",
+		".htaccess",
+	}
+)
+
+
+def refuse_executable_upload(doc, method=None):
+	"""doc_events `before_insert` for File: refuse server-side executables.
+
+	Denying here makes the rule a property of the doctype instead of of the upload
+	endpoint, so it holds for every caller -- Administrator included -- rather than
+	only for the callers core's allowlist already covers.
+	"""
+	name = doc.get("file_name") or doc.get("file_url") or ""
+	extension = splitext(name)[1].lower()
+	if extension not in EXECUTABLE_EXTENSIONS:
+		return
+	frappe.logger("lms.security").warning(
+		"Executable upload refused: user=%s file=%s", frappe.session.user, name
+	)
+	frappe.throw(
+		_("{0} files cannot be uploaded to this site.").format(extension),
+		frappe.ValidationError,
+	)
+
+
 # --- Authored content -------------------------------------------------------
 #
-# LMS Quiz, LMS Programming Exercise, LMS Assignment and LMS Question are one
+# LMS Quiz, LMS Assignment and LMS Question are one
 # shared library that no single course owns, so write narrows to the people named
 # in `authors` instead of to a course. Read stays wide: one library, both
 # authoring roles, and the student half of the read is a separate rule.
@@ -933,10 +945,9 @@ def can_write_the_stored_parent(parenttype: str, parent: str) -> bool:
 
 
 # Doctypes an assessment placement can name; anything else is refused outright.
-ASSESSMENT_DOCTYPES = ("LMS Quiz", "LMS Assignment", "LMS Programming Exercise")
+ASSESSMENT_DOCTYPES = ("LMS Quiz", "LMS Assignment")
 
-# Doctypes carrying a pre-placement-table course stamp. LMS Programming Exercise
-# has no course field at all.
+# Doctypes carrying a pre-placement-table course stamp.
 LEGACY_STAMP_DOCTYPES = ("LMS Quiz", "LMS Assignment")
 
 # The empty-set spelling of "no assessment is administrable", for a subquery with
@@ -988,17 +999,17 @@ ASSESSMENT_READ_PTYPES = ("read", "select", "print")
 
 
 def assessment_has_permission(doc, ptype="read", user=None):
-	"""Document half of the assessment pair, registered for all three doctypes.
+	"""Document half of the assessment pair, registered for both doctypes.
 
-	The doctype is read off the document rather than taken per registration: a quiz,
-	an assignment and a programming exercise are one sentence here, and three wrappers
-	would be three places for it to drift.
+	The doctype is read off the document rather than taken per registration: a quiz
+	and an assignment are one sentence here, and two wrappers would be two places
+	for it to drift.
 
 	A brand-new document returns no opinion: its scope lives entirely in rows that
 	name it — LMS Lesson Assessment placements and a batch's LMS Assessment rows —
 	and a document with no name yet has nothing for them to point at, so the
 	DocPerm grant governs. `ptype == "create"` alone is not that signal: inserting
-	a child row (a question, a test case, an `authors` entry) onto an *existing*
+	a child row (a question, an `authors` entry) onto an *existing*
 	assessment reaches this same hook with ptype="create" and the existing parent
 	attached, and must be checked as authoring that parent, not waved through.
 	"""
@@ -1214,9 +1225,6 @@ def assignment_query_conditions(user: str | None = None) -> str:
 	return _assessment_query_conditions("LMS Assignment", user)
 
 
-def programming_exercise_query_conditions(user: str | None = None) -> str:
-	return _assessment_query_conditions("LMS Programming Exercise", user)
-
 
 def _assessment_query_conditions(doctype: str, user: str | None = None) -> str:
 	"""``can_access_assessment`` as SQL, for the list read a has_permission hook
@@ -1258,7 +1266,6 @@ def _is_unrestricted(user: str) -> bool:
 SUBMISSION_ASSESSMENT_FIELDS = {
 	"LMS Quiz Submission": ("LMS Quiz", "quiz"),
 	"LMS Assignment Submission": ("LMS Assignment", "assignment"),
-	"LMS Programming Exercise Submission": ("LMS Programming Exercise", "exercise"),
 }
 
 
@@ -1269,9 +1276,6 @@ def quiz_submission_query_conditions(user: str | None = None) -> str:
 def assignment_submission_query_conditions(user: str | None = None) -> str:
 	return _assessment_submission_query_conditions("LMS Assignment Submission", user)
 
-
-def programming_exercise_submission_query_conditions(user: str | None = None) -> str:
-	return _assessment_submission_query_conditions("LMS Programming Exercise Submission", user)
 
 
 def _assessment_submission_query_conditions(doctype: str, user: str | None = None) -> str:

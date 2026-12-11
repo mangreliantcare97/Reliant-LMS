@@ -73,12 +73,6 @@ class TestLMSAPI(BaseTestUtils):
 			self.assertEqual(assignment.assignment_title, self.assignment.title)
 			self.assertEqual(assignment.status, "Pass")
 
-		self.assertEqual(len(progress.exercises), 1)
-		for exercise in progress.exercises:
-			self.assertEqual(exercise.exercise, self.programming_exercise.name)
-			self.assertEqual(exercise.exercise_title, self.programming_exercise.title)
-			self.assertEqual(exercise.status, "Passed")
-
 	def test_quiz_submission(self):
 		submission = frappe.get_all(
 			"LMS Quiz Submission", filters={"quiz": self.quiz.name, "member": self.student1.name}
@@ -273,18 +267,6 @@ class TestGetAssessmentFromLesson(unittest.TestCase):
 			]
 		)
 		self.assertEqual(get_assessment_from_lesson("c1", "quiz"), ["Q1"])
-
-	def test_program_uses_exercise_data_field(self):
-		self._patch_lessons(
-			[
-				{
-					"name": "L1",
-					"title": "Prog",
-					"content": frappe.as_json({"blocks": [{"type": "program", "data": {"exercise": "EX1"}}]}),
-				}
-			]
-		)
-		self.assertEqual(get_assessment_from_lesson("c1", "program"), ["EX1"])
 
 
 class TestUpdateMetaInfo(BaseTestUtils):

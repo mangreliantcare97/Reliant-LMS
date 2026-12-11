@@ -5,7 +5,7 @@ from lms.lms.utils import slugify
 
 
 # Guards assessments being named from their titles, like quizzes since #357.
-# Came with this branch's title-based naming for assignments and exercises.
+# Came with this branch's title-based naming for assessments.
 # Added on feat/assessment-visual-redesign; a slug can be `new` or `submissions`.
 class TestAssessmentNaming(BaseTestUtils):
 	def _insert(self, doctype: str, title: str):
@@ -14,18 +14,13 @@ class TestAssessmentNaming(BaseTestUtils):
 				"type": "Text",
 				"question": "<p>Explain the difference between a list and a tuple.</p>",
 			},
-			"LMS Programming Exercise": {
-				"problem_statement": "<p>Reverse a string.</p>",
-				"language": "Python",
-				"test_cases": [{"input": "2", "expected_output": "3"}],
-			},
 			"LMS Quiz": {"passing_percentage": 50, "total_marks": 10},
 		}[doctype]
 		doc = frappe.get_doc({"doctype": doctype, "title": title, **fields}).insert()
 		return doc
 
 	def test_every_assessment_type_is_named_from_its_title(self):
-		for doctype in ("LMS Assignment", "LMS Programming Exercise", "LMS Quiz"):
+		for doctype in ("LMS Assignment", "LMS Quiz"):
 			with self.subTest(doctype=doctype):
 				title = f"Weekly Essay {frappe.generate_hash(length=8)}"
 
@@ -61,8 +56,8 @@ class TestAssessmentNaming(BaseTestUtils):
 
 	def test_a_title_slugging_to_new_does_not_take_the_create_route(self):
 		# Guards "New" slugging to `new`, which the edit forms read as create mode.
-		# Came with this branch's title-based naming for assignments and exercises.
+		# Came with this branch's title-based naming for assignments.
 		# Added on feat/assessment-visual-redesign to pin the reserved-slug check.
-		for doctype in ("LMS Assignment", "LMS Programming Exercise"):
+		for doctype in ("LMS Assignment",):
 			with self.subTest(doctype=doctype):
 				self.assertNotEqual(self._insert(doctype, "New").name, "new")

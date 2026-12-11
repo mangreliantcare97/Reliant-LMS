@@ -47,11 +47,6 @@ const ALLOWED = [
 	// App: EditorJS's built-in paragraph tool and the markdown tool both claim
 	// pasted <p>, so markdown never receives one.
 	/^Paste handler for «markdown» Tool on «P» tag is skipped because it is already used by «paragraph» Tool\.$/,
-	// App: ProgrammingExerciseForm declares exerciseID required, and the
-	// /programming-exercises/new route passes none.
-	/^\[Vue warn\]: Missing required prop: "exerciseID"/,
-	// App: ExerciseConsole's hint combo "Mod+`" should name the key, "Mod+Backtick".
-	/^\[frappe-ui\] "`" in the combo "Mod\+`" is not a key name/,
 	// App: the /quiz-submissions/:quizID redirect names a route with no quizID
 	// param, and the router drops the one it carries over.
 	/^\[Vue Router warn\]: Discarded invalid param\(s\) "quizID" when navigating/,

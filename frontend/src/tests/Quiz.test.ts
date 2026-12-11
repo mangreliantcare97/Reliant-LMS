@@ -14,6 +14,8 @@ const resourceState = vi.hoisted(() => ({
 	quizError: null as any,
 	// Per-option verdict check_answer returns: 1 correct, 2 partial, 0 wrong.
 	checkAnswer: [] as unknown[],
+	// This learner's past attempts, which the card reads to know the quiz's state.
+	attempts: [] as any[],
 }))
 
 vi.mock('frappe-ui', async () => {
@@ -33,6 +35,12 @@ vi.mock('frappe-ui', async () => {
 			resource.loading = true
 			const params = options.makeParams?.()
 			resourceState.request(options.url, params)
+
+			if (options.url === 'frappe.client.get_list') {
+				const raw = structuredClone(resourceState.attempts)
+				const transformed = options.transform?.(raw)
+				resource.data = transformed == null ? raw : transformed
+			}
 
 			if (options.url === 'lms.lms.utils.get_quiz_with_questions') {
 				// Match a real network response: let the remounted component finish setup before the cached resource's original callbacks run.
@@ -188,12 +196,21 @@ const mountQuiz = (props: Record<string, unknown> = {}) =>
 		},
 	})
 
+// The quiz-detail reads alone. The card also fetches this learner's attempts to
+// know whether the quiz is already passed, and these counts are about the quiz
+// itself being requested once per mount, not about every call the card makes.
+const quizRequests = () =>
+	resourceState.request.mock.calls.filter(
+		([url]) => url === 'lms.lms.utils.get_quiz_with_questions'
+	)
+
 beforeEach(() => {
 	resourceState.cache.clear()
 	resourceState.request.mockReset()
 	resourceState.submits.length = 0
 	resourceState.response = quizResponse()
 	resourceState.checkAnswer = []
+	resourceState.attempts = []
 	resourceState.quizError = null
 	localStorage.clear()
 })
@@ -250,7 +267,7 @@ describe('Quiz that fails to load', () => {
 		resourceState.quizError = null
 		await retry!.trigger('click')
 		await flushPromises()
-		expect(resourceState.request).toHaveBeenCalledTimes(2)
+		expect(quizRequests()).toHaveLength(2)
 	})
 })
 
@@ -264,14 +281,14 @@ describe('Quiz remount', () => {
 		expect(first.text()).not.toContain(
 			'This quiz has no questions available yet.'
 		)
-		expect(resourceState.request).toHaveBeenCalledTimes(1)
+		expect(quizRequests()).toHaveLength(1)
 		first.unmount()
 
 		const second = mountQuiz()
 		await flushPromises()
 
-		expect(resourceState.request).toHaveBeenCalledTimes(2)
-		expect(resourceState.request.mock.calls).toEqual([
+		expect(quizRequests()).toHaveLength(2)
+		expect(quizRequests()).toEqual([
 			[
 				'lms.lms.utils.get_quiz_with_questions',
 				{ quiz: 'QUIZ-1', student_view: null },
@@ -295,8 +312,92 @@ describe('Quiz remount', () => {
 		await flushPromises()
 
 		expect(second.text()).toContain('Visible question body')
-		expect(resourceState.request).toHaveBeenCalledTimes(2)
+		expect(quizRequests()).toHaveLength(2)
 		second.unmount()
+	})
+})
+
+// A pass ends the quiz: another attempt could only put a fail where a pass was,
+// and the lesson it completes is already done. Added for the QA retake defect.
+describe('Quiz retakes', () => {
+	const passingAttempt = {
+		name: 'SUB-PASS',
+		creation: '2026-01-01 10:00:00',
+		score: 9,
+		score_out_of: 10,
+		percentage: 90,
+		passing_percentage: 70,
+	}
+
+	const mountAndStart = async () => {
+		resourceState.response = choicesQuizResponse(1)
+		const wrapper = mount(Quiz, {
+			props: { quizName: 'QUIZ-1' },
+			global: {
+				provide: { $user: { data: { name: 'learner@example.com' } } },
+				mocks: { __: (s: string) => globalThis.__(s) },
+			},
+		})
+		await flushPromises()
+		await startQuiz(wrapper)
+		return wrapper
+	}
+
+	it('closes the start screen once the learner has passed', async () => {
+		resourceState.attempts = [passingAttempt]
+		const wrapper = mountQuiz()
+		await flushPromises()
+
+		expect(wrapper.text()).toContain('You passed this quiz with 90%')
+		expect(
+			wrapper.findAll('button').some((b) => b.text() === 'Start Quiz')
+		).toBe(false)
+		;(wrapper.vm as any).startQuiz()
+		expect((wrapper.vm as any).activeQuestion).toBe(0)
+	})
+
+	it('still offers the quiz when the best attempt fell short', async () => {
+		resourceState.attempts = [{ ...passingAttempt, percentage: 40 }]
+		const wrapper = mountQuiz()
+		await flushPromises()
+
+		expect(wrapper.text()).not.toContain('You passed this quiz')
+		expect(
+			wrapper.findAll('button').some((b) => b.text() === 'Start Quiz')
+		).toBe(true)
+	})
+
+	it('offers no retake after a passing attempt', async () => {
+		const wrapper = await mountAndStart()
+		;(wrapper.vm as any).quizSubmission.data = {
+			is_open_ended: 0,
+			percentage: 80,
+			score: 8,
+			score_out_of: 10,
+			pass: true,
+		}
+		await flushPromises()
+
+		expect(wrapper.text()).toContain('Passed')
+		expect(
+			wrapper.findAll('button').some((b) => b.text() === 'Try again')
+		).toBe(false)
+	})
+
+	it('offers a retake after a failing attempt', async () => {
+		const wrapper = await mountAndStart()
+		;(wrapper.vm as any).quizSubmission.data = {
+			is_open_ended: 0,
+			percentage: 40,
+			score: 4,
+			score_out_of: 10,
+			pass: false,
+		}
+		await flushPromises()
+
+		expect(
+			wrapper.findAll('button').some((b) => b.text() === 'Try again')
+		).toBe(true)
 	})
 })
 

@@ -162,11 +162,6 @@ const set_default_legends = (frm) => {
 			label: "LMS Assignment",
 			color: "#ECAD4B",
 		},
-		{
-			reference_doctype: "LMS Live Class",
-			label: "LMS Live Class",
-			color: "#bb8be8",
-		},
 	];
 
 	data.forEach((detail) => {

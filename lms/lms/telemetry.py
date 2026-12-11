@@ -193,8 +193,7 @@ def batch_saved(doc, method=None):
 
 
 @tracked
-def live_class_created(doc, method=None):
-	send("live_class_created", doc, {})
+
 
 
 @tracked

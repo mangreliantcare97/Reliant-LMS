@@ -338,6 +338,31 @@ describe('the member form route', () => {
 			expect(router.currentRoute.value.name).toBe('MobileYou')
 		})
 
+		it('shows the new password before closing on the phone too', async () => {
+			const router = makeRouter()
+			await router.push('/settings/users/new')
+			const wrapper = await mountForm(router)
+			callMock.mockResolvedValue({
+				name: MEMBER,
+				email: MEMBER,
+				password: 'TempPass123',
+			})
+
+			await wrapper.find('[data-testid="field-Email"] input').setValue(MEMBER)
+			await save(wrapper).trigger('click')
+			await flushPromises()
+
+			const dialogs = wrapper.findAllComponents({ name: 'Dialog' })
+			expect(
+				dialogs.some((dialog) => dialog.text().includes('TempPass123')),
+			).toBe(true)
+			expect(router.currentRoute.value.name).not.toBe('MobileYou')
+
+			for (const dialog of dialogs) dialog.vm.$emit('update:open', false)
+			await flushPromises()
+			expect(router.currentRoute.value.name).toBe('MobileYou')
+		})
+
 		it('bumps the signal a mounted list watches', async () => {
 			const before = membersRevision.value
 			const router = makeRouter()

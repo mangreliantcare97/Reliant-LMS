@@ -51,7 +51,20 @@
 					v-if="hasCategory || hasInstructors"
 					class="lucide-dot hidden @xl:block size-5"
 				/>
-				<span class="flex items-center gap-1.5">
+				<router-link
+					v-if="batch.can_manage"
+					:to="{
+						name: 'BatchDetail',
+						params: { batchName: batch.name },
+						hash: '#dashboard',
+					}"
+					:title="__('See who is enrolled')"
+					class="-mx-1 flex items-center gap-1.5 rounded px-1 hover:text-ink-gray-9"
+				>
+					<span class="lucide-users-round size-4" />
+					{{ __('{0} enrolled').format(batch.student_count) }}
+				</router-link>
+				<span v-else class="flex items-center gap-1.5">
 					<span class="lucide-users-round size-4" />
 					{{ __('{0} enrolled').format(batch.student_count) }}
 				</span>

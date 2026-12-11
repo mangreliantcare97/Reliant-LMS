@@ -26,8 +26,6 @@ export type BatchStudentRow = {
 	courses: { course: string; title: string; progress: number }[]
 	courses_completed: number
 	total_courses: number
-	attended: number
-	held: number
 	assessments_passed: number
 	total_assessments: number
 	evaluation: { status: EvaluationStatus; date: string | null }
@@ -53,28 +51,6 @@ export interface BatchStudentsParams {
 	search: string | null
 	start: number
 	page_length: number
-	live_class: string | null
-	attendance: 'attended' | 'missed' | null
-}
-
-export interface BatchClassAttendee {
-	member: string
-	member_name: string
-	member_image: string | null
-	duration?: number
-	joined_at?: string | null
-}
-
-export interface BatchClassAttendanceDetail {
-	live_class: {
-		name: string
-		title: string
-		date: string
-		time: string | null
-		duration: number
-	}
-	attended: BatchClassAttendee[]
-	missed: BatchClassAttendee[]
 }
 
 export interface StudentCourseOutline {
@@ -93,18 +69,6 @@ export interface StudentCourseOutline {
 	chapters: { title: string; lessons: number; completed: number }[]
 }
 
-export type StudentClassStatus = 'attended' | 'missed' | 'upcoming'
-
-export interface StudentClass {
-	name: string
-	title: string
-	date: string
-	time: string | null
-	status: StudentClassStatus
-	minutes: number | null
-	joined_at: string | null
-}
-
 export type StudentAssessmentStatus =
 	| 'passed'
 	| 'failed'
@@ -112,7 +76,7 @@ export type StudentAssessmentStatus =
 	| 'not_attempted'
 
 export interface StudentAssessment {
-	type: 'quiz' | 'assignment' | 'exercise'
+	type: 'quiz' | 'assignment'
 	name: string
 	title: string
 	status: StudentAssessmentStatus
@@ -120,9 +84,9 @@ export interface StudentAssessment {
 	at: string | null
 }
 
-// A quiz, assignment or exercise from one of the batch's course lessons.
+// A quiz or assignment from one of the batch's course lessons.
 export interface StudentCourseAssessment {
-	type: 'quiz' | 'assignment' | 'exercise'
+	type: 'quiz' | 'assignment'
 	name: string
 	title: string
 	status: StudentAssessmentStatus
@@ -146,7 +110,6 @@ export interface StudentActivity {
 
 export type BatchStudentDetail = Omit<BatchStudentRow, 'courses'> & {
 	courses: StudentCourseOutline[]
-	classes: StudentClass[]
 	assessments: StudentAssessment[]
 	course_assessments: StudentCourseAssessment[]
 	evaluation_detail: {
@@ -166,12 +129,4 @@ export type BatchStudentDetail = Omit<BatchStudentRow, 'courses'> & {
 	}
 	activity: StudentActivity[]
 	feedback: { rating: number | null; text: string | null } | null
-}
-
-// A live class picked on the attendance chart: the students to show are the
-// ones who attended it, or the ones who missed it.
-export interface ClassAttendanceFilter {
-	liveClass: string
-	label: string
-	attendance: 'attended' | 'missed'
 }

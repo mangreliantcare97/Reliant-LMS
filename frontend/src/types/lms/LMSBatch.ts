@@ -55,8 +55,6 @@ export interface LMSBatch {
 	timetable?: LMSBatchTimetable[]
 	/**	Timetable Template : Link - LMS Timetable Template	*/
 	timetable_template?: string
-	/**	Show live class : Check	*/
-	show_live_class?: 0 | 1
 	/**	Batch Details Raw : HTML Editor	*/
 	batch_details_raw?: string
 	/**	Meta Image : Attach Image	*/
@@ -85,12 +83,6 @@ export interface LMSBatch {
 	confirmation_email_template?: string
 	/**	Certification : Check	*/
 	certification?: 0 | 1
-	/**	Conferencing Provider : Select	*/
-	conferencing_provider?: '' | 'Zoom' | 'Google Meet'
-	/**	Zoom Account : Link - LMS Zoom Settings	*/
-	zoom_account?: string
-	/**	Google Meet Account : Link - LMS Google Meet Settings	*/
-	google_meet_account?: string
 	/**	Preview Video : Attach	*/
 	video_link?: string
 	/**	Notification Sent : Check	*/

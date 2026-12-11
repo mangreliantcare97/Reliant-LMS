@@ -95,16 +95,13 @@ describe('the settings tree', () => {
 		expect(item?.condition).toBe(canManageLessonEmbeds)
 	})
 
-	// Regression: currency picker 403 for LMS roles (#3023, fixed in #3038).
-	it('searches every Currency link through the LMS query', () => {
+	// The platform bills in GBP only, so the currency is not a setting to pick.
+	it('offers no currency picker', () => {
 		const currencyLinks = items
 			.flatMap(fieldsOfItem)
 			.filter((field) => field.type === 'link' && field.doctype === 'Currency')
 
-		expect(currencyLinks).not.toHaveLength(0)
-		for (const field of currencyLinks) {
-			expect(field).toHaveProperty('query', 'lms.lms.api.search_currencies')
-		}
+		expect(currencyLinks).toEqual([])
 	})
 })
 
@@ -177,11 +174,9 @@ describe('the course progress descriptions', () => {
 			'enforce_video_completion',
 			'enforce_quiz_completion',
 			'enforce_assignment_completion',
-			'enforce_programming_exercise_completion',
 			'enforce_quiz_passing',
 			'enforce_open_ended_quiz_passing',
 			'enforce_assignment_passing',
-			'enforce_programming_exercise_passing',
 			'prevent_skipping_videos',
 		])
 	})
@@ -198,10 +193,6 @@ describe('the course progress descriptions', () => {
 			['enforce_quiz_passing', 'enforce_quiz_completion'],
 			['enforce_open_ended_quiz_passing', 'enforce_quiz_completion'],
 			['enforce_assignment_passing', 'enforce_assignment_completion'],
-			[
-				'enforce_programming_exercise_passing',
-				'enforce_programming_exercise_completion',
-			],
 		])
 	})
 

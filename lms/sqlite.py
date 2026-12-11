@@ -14,8 +14,6 @@ class LearningSearch(SQLiteSearch):
 			"published",
 			"published_on",
 			"start_date",
-			"status",
-			"company_name",
 			"creation",
 			"parent",
 			"parenttype",
@@ -46,20 +44,6 @@ class LearningSearch(SQLiteSearch):
 				"category",
 				"owner",
 				{"modified": "start_date"},
-			],
-		},
-		"Job Opportunity": {
-			"fields": [
-				"name",
-				{"title": "job_title"},
-				{"content": "description"},
-				"owner",
-				"location",
-				"country",
-				"company_name",
-				"status",
-				"creation",
-				{"modified": "creation"},
 			],
 		},
 		# Quizzes and programs carry no prose of their own, so the title doubles as
@@ -120,20 +104,9 @@ class LearningSearch(SQLiteSearch):
 		"published",
 	]
 
-	JOB_FIELDS = [
-		"name",
-		"job_title",
-		"company_name",
-		"description",
-		"creation",
-		"modified",
-		"owner",
-	]
-
 	DOCTYPE_FIELDS = {
 		"LMS Course": COURSE_FIELDS,
 		"LMS Batch": BATCH_FIELDS,
-		"Job Opportunity": JOB_FIELDS,
 	}
 
 	def get_search_filters(self):

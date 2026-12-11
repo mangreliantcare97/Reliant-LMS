@@ -21,8 +21,8 @@ export interface LMSPayment {
 	discount_amount?: number
 	/**	Currency : Link - Currency	*/
 	currency: string
-	/**	GSTIN : Data	*/
-	gstin?: string
+	/**	VAT Number : Data	*/
+	vat_number?: string
 	/**	PAN : Data	*/
 	pan?: string
 	/**	Address : Link - Address	*/
@@ -43,8 +43,8 @@ export interface LMSPayment {
 	payment_for_certificate?: 0 | 1
 	/**	Coupon Code : Data	*/
 	coupon_code?: string
-	/**	Amount with GST : Currency	*/
-	amount_with_gst?: number
+	/**	Amount with VAT : Currency	*/
+	amount_with_vat?: number
 	/**	Original Amount : Currency	*/
 	original_amount?: number
 	/**	Member Consent : Check	*/

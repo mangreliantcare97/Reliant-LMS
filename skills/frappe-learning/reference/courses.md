@@ -6,10 +6,9 @@
 LMS Course
 └── Course Chapter                      (course → LMS Course)
     └── Course Lesson                   (chapter → Course Chapter, course → LMS Course)
-        └── content blocks              a quiz, assignment or program block names one of these:
+        └── content blocks              a quiz or assignment block names one of these:
             ├── LMS Quiz                └── LMS Question rows
-            ├── LMS Assignment
-            └── LMS Programming Exercise
+            └── LMS Assignment
 ```
 
 Each level links to the one above it, and the parent keeps the order in a table:
@@ -31,7 +30,6 @@ The learner's records link back to the structure:
 | `LMS Course Progress` | `member`, `course`, `chapter`, `lesson` |
 | `LMS Quiz Submission` | `member`, `quiz`, `course`. Each answer is a row in `result`. |
 | `LMS Assignment Submission` | `member`, `assignment`, `lesson`, `course`, `evaluator` |
-| `LMS Programming Exercise Submission` | `member`, `exercise`. Each test case result is a row in `test_cases`. |
 
 ## Lesson content
 
@@ -61,13 +59,12 @@ Write the JSON to a file and send it with `doc update "Course Lesson" "<lesson>"
 | `codeBox` | `code`, `language` |
 | `quiz` | `quiz`: an `LMS Quiz` name |
 | `assignment` | `assignment`: an `LMS Assignment` name |
-| `program` | `exercise`: an `LMS Programming Exercise` name |
 
 When a lesson is saved, Learning does these things:
 
 - It cleans the HTML in each block. Script tags and event attributes are removed.
 - It saves text that is not valid JSON with no error, and the lesson page then cannot show it. Read the lesson back after you write it.
-- It checks each `quiz`, `assignment` and `program` block. A block that names a quiz that does not exist stops the save.
+- It checks each `quiz` and `assignment` block. A block that names a quiz that does not exist stops the save.
 
 `instructor_content` uses the same format. Only instructors see it.
 
@@ -79,7 +76,6 @@ Pick the assessment by how the answer is checked:
 
 - **Quiz**: the answers can be marked right or wrong on their own: choices, or short typed answers that match a list. Learning scores it at once, and a learner can try again up to the quiz's `max_attempts`. Add an `Open Ended` question only when a few answers need a person to read them.
 - **Assignment**: the work needs a person to read it, such as an essay, a report, a design or a link to a project. An evaluator grades each submission with a status and comments.
-- **Programming exercise**: the learner writes code, and the test cases check it.
 
 ## Quizzes
 
@@ -93,7 +89,7 @@ A quiz is an `LMS Quiz` with `title`, `passing_percentage` and a `questions` tab
 
 Learning works out `total_marks` when the quiz is saved. A course with a published quiz that has no questions shows a warning when you publish the course.
 
-## Assignments and programming exercises
+## Assignments
 
 - `LMS Assignment` needs `title`, `question` (HTML) and `type`, which sets what the learner hands in:
 
@@ -106,9 +102,8 @@ Learning works out `total_marks` when the quiz is saved. A course with a publish
   | `Image` | an image file |
 
   Set `grade_assignment` when an evaluator should mark each submission `Pass` or `Fail`. Set `show_answer` and `answer` to show a model answer after the learner submits. Set `enable_scheduling` with `schedule_start` and `schedule_end` to accept submissions only in that window. A learner can submit once per assignment.
-- `LMS Programming Exercise` needs `title`, `problem_statement` and `language`: `Python`, `JavaScript`, `Rust` or `Go`. Add its checks in the `test_cases` table, one row per case, with `input`, `expected_output` (required) and `hidden` to keep the case out of the learner's view.
 
-Add either one to a lesson with an `assignment` or `program` block. You can only add an assessment that you are allowed to manage.
+Add it to a lesson with an `assignment` block. You can only add an assessment that you are allowed to manage.
 
 ## Programs
 

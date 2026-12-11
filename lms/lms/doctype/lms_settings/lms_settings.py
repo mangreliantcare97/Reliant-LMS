@@ -10,11 +10,13 @@ from frappe.utils import cint, get_url_to_list, validate_email_address, validate
 
 from lms.lms.doctype.course_lesson.course_lesson import COMPLETION_ITEMS
 from lms.lms.embeds import BUILTIN_EMBED_SERVICES, validate_url_pattern
+from lms.lms.pricing import PLATFORM_CURRENCY
 from lms.lms.sidebar import validate_sidebar_items
 
 
 class LMSSettings(Document):
 	def validate(self):
+		self.validate_currency()
 		self.validate_google_settings()
 		self.validate_signup()
 		self.validate_contact_us_details()
@@ -22,6 +24,11 @@ class LMSSettings(Document):
 		self.validate_passing_needs_completion()
 		self.validate_embed_settings()
 		validate_sidebar_items(self)
+
+	def validate_currency(self):
+		# The platform is UK-only and bills in pounds, so this is not a choice a
+		# site can make; the field is kept read-only for the value's one home.
+		self.default_currency = PLATFORM_CURRENCY
 
 	def validate_embed_settings(self):
 		for row in self.disabled_embed_services:

@@ -70,14 +70,6 @@ const RECORD_ROUTES: Record<string, RecordRoute> = {
 			hash: '#dashboard',
 		}),
 	},
-	'LMS Live Class': {
-		needs: ['batch_name'],
-		to: (_name, values) => ({
-			name: 'BatchDetail',
-			params: { batchName: value(values, 'batch_name') },
-			hash: '#classes',
-		}),
-	},
 	'LMS Program': {
 		list: 'Programs',
 		to: (name, _values, context) => ({
@@ -107,25 +99,6 @@ const RECORD_ROUTES: Record<string, RecordRoute> = {
 				submissionName: name,
 			},
 		}),
-	},
-	'LMS Programming Exercise': {
-		list: 'ProgrammingExercises',
-		to: (name) => ({
-			name: 'ProgrammingExerciseForm',
-			params: { exerciseID: name },
-		}),
-	},
-	'LMS Programming Exercise Submission': {
-		needs: ['exercise'],
-		list: 'ProgrammingExerciseSubmissions',
-		to: (name, values) => ({
-			name: 'ProgrammingExerciseSubmission',
-			params: { exerciseID: value(values, 'exercise'), submissionID: name },
-		}),
-	},
-	'Job Opportunity': {
-		list: 'Jobs',
-		to: (name) => ({ name: 'JobDetail', params: { job: name } }),
 	},
 	User: {
 		needs: ['username'],

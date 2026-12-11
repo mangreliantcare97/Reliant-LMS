@@ -8,7 +8,7 @@ Vue 3 single-page app in `frontend/`, built with frappe-ui and served at `/lms`.
 
 Instructors build courses (chapters and lessons with quizzes, assignments and
 programming exercises) and run batches (a group of students taking courses together
-with live classes, assessments and evaluations). Learners enroll, track progress and
+with assessments and evaluations). Learners enroll, track progress and
 earn certificates.
 
 ---

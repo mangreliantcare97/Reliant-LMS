@@ -43,14 +43,8 @@
 						{{ profile.data.headline }}
 					</div>
 					<ProfileSocialLinks
-						v-if="
-							profile.data.twitter ||
-							profile.data.linkedin ||
-							profile.data.github
-						"
-						:twitter="profile.data.twitter"
+						v-if="profile.data.linkedin"
 						:linkedin="profile.data.linkedin"
-						:github="profile.data.github"
 					/>
 				</div>
 				<div

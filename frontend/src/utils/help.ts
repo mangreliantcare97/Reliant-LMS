@@ -33,7 +33,6 @@ export const HELP_ARTICLES: HelpArticle[] = [
 		title: __('Creating a batch'),
 		subArticles: [
 			{ name: 'create-a-batch', title: __('Create a batch') },
-			{ name: 'create-a-live-class', title: __('Create a live class') },
 		],
 	},
 	{

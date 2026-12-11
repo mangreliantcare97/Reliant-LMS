@@ -15,12 +15,22 @@
 		@row-click="openForm"
 	>
 		<template #header-bottom>
-			<Select
-				v-model="role"
-				class="w-40"
-				:aria-label="__('Filter by role')"
-				:options="roleOptions()"
-			/>
+			<div class="flex items-center gap-3">
+				<div
+					data-testid="member-stats"
+					class="text-p-sm text-ink-gray-6"
+				>
+					{{ __('{0} admins').format(adminCount) }}
+					<span aria-hidden="true">·</span>
+					{{ __('{0} users').format(totalCount) }}
+				</div>
+				<Select
+					v-model="role"
+					class="w-40"
+					:aria-label="__('Filter by role')"
+					:options="roleOptions()"
+				/>
+			</div>
 		</template>
 	</SettingsList>
 
@@ -28,8 +38,8 @@
 </template>
 
 <script setup lang="ts">
-import { Select } from 'frappe-ui'
-import { ref, watch } from 'vue'
+import { Select, createResource } from 'frappe-ui'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import MemberForm from '@/components/Settings/Members/MemberForm.vue'
 import SettingsList from '@/components/Layouts/settings/desktop/SettingsList.vue'
@@ -70,13 +80,27 @@ const list = useSettingsMethodResource<SettingsListRow>({
 	params: () => ({ role: role.value }),
 })
 
+// Admins are the users holding Moderator, the role that opens Settings. The
+// count is independent of the role filter, so it is fetched once rather than
+// with each page of rows.
+const stats = createResource({
+	url: 'lms.lms.api.get_member_stats',
+	auto: true,
+})
+
+const adminCount = computed(() => stats.data?.roles?.Moderator ?? 0)
+const totalCount = computed(() => stats.data?.total ?? 0)
+
 // The role goes to the server, so what is on screen was fetched under the old
 // one and none of it can be kept.
 watch(role, () => list.reload())
 
 // A member saved anywhere else, the phone's form route among them,
 // announces itself through the store.
-watch(membersRevision, () => list.reload())
+watch(membersRevision, () => {
+	list.reload()
+	stats.reload()
+})
 
 const openProfile = (row: SettingsListRow) => {
 	if (!row.username) return

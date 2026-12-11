@@ -69,6 +69,7 @@
 							<Link
 								v-if="field.doctype"
 								:doctype="field.doctype"
+								:query="field.query"
 								:label="field.label"
 								:required="field.required"
 								:error="field.error"
@@ -195,6 +196,7 @@
 								<Link
 									v-if="field.doctype"
 									:doctype="field.doctype"
+									:query="field.query"
 									:aria-label="field.label"
 									:placeholder="field.placeholder"
 									:required="field.required"
@@ -278,6 +280,7 @@ interface PanelField {
 	key: PaymentField
 	label: string
 	doctype: string | null
+	query?: string
 	required: boolean
 	error: string | undefined
 	value: string | number
@@ -327,6 +330,11 @@ const DOCTYPES: Partial<Record<PaymentField, string>> = {
 	currency: 'Currency',
 	source: 'LMS Source',
 	country: 'Country',
+}
+
+// A payment is in the platform's currency, so the picker offers only that one.
+const QUERIES: Partial<Record<PaymentField, string>> = {
+	currency: 'lms.lms.api.search_currencies',
 }
 
 const ADDRESS_LAYOUT: readonly AddressField[] = [
@@ -530,6 +538,7 @@ const paymentFields = computed<PanelField[]>(() => {
 			key,
 			label: paymentFieldLabel(key),
 			doctype: DOCTYPES[key] ?? null,
+			query: QUERIES[key],
 			required:
 				mode.value === 'all' && (key === 'amount' || key === 'currency'),
 			error: errorFor(key),

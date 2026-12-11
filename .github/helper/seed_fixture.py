@@ -147,20 +147,6 @@ def batch(title, course_name, instructor, students):
 		}
 	).insert()
 
-	frappe.get_doc(
-		{
-			"doctype": "LMS Live Class",
-			"batch_name": doc.name,
-			"title": f"{title} live class",
-			"date": "2025-01-13",
-			"time": "10:00:00",
-			"duration": 60,
-			"timezone": "Asia/Kolkata",
-			"host": instructor,
-			"description": "Live class description",
-		}
-	).insert()
-
 	return doc
 
 
@@ -232,7 +218,6 @@ def summarise():
 		"LMS Quiz",
 		"LMS Question",
 		"LMS Batch",
-		"LMS Live Class",
 		"LMS Certificate",
 	):
 		counted[doctype] = frappe.db.count(doctype)

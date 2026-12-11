@@ -146,6 +146,35 @@ PLAN = {
 			"questions": [
 				{
 					"idea": 0,
+					"type": "one_word",
+					"question": (
+						"Fill in the blank: phishing often uses a made-up ____ that looks "
+						"almost like the real one."
+					),
+					"answers": ["domain", "web address", "address"],
+					"explanation": "Check the full domain: paypa1.com is not paypal.com.",
+				},
+				{
+					"idea": 0,
+					"type": "multiple",
+					"question": (
+						"Which of these are signs of a phishing message? Select all that apply."
+					),
+					"options": [
+						"A sender domain that is slightly wrong",
+						"Pressure to act within minutes",
+						"A free mail account writing for a company",
+						"A message you were expecting from a colleague",
+					],
+					"answer_indexes": [0, 1, 2],
+					"answer_index": 0,
+					"explanation": (
+						"A wrong domain, urgency and a free mail account are all signs; an "
+						"expected message is not."
+					),
+				},
+				{
+					"idea": 0,
 					"question": "What does a phishing message usually want from you?",
 					"options": [
 						"A click, a payment or a password",

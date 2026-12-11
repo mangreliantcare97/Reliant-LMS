@@ -64,7 +64,7 @@ def export_course_zip(course_name, as_file=False):
 	instructors = get_course_instructors(course)
 	evaluator = get_course_evaluator(course)
 	assets = get_course_assets(course, lessons, instructors, evaluator)
-	assessments, questions, test_cases = get_course_assessments(lessons)
+	assessments, questions = get_course_assessments(lessons)
 	safe_time = frappe.utils.now_datetime().strftime("%Y%m%d_%H%M%S")
 	zip_filename = f"{course.name}_{safe_time}_{secrets.token_hex(4)}.zip"
 	return create_course_zip(
@@ -75,7 +75,6 @@ def export_course_zip(course_name, as_file=False):
 		assets,
 		assessments,
 		questions,
-		test_cases,
 		instructors,
 		evaluator,
 		as_file,
@@ -101,8 +100,7 @@ def get_lessons_for_export(course_name: str):
 
 def get_assessment_from_block(block):
 	block_type = block.get("type")
-	data_field = "exercise" if block_type == "program" else block_type
-	name = block.get("data", {}).get(data_field)
+	name = block.get("data", {}).get(block_type)
 	doctype = get_assessment_map().get(block_type)
 	if frappe.db.exists(doctype, name):
 		return frappe.get_doc(doctype, name)
@@ -117,18 +115,10 @@ def get_quiz_questions(doc):
 	return questions
 
 
-def get_exercise_test_cases(doc):
-	test_cases = []
-	for tc in doc.test_cases:
-		test_case_doc = frappe.get_doc("LMS Test Case", tc.name)
-		test_cases.append(test_case_doc.as_dict())
-	return test_cases
-
-
 def get_assessments_from_lesson(lesson):
-	assessments, questions, test_cases = [], [], []
+	assessments, questions = [], []
 	for block in get_editorjs_blocks(lesson.content):
-		if block.get("type") not in ("quiz", "assignment", "program"):
+		if block.get("type") not in ("quiz", "assignment"):
 			continue
 		doc = get_assessment_from_block(block)
 		if not doc:
@@ -136,19 +126,16 @@ def get_assessments_from_lesson(lesson):
 		assessments.append(doc.as_dict())
 		if doc.doctype == "LMS Quiz":
 			questions.extend(get_quiz_questions(doc))
-		elif doc.doctype == "LMS Programming Exercise":
-			test_cases.extend(get_exercise_test_cases(doc))
-	return assessments, questions, test_cases
+	return assessments, questions
 
 
 def get_course_assessments(lessons):
-	assessments, questions, test_cases = [], [], []
+	assessments, questions = [], []
 	for lesson in lessons:
-		lesson_assessments, lesson_questions, lesson_test_cases = get_assessments_from_lesson(lesson)
+		lesson_assessments, lesson_questions = get_assessments_from_lesson(lesson)
 		assessments.extend(lesson_assessments)
 		questions.extend(lesson_questions)
-		test_cases.extend(lesson_test_cases)
-	return assessments, questions, test_cases
+	return assessments, questions
 
 
 def get_course_instructors(course):
@@ -251,7 +238,6 @@ def create_course_zip(
 	assets,
 	assessments,
 	questions,
-	test_cases,
 	instructors,
 	evaluator,
 	as_file=False,
@@ -266,7 +252,6 @@ def create_course_zip(
 			assets,
 			assessments,
 			questions,
-			test_cases,
 			instructors,
 			evaluator,
 		)
@@ -291,13 +276,13 @@ def create_course_zip(
 
 
 def build_course_zip(
-	tmp_path, course, chapters, lessons, assets, assessments, questions, test_cases, instructors, evaluator
+	tmp_path, course, chapters, lessons, assets, assessments, questions, instructors, evaluator
 ):
 	with zipfile.ZipFile(tmp_path, "w", compression=zipfile.ZIP_DEFLATED) as zip_file:
 		write_course_json(zip_file, course)
 		write_chapters_json(zip_file, chapters)
 		write_lessons_json(zip_file, lessons)
-		write_assessments_json(zip_file, assessments, questions, test_cases)
+		write_assessments_json(zip_file, assessments, questions)
 		write_assets(zip_file, assets)
 		write_instructors_json(zip_file, instructors)
 		write_evaluator_json(zip_file, evaluator)
@@ -323,16 +308,11 @@ def write_lessons_json(zip_file, lessons):
 		zip_file.writestr(f"lessons/{safe_name}.json", lesson_json)
 
 
-def write_assessments_json(zip_file, assessments, questions, test_cases):
+def write_assessments_json(zip_file, assessments, questions):
 	for question in questions:
 		question_json = frappe_json_dumps(question)
 		safe_name = sanitize_string(question["name"])
 		zip_file.writestr(f"assessments/questions/{safe_name}.json", question_json)
-
-	for test_case in test_cases:
-		test_case_json = frappe_json_dumps(test_case)
-		safe_name = sanitize_string(test_case["name"])
-		zip_file.writestr(f"assessments/test_cases/{safe_name}.json", test_case_json)
 
 	for assessment in assessments:
 		assessment_json = frappe_json_dumps(assessment)
@@ -807,7 +787,7 @@ def get_chapter_name_for_lesson(zip_file, lesson_data, chapter_docs):
 
 
 def get_assessment_map():
-	return {"quiz": "LMS Quiz", "assignment": "LMS Assignment", "program": "LMS Programming Exercise"}
+	return {"quiz": "LMS Quiz", "assignment": "LMS Assignment"}
 
 
 def get_assessment_title(zip_file, assessment_name, assessment_type):
@@ -820,7 +800,7 @@ def get_assessment_title(zip_file, assessment_name, assessment_type):
 
 
 def replace_assessment_names(zip_file, content):
-	assessment_types = ["quiz", "assignment", "program"]
+	assessment_types = ["quiz", "assignment"]
 	try:
 		content = json.loads(content)
 	except (TypeError, ValueError):
@@ -834,7 +814,7 @@ def replace_assessment_names(zip_file, content):
 			continue
 		data = block["data"]
 		if block.get("type") in assessment_types:
-			data_field = "exercise" if block.get("type") == "program" else block.get("type")
+			data_field = block.get("type")
 			assessment_name = data.get(data_field)
 			assessment_title = get_assessment_title(zip_file, assessment_name, block.get("type"))
 			doctype = get_assessment_map().get(block.get("type"))
@@ -927,29 +907,18 @@ def is_assessment_file(file):
 
 def build_assessment_doc(assessment_data):
 	doctype = assessment_data.get("doctype")
-	if doctype not in ("LMS Quiz", "LMS Assignment", "LMS Programming Exercise"):
+	if doctype not in ("LMS Quiz", "LMS Assignment"):
 		return
 	if frappe.db.exists(doctype, assessment_data.get("name")):
 		return
 
 	questions = assessment_data.pop("questions", [])
-	test_cases = assessment_data.pop("test_cases", [])
 	drop_source_site_authors(assessment_data)
 	doc = frappe.new_doc(doctype)
 	doc.update(assessment_data)
 
 	if doctype == "LMS Quiz":
 		add_questions_to_quiz(doc, questions)
-	elif doctype == "LMS Programming Exercise":
-		for row in test_cases:
-			doc.append(
-				"test_cases",
-				{
-					"input": row["input"],
-					"expected_output": row["expected_output"],
-					"hidden": row.get("hidden", 0),
-				},
-			)
 
 	doc.insert(ignore_permissions=True)
 

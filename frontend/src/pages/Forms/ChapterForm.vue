@@ -149,8 +149,7 @@ const props = defineProps<{
 const route = useRoute()
 const user = inject<SessionUser>('$user')!
 
-// House style for a route that serves both create and edit
-// (`/job-opening/:jobName/edit`, JobForm.vue:147-149).
+// House style for a route that serves both create and edit.
 const isEdit = computed(() => props.chapterName !== 'new')
 
 // C2 — the course page keeps its active tab in route.hash as a tab KEY

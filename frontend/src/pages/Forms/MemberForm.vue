@@ -59,6 +59,12 @@
 			/>
 		</template>
 	</FormShell>
+
+	<CredentialsDialog
+		:open="credentialsOpen"
+		:credentials="credentials"
+		@update:open="onCredentialsChange"
+	/>
 </template>
 <script setup lang="ts">
 import { call, createResource, FormControl, toast } from 'frappe-ui'
@@ -66,6 +72,7 @@ import type { FrappeResourceError } from 'frappe-ui'
 import { computed, inject, onMounted, reactive, ref, watch } from 'vue'
 import { useTelemetry } from '@framework/ui/telemetry/index'
 import RoleSwitches from '@/components/Controls/RoleSwitches.vue'
+import CredentialsDialog from '@/components/Settings/Members/CredentialsDialog.vue'
 import FormSkeleton from '@/components/Skeletons/FormSkeleton.vue'
 import SkeletonOverlay from '@/components/Skeletons/SkeletonOverlay.vue'
 import FormShell from '@/components/FormShell.vue'
@@ -75,6 +82,7 @@ import { notifyMembersChanged } from '@/stores/members'
 import {
 	ROLE_ROWS,
 	noRoles,
+	type LoginCredentials,
 	type MemberRoleKey,
 } from '@/components/Settings/Members/members'
 import { cleanError } from '@/utils'
@@ -87,8 +95,7 @@ const props = defineProps<{ memberID: string }>()
 const user = inject<SessionUser>('$user')!
 const { capture } = useTelemetry()
 
-// House style for a route that serves both create and edit
-// (`/job-opening/:jobName/edit`, JobForm.vue:147-149).
+// House style for a route that serves both create and edit.
 const isEdit = computed(() => props.memberID !== 'new')
 
 // Only reached on a deep link or a reload — opened from Members.vue this pops
@@ -134,6 +141,16 @@ const roles = reactive(noRoles())
 
 const initialRoles = reactive({ ...roles })
 const submitting = ref(false)
+
+// A new account's password is returned once, so it is shown here before the
+// form closes and the admin sends it on.
+const credentials = ref<LoginCredentials | null>(null)
+const credentialsOpen = ref(false)
+
+const onCredentialsChange = (open: boolean) => {
+	credentialsOpen.value = open
+	if (!open && credentials.value) close()
+}
 
 // C4 — edit mode used to be seeded from the row Members.vue already held in
 // memory, which on a cold deep link does not exist.
@@ -213,13 +230,21 @@ const addMember = async () => {
 			first_name: member.first_name.trim() || undefined,
 			last_name: member.last_name.trim() || undefined,
 		})
+		credentials.value = null
+		if (created.password) {
+			credentials.value = {
+				email: created.email ?? member.email.trim(),
+				password: created.password,
+			}
+		}
 
 		await assignRoles(created.name)
 
 		capture('user_added')
 		toast.success(__('Member added successfully'))
 		reloadMembers()
-		close()
+		if (credentials.value) credentialsOpen.value = true
+		else close()
 	} catch (err: any) {
 		toast.error(errorMessage(err, __('Unable to add member')))
 	} finally {

@@ -2,7 +2,7 @@ from unittest.mock import patch
 
 import frappe
 
-from lms.lms.api import get_member, get_members
+from lms.lms.api import get_member, get_member_stats, get_members
 from lms.lms.test_helpers import BaseTestUtils
 
 MEMBERS_PAGE_LENGTH = 3
@@ -94,6 +94,53 @@ class TestGetMembers(BaseTestUtils):
 			with self.subTest(case=case):
 				found = get_members(search=search)
 				self.assertIn(target.name, [member.name for member in found])
+
+
+class TestGetMemberStats(BaseTestUtils):
+	"""The Users page counts enabled admins and learners, whatever the role filter."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.moderator = cls._create_user("stats-moderator@example.com", "Stat", "Moderator", ["Moderator"])
+
+	def setUp(self):
+		super().setUp()
+		frappe.set_user(self.moderator.name)
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		super().tearDown()
+
+	def test_counts_new_admins_and_learners(self):
+		before = get_member_stats()
+		self._create_user("stats-learner@example.com", "Stat", "Learner", ["LMS Student"])
+		self._create_user("stats-admin@example.com", "New", "Admin", ["Moderator"])
+
+		after = get_member_stats()
+
+		self.assertEqual(after["roles"]["Moderator"], before["roles"]["Moderator"] + 1)
+		# Every new user gets LMS Student from the User hook, so the new admin adds
+		# one here too.
+		self.assertEqual(after["roles"]["LMS Student"], before["roles"]["LMS Student"] + 2)
+		self.assertEqual(after["total"], before["total"] + 2)
+
+	def test_a_disabled_member_is_not_counted(self):
+		before = get_member_stats()
+		learner = self._create_user("stats-disabled@example.com", "Stat", "Gone", ["LMS Student"])
+		frappe.db.set_value("User", learner.name, "enabled", 0)
+
+		after = get_member_stats()
+
+		self.assertEqual(after["roles"]["LMS Student"], before["roles"]["LMS Student"])
+		self.assertEqual(after["total"], before["total"])
+
+	def test_only_a_moderator_reads_the_counts(self):
+		outsider = self._create_user("stats-outsider@example.com", "Stat", "Outsider", ["LMS Student"])
+		frappe.set_user(outsider.name)
+
+		with self.assertRaises(frappe.PermissionError):
+			get_member_stats()
 
 
 class TestGetMember(BaseTestUtils):

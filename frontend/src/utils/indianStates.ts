@@ -1,4 +1,4 @@
-/** Indian states and union territories, spelled as GST registrations expect them. */
+/** Indian states and union territories, spelled canonically. */
 // Invoices key place-of-supply off this exact spelling, so checkout stores the
 // canonical form rather than whatever casing the learner typed.
 export const INDIAN_STATES = [

@@ -8,9 +8,7 @@
 		<DashboardEmptyState
 			v-else-if="showStudentsEmptyState"
 			:description="
-				__(
-					'Enrolled students, their progress and attendance will show up here.'
-				)
+				__('Enrolled students and their progress will show up here.')
 			"
 			@enroll="openEnroll"
 		/>
@@ -29,7 +27,6 @@
 				<div class="flex min-w-0 flex-1 flex-col lg:min-h-0">
 					<BatchStudentsPanel
 						v-model:stage="stage"
-						v-model:class-filter="classFilter"
 						:batch-name="batchName"
 						@view-progress="openProgress"
 						@removed="reloadAfterRemoval"
@@ -47,14 +44,6 @@
 					:funnel="stats.data?.funnel ?? null"
 					:active-filter="stage"
 					@select-stage="selectStage"
-				/>
-				<BatchAttendancePanel
-					v-if="!stats.data || stats.data.attendance.held"
-					class="h-80 lg:h-auto lg:min-h-[13rem] lg:flex-[1.4]"
-					:attendance="stats.data?.attendance ?? null"
-					:enrolled="stats.data?.enrolled ?? 0"
-					:active="classFilter"
-					@select="selectClass"
 				/>
 			</div>
 		</div>
@@ -80,7 +69,6 @@ import { openBatchForm } from '@/composables/useBatchForms'
 import { syncDashboardState } from '@/composables/dashboard/useDashboard'
 import { useDashboardColumns } from '@/composables/dashboard/useDashboardColumns'
 import router from '@/router'
-import BatchAttendancePanel from '@/pages/Batches/components/BatchAttendancePanel.vue'
 import BatchFunnelPanel from '@/pages/Batches/components/BatchFunnelPanel.vue'
 import BatchStudentsPanel from '@/pages/Batches/components/BatchStudentsPanel.vue'
 import BatchFeedbackPanel from '@/pages/Batches/components/BatchFeedbackPanel.vue'
@@ -97,7 +85,6 @@ import type {
 	BatchDashboardStats,
 	BatchFilter,
 	BatchStudentRow,
-	ClassAttendanceFilter,
 	DashboardKpi as Kpi,
 } from '@/types'
 
@@ -117,7 +104,6 @@ const reloadBatchDetails = inject<(() => void) | null>(
 const batchName: string = props.batch?.data?.name ?? ''
 const { gridClass } = useDashboardColumns()
 const stage = ref<BatchFilter | null>(null)
-const classFilter = ref<ClassAttendanceFilter | null>(null)
 const showProgressModal = ref<boolean>(false)
 const currentStudent = ref<string>('')
 
@@ -171,7 +157,6 @@ const filterBy = (filter: BatchFilter | null, label: string) => {
 		label,
 		pressed,
 		onSelect: () => {
-			classFilter.value = null
 			stage.value = pressed ? null : filter
 		},
 	}
@@ -257,7 +242,7 @@ const atRiskKpi = (data: BatchDashboardStats): Kpi => {
 		negativeIsBetter: true,
 		fallbackCaption: ended.value
 			? __('Did not finish all courses')
-			: __('Low attendance or idle 14+ days'),
+			: __('Idle 14+ days'),
 		select: filterBy(riskFilter.value, riskFilterLabel.value),
 		sparkline: sparklineOf(data.weekly.idle, 'line'),
 	}
@@ -316,20 +301,7 @@ const kpis = computed<Kpi[]>(() => {
 })
 
 const selectStage = (value: BatchFilter | null): void => {
-	classFilter.value = null
 	stage.value = toggleFilter(stage.value, value)
-}
-
-// One filter at a time: a class picked on the attendance chart replaces the
-// stage, and picking the same part of the same bar again clears it.
-const selectClass = (filter: ClassAttendanceFilter): void => {
-	stage.value = null
-	const current = classFilter.value
-	classFilter.value =
-		current?.liveClass === filter.liveClass &&
-		current.attendance === filter.attendance
-			? null
-			: filter
 }
 
 // The enrollment, which get_batch_student_progress resolves within the batch;

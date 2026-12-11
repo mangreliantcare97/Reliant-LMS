@@ -18,22 +18,29 @@ class TestCurrencySearch(BaseTestUtils):
 		cls.moderator = cls._create_user("currency-moderator@example.com", "Cur", "Moderator", ["Moderator"])
 		cls.student = cls._create_user("currency-student@example.com", "Cur", "Student", ["LMS Student"])
 
-	def setUp(self):
-		super().setUp()
-		frappe.db.set_value("Currency", "EUR", "enabled", 1)
-		frappe.db.set_value("Currency", "GBP", "enabled", 0)
-
 	def _search(self, user, txt=""):
 		frappe.set_user(user.name)
 		return [row["value"] for row in search_link("Currency", txt, query=QUERY, page_length=200)]
 
-	def test_lms_authors_can_search_enabled_currencies(self):
+	def test_lms_authors_are_offered_the_platform_currency(self):
 		# Regression: currency picker 403 for Moderator and Course Creator (#3023, fixed in #3038).
 		for user in (self.creator, self.moderator):
 			with self.subTest(user=user.name):
-				currencies = self._search(user)
-				self.assertIn("EUR", currencies)
-				self.assertNotIn("GBP", currencies)
+				self.assertEqual(self._search(user), ["GBP"])
+
+	def test_no_other_currency_is_offered(self):
+		frappe.db.set_value("Currency", "EUR", "enabled", 1)
+		self.assertEqual(self._search(self.creator, "EUR"), [])
+		self.assertEqual(self._search(self.creator, "USD"), [])
+
+	def test_the_platform_currency_is_offered_while_it_is_disabled(self):
+		# Nothing about GBP being off elsewhere should leave the pricing pickers empty.
+		previous = frappe.db.get_value("Currency", "GBP", "enabled")
+		frappe.db.set_value("Currency", "GBP", "enabled", 0)
+		try:
+			self.assertEqual(self._search(self.creator), ["GBP"])
+		finally:
+			frappe.db.set_value("Currency", "GBP", "enabled", previous)
 
 	def test_a_student_is_denied(self):
 		frappe.set_user(self.student.name)

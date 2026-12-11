@@ -1,9 +1,6 @@
 import type { RouteLocationRaw } from 'vue-router'
 
-export type AssessmentDoctype =
-	| 'LMS Quiz'
-	| 'LMS Assignment'
-	| 'LMS Programming Exercise'
+export type AssessmentDoctype = 'LMS Quiz' | 'LMS Assignment'
 
 export interface BatchAssessment {
 	name: string
@@ -57,16 +54,6 @@ export const assessmentTypes = (): Record<
 		editRoute: (assignmentID) => ({
 			name: 'AssignmentForm',
 			params: { assignmentID },
-		}),
-	},
-	'LMS Programming Exercise': {
-		label: __('Programming exercise'),
-		icon: 'lucide-code',
-		fields: ['language'],
-		meta: (row) => present(row.language),
-		editRoute: (exerciseID) => ({
-			name: 'ProgrammingExerciseForm',
-			params: { exerciseID },
 		}),
 	},
 })

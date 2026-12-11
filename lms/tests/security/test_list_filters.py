@@ -1,6 +1,6 @@
 # Copyright (c) 2026, FOSS United and Contributors
 # See license.txt
-"""The course, batch and job lists are open to guests and pass the caller's
+"""The course and batch lists are open to guests and pass the caller's
 filters to queries that skip permission checks. A list accepts only the filters
 it offers, each as a plain value or an [operator, value] pair, and the batch
 list sorts only by start date. The filters the list pages send keep working."""
@@ -10,7 +10,6 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, nowdate
 
-from lms.lms.api import get_job_opportunities, get_job_opportunities_count
 from lms.lms.test_helpers import BaseTestUtils
 from lms.lms.utils import get_batch_count, get_batches, get_course_count, get_courses
 
@@ -25,8 +24,8 @@ LIST_ENDPOINTS = {
 LINKED_FIELD_KEYS = {
 	"get_courses": "evaluator.evaluator",
 	"get_course_count": "evaluator.evaluator",
-	"get_batches": "zoom_account.account_id",
-	"get_batch_count": "zoom_account.account_id",
+	"get_batches": "courses.course",
+	"get_batch_count": "courses.course",
 }
 
 UNSUPPORTED_VALUES = (
@@ -65,7 +64,6 @@ class TestListFilters(BaseTestUtils):
 		cls.batch = cls._make_batch(f"Filters Batch {hash}")
 		cls._create_enrollment(cls.student.name, cls.course.name)
 		cls._create_batch_enrollment(cls.student.name, cls.batch.name)
-		cls.job = cls._post_job()
 
 	@classmethod
 	def _make_course(cls, title):
@@ -107,25 +105,6 @@ class TestListFilters(BaseTestUtils):
 		)
 		batch.save()
 		return batch
-
-	@classmethod
-	def _post_job(cls):
-		return frappe.get_doc(
-			{
-				"doctype": "Job Opportunity",
-				"job_title": f"Filters job {cls.hash}",
-				"status": "Open",
-				"location": "Remote",
-				"type": "Full Time",
-				"work_mode": "Remote",
-				"description": "A job.",
-				"company_name": f"Filters Company {cls.hash}",
-				"company_website": "https://example.com",
-				"company_email_address": cls.instructor.name,
-				"company_logo": "https://example.com/logo.png",
-				"country": frappe.db.get_value("Country", {}, "name"),
-			}
-		).insert(ignore_permissions=True)
 
 	def as_user(self, user, fn, *args, **kwargs):
 		frappe.set_user(user)
@@ -172,7 +151,7 @@ class TestListFilters(BaseTestUtils):
 			"start_date": earliest_first,
 			None: earliest_first,
 			"creation desc": earliest_first,
-			"zoom_account.account_id": earliest_first,
+			"courses.course": earliest_first,
 			"start_date, (select 1)": earliest_first,
 		}
 		for user in self.callers():
@@ -236,41 +215,6 @@ class TestListFilters(BaseTestUtils):
 		filters = {"start_date": ["<=", nowdate()], "category": self.category}
 		self.assertEqual(self.as_user(self.student.name, get_batches, filters=filters), [])
 		self.assertEqual(self.as_user(self.student.name, get_batch_count, filters=filters), 0)
-
-	def test_a_job_filter_value_that_is_not_plain_is_refused(self):
-		cases = (
-			({"status": [["=", "Open"]]}, None),
-			({"type": ["regexp", "Full"]}, None),
-			({"country": {"like": "%"}}, None),
-			(None, {"job_title": ["like", ["%a%"]]}),
-		)
-		for user in self.callers():
-			for endpoint in (get_job_opportunities, get_job_opportunities_count):
-				for filters, or_filters in cases:
-					with self.subTest(
-						user=user, endpoint=endpoint.__name__, filters=filters, or_filters=or_filters
-					):
-						self.assert_refused(user, endpoint, filters=filters, or_filters=or_filters)
-
-	def test_the_job_search_still_works(self):
-		search = ["like", f"%{self.hash}%"]
-		filters = {
-			"status": "Open",
-			"type": "Full Time",
-			"work_mode": "Remote",
-			"country": self.job.country,
-		}
-		or_filters = {"job_title": search, "company_name": search, "location": search}
-		for user in self.callers():
-			with self.subTest(user=user):
-				jobs = self.as_user(
-					user, get_job_opportunities, filters=filters.copy(), or_filters=or_filters
-				)
-				self.assertEqual([job.name for job in jobs], [self.job.name])
-				count = self.as_user(
-					user, get_job_opportunities_count, filters=filters.copy(), or_filters=or_filters
-				)
-				self.assertEqual(count, 1)
 
 	def assert_lists_course(self, user, filters):
 		courses = self.as_user(user, get_courses, filters=filters.copy())

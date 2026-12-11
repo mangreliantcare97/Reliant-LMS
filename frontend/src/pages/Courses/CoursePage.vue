@@ -297,7 +297,6 @@ import {
 	useKeyboardShortcuts,
 } from '@/composables/useKeyboardShortcuts'
 import type { CourseDetails, Resource, SessionUser } from '@/types'
-import { isInstructorOf } from '@/utils/instructors'
 import { useLoadingAnnouncement } from '@/utils/a11y'
 
 type Brand = { name?: string; logo?: string; favicon?: string }
@@ -493,12 +492,9 @@ watch(course, () => {
 	}
 })
 
-const isInstructor = (): boolean =>
-	isInstructorOf(course.data?.instructors, user.data?.username)
-
-const isAdmin = computed<boolean>(() => {
-	return Boolean(user.data?.is_moderator) || isInstructor()
-})
+// The server decides who may author this course (owner, Editor, Moderator), so a
+// stale or mis-set role flag in the browser cannot open the authoring tabs.
+const isAdmin = computed<boolean>(() => Boolean(course.data?.can_author))
 
 const form = useCourseForm(props.courseName, course, () => isAdmin.value)
 const { isExampleCourse } = useExamples(() => isAdmin.value)

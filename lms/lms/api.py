@@ -42,9 +42,10 @@ from frappe.utils import (
 	get_user_display_id,
 	getdate,
 	now,
+	random_string,
 	strip_html,
 )
-from frappe.utils.password import get_decrypted_password, remove_encrypted_password
+from frappe.utils.password import get_decrypted_password, remove_encrypted_password, update_password
 from frappe.utils.response import Response
 from pypika import functions as fn
 
@@ -61,7 +62,6 @@ from lms.lms.bulk_enrollment import (
 	resolve_payment,
 	search_users,
 )
-from lms.lms.code_runner import code_to_store, run_test_cases
 from lms.lms.course_import_export import (
 	export_course_zip,
 	get_uploaded_zip_path,
@@ -90,7 +90,6 @@ from lms.lms.student_view import batch_learners
 from lms.lms.telemetry import demo_batch
 from lms.lms.utils import (
 	LMS_ROLES,
-	_latest_exercise_submissions,
 	attach_file_to_doc,
 	can_access_topic,
 	check_filter_value,
@@ -188,7 +187,6 @@ PERMISSION_DOCTYPES = (
 	"LMS Quiz",
 	"LMS Assignment",
 	"LMS Program",
-	"Job Opportunity",
 	"LMS Course Review",
 	"LMS Lesson Note",
 	"Discussion Topic",
@@ -318,13 +316,13 @@ def get_payment_field_meta():
 			"payment_for_document",
 			"currency",
 			"amount",
-			"amount_with_gst",
+			"amount_with_vat",
 			"original_amount",
 			"discount_amount",
 			"coupon",
 			"coupon_code",
 			"address",
-			"gstin",
+			"vat_number",
 			"pan",
 			"payment_id",
 			"order_id",
@@ -388,41 +386,6 @@ def verify_billing_access(doctype, name, billing_type):
 	return access, message
 
 
-# nosemgrep: security.guest-whitelisted-method - pre-existing grant, unchanged by this branch; guests see only open job posts. Flagged only because semgrep ci re-scans the whole function when its body changes.
-@frappe.whitelist(allow_guest=True)
-def get_job_details(job: str):
-	if not isinstance(job, str):
-		frappe.throw(_("Job must be a string."))
-
-	job_details = frappe.db.get_value(
-		"Job Opportunity",
-		job,
-		[
-			"job_title",
-			"location",
-			"country",
-			"type",
-			"work_mode",
-			"company_name",
-			"company_logo",
-			"company_website",
-			"name",
-			"creation",
-			"description",
-			"owner",
-			"status",
-		],
-		as_dict=1,
-	)
-	if not job_details or not can_see_job(job_details.pop("status"), job_details.owner):
-		return None
-
-	job_details.applicants = frappe.db.count("LMS Job Application", {"job": job})
-	hide_user_emails([job_details], "owner")
-
-	return job_details
-
-
 @frappe.whitelist(allow_guest=True)
 def get_own_assignment_submission(assignment: str):
 	"""Name of the current user's submission for an assignment, if any.
@@ -445,165 +408,6 @@ def get_own_assignment_submission(assignment: str):
 	)
 
 
-@frappe.whitelist()
-def get_application_users(applications: list | str) -> list:
-	"""Applicant display details per application the caller may read. Applicants are
-	identified by application, not by email; send_job_application_email reaches them."""
-	if isinstance(applications, str):
-		applications = json.loads(applications)
-	if not isinstance(applications, list) or not all(isinstance(name, str) for name in applications):
-		frappe.throw(_("Applications must be a list of names."))
-	if not applications:
-		return []
-
-	visible = frappe.get_list(
-		"LMS Job Application",
-		filters={"name": ["in", applications]},
-		fields=["name", "user"],
-	)
-	if not visible:
-		return []
-
-	users = {
-		user.pop("name"): user
-		for user in frappe.get_all(
-			"User",
-			filters={"name": ["in", list({row.user for row in visible})]},
-			fields=["name", "username", "full_name", "user_image"],
-		)
-	}
-	return [{"application": row.name, **users.get(row.user, {})} for row in visible]
-
-
-@frappe.whitelist(methods=["POST"])
-@rate_limit(limit=60, seconds=60 * 60)
-def send_job_application_email(application: str, subject: str, message: str):
-	"""Email an applicant, as the job's poster, with whom the application is shared. The
-	address is looked up here so the poster never holds it, and the mail goes to nobody else."""
-	from frappe.core.doctype.communication.email import _make
-
-	for value in (application, subject, message):
-		if not isinstance(value, str):
-			frappe.throw(_("Application, subject and message must be strings."))
-
-	row = frappe.db.get_value("LMS Job Application", application, ["job", "user"], as_dict=True)
-	if not row or not posted_job(row.job):
-		frappe.throw(_("Only the job's poster can email an applicant."), frappe.PermissionError)
-	frappe.has_permission("LMS Job Application", "email", doc=application, throw=True)
-	return _make(
-		doctype="LMS Job Application",
-		name=application,
-		recipients=get_email_address(row.user),
-		subject=subject,
-		content=message,
-		send_email=1,
-		now=True,
-		add_signature=False,
-	)
-
-
-def posted_job(job: str) -> bool:
-	"""Whether the caller posted `job`, or moderates the site."""
-	if has_moderator_role():
-		return True
-	return bool(job) and frappe.db.get_value("Job Opportunity", job, "owner") == frappe.session.user
-
-
-def sanitize_job_filters(filters, or_filters):
-	ALLOWED_FILTERS = ("status", "type", "work_mode", "country")
-	ALLOWED_OR_FILTERS = ("job_title", "company_name", "location")
-
-	filters = {f: v for f, v in (filters or {}).items() if f in ALLOWED_FILTERS}
-	or_filters = {f: v for f, v in (or_filters or {}).items() if f in ALLOWED_OR_FILTERS}
-	for field, value in (filters | or_filters).items():
-		check_filter_value(field, value)
-
-	if not sees_every_job():
-		if "status" not in filters:
-			filters["status"] = "Open"
-		elif not asks_only_open(filters["status"]):
-			filters["owner"] = frappe.session.user
-
-	return filters, or_filters
-
-
-def sees_every_job() -> bool:
-	return is_site_administrator() or "Moderator" in frappe.get_roles()
-
-
-def can_see_job(status: str, owner: str) -> bool:
-	"""A closed post is for its poster and staff; everyone else sees open posts. Guests see none
-	when the site turns guest access off."""
-	if not guest_access_allowed():
-		return False
-	return status == "Open" or owner == frappe.session.user or sees_every_job()
-
-
-def asks_only_open(status) -> bool:
-	"""Whether a status filter, in any spelling, can match nothing but Open posts.
-	Anything else could reach a closed post, so the caller is held to their own."""
-	values = status
-	if isinstance(status, list | tuple) and len(status) == 2:
-		operator, values = status
-		if not isinstance(operator, str) or operator.lower() not in ("=", "in"):
-			return False
-	if not isinstance(values, list | tuple):
-		values = [values]
-	return list(values) == ["Open"]
-
-
-# nosemgrep: security.guest-whitelisted-method - pre-existing grant, unchanged by this branch; guests are served only when guest access is on. Flagged only because the body changed.
-@frappe.whitelist(allow_guest=True)
-@guest_access_required(list)
-def get_job_opportunities(
-	filters: dict = None,
-	or_filters: dict = None,
-	start: int = 0,
-	page_length: int = 40,
-	limit_start: int = None,
-	limit_page_length: int = None,
-):
-	if limit_page_length is not None:
-		page_length = cint(limit_page_length)
-	if limit_start is not None:
-		start = cint(limit_start)
-	filters, or_filters = sanitize_job_filters(filters, or_filters)
-
-	jobs = frappe.get_all(
-		"Job Opportunity",
-		filters=filters,
-		or_filters=or_filters,
-		fields=[
-			"job_title",
-			"location",
-			"country",
-			"type",
-			"work_mode",
-			"company_name",
-			"company_logo",
-			"name",
-			"creation",
-			"description",
-		],
-		start=start,
-		page_length=page_length,
-		order_by="creation desc",
-	)
-
-	for job in jobs:
-		job.description = frappe.utils.strip_html_tags(job.description)
-		job.applicants = frappe.db.count("LMS Job Application", {"job": job.name})
-	return jobs
-
-
-# nosemgrep: security.guest-whitelisted-method - pre-existing grant, unchanged by this branch; guests are served only when guest access is on. Flagged only because the body changed.
-@frappe.whitelist(allow_guest=True)
-@guest_access_required(int)
-def get_job_opportunities_count(filters: dict = None, or_filters: dict = None):
-	filters, or_filters = sanitize_job_filters(filters, or_filters)
-	return frappe.db.count("Job Opportunity", filters, or_filters)
-
-
 # nosemgrep: security.guest-whitelisted-method - pre-existing grant, unchanged by this branch; guests are served only when guest access is on. Flagged only because the body changed.
 @frappe.whitelist(allow_guest=True)
 @guest_access_required(frappe._dict)
@@ -621,6 +425,57 @@ def get_chart_details():
 	details.completions = frappe.db.count("LMS Enrollment", {"progress": ["like", "%100%"]})
 	details.certifications = frappe.db.count("LMS Certificate", {"published": 1})
 	return details
+
+
+@frappe.whitelist()
+def get_learner_statistics():
+	"""The signed-in learner's own numbers.
+
+	Takes no member: a caller can only ever read their own statistics, never
+	someone else's and never the site-wide totals the admin Statistics page shows.
+	"""
+	member = frappe.session.user
+	enrollments = frappe.get_all(
+		"LMS Enrollment", filters={"member": member}, fields=["course", "progress"]
+	)
+	course_names = [row.course for row in enrollments if row.course]
+	titles = (
+		dict(
+			frappe.get_all(
+				"LMS Course",
+				filters={"name": ("in", course_names)},
+				fields=["name", "title"],
+				as_list=True,
+			)
+		)
+		if course_names
+		else {}
+	)
+
+	my_courses = [
+		{
+			"name": row.course,
+			"title": titles[row.course],
+			"progress": round(float(row.progress or 0), 1),
+		}
+		for row in enrollments
+		if row.course in titles
+	]
+	my_courses.sort(key=lambda course: course["progress"], reverse=True)
+	progress = [course["progress"] for course in my_courses]
+
+	return {
+		"courses": len(my_courses),
+		"in_progress": sum(1 for value in progress if 0 < value < 100),
+		"completed": sum(1 for value in progress if value >= 100),
+		"lessons_completed": frappe.db.count(
+			"LMS Course Progress", {"member": member, "status": "Complete"}
+		),
+		"certifications": frappe.db.count("LMS Certificate", {"member": member}),
+		"average_progress": round(sum(progress) / len(progress), 1) if progress else 0,
+		# Enough for the page without turning it into a second course list.
+		"my_courses": my_courses[:6],
+	}
 
 
 def get_file_info(file_url):
@@ -1473,14 +1328,19 @@ def search_currencies(
 	page_len: int = 10,
 	filters: dict | str | None = None,
 ):
-	"""search_link `query` for the pricing pickers: LMS roles cannot read Currency."""
+	"""search_link `query` for the pricing pickers: LMS roles cannot read Currency.
+
+	The platform bills in one currency, so the pickers offer only that one."""
 	frappe.only_for(["Moderator", "Course Creator", "Batch Evaluator", "System Manager"])
 	if not isinstance(txt, str):
 		frappe.throw(_("Search text must be text."))
 
+	currency = get_primary_currency()
+	if txt.lower() not in currency.lower():
+		return []
 	return frappe.get_all(
 		"Currency",
-		filters={"enabled": 1, "name": ["like", f"%{txt}%"]},
+		filters={"name": currency},
 		fields=["name"],
 		order_by="name",
 		limit_start=cint(start),
@@ -1845,6 +1705,34 @@ def get_members(start: int = 0, search: str = None, role: str = "All", limit_pag
 		member.roles = member_roles(member.name)
 
 	return members
+
+
+@frappe.whitelist()
+def get_member_stats() -> dict:
+	"""The counts the Users page shows: enabled users, and how many hold each
+	LMS role. Admins are Moderators, which is the role that opens Settings."""
+	frappe.only_for("Moderator")
+
+	rows = frappe.db.sql(
+		"""select hr.role, count(distinct hr.parent) as count
+		from `tabHas Role` hr
+		inner join `tabUser` u on u.name = hr.parent
+		where hr.parenttype = 'User' and hr.role in %(roles)s
+			and u.enabled = 1 and u.name not in ('Administrator', 'Guest')
+		group by hr.role""",
+		{"roles": tuple(LMS_ROLES)},
+		as_dict=True,
+	)
+	roles = {role: 0 for role in LMS_ROLES}
+	for row in rows:
+		roles[row.role] = cint(row.count)
+
+	return {
+		"total": frappe.db.count(
+			"User", {"enabled": 1, "name": ["not in", ["Administrator", "Guest"]]}
+		),
+		"roles": roles,
+	}
 
 
 def check_app_permission():
@@ -2589,8 +2477,10 @@ def mark_lesson_progress(course: str, chapter_number: int, lesson_number: int):
 		"Lesson Reference", {"parent": chapter_name, "idx": lesson_number}, "lesson"
 	)
 	save_progress(lesson_name, course)
-	# save_progress can decline without raising: no enrollment, or the lesson's
-	# requirements are not met yet. Report whether the lesson is now complete.
+	# save_progress raises for a caller who is not enrolled, which is what this
+	# endpoint should answer too; it declines without raising for an author
+	# previewing their own course, or while the lesson's requirements are unmet.
+	# Either way the caller only wants to know whether the lesson is complete.
 	return bool(
 		frappe.db.exists(
 			"LMS Course Progress",
@@ -2760,9 +2650,7 @@ def get_lms_settings():
 		"prevent_skipping_videos",
 		"contact_us_email",
 		"contact_us_url",
-		"livecode_url",
 		"disable_pwa",
-		"allow_job_posting",
 		"demo_data_present",
 		"lesson_dwell_time",
 		"enforce_video_completion",
@@ -2957,7 +2845,11 @@ def add_member(
 ) -> dict:
 	"""Add a website user from the members screens. Moderators have no create on
 	User, so this is the one way in, and it only ever makes a website user. The
-	profile is saved in the same request, so a failed save adds nobody."""
+	profile is saved in the same request, so a failed save adds nobody.
+
+	The account gets a temporary password, returned once for the admin to pass on
+	by hand. No welcome mail goes out: the admin sends the credentials
+	themselves, which is why this returns the password rather than mailing it."""
 	frappe.only_for("Moderator")
 	# Lowercased as User emails are, so the duplicate check below matches them.
 	email = (email or "").strip().lower()
@@ -2968,6 +2860,7 @@ def add_member(
 	if get_user_by_email(email):
 		frappe.throw(_("{0} is already a member.").format(frappe.bold(email)), frappe.DuplicateEntryError)
 
+	password = random_string(12)
 	user = frappe.get_doc(
 		{
 			"doctype": "User",
@@ -2975,12 +2868,41 @@ def add_member(
 			"first_name": (first_name or "").strip() or None,
 			"last_name": (last_name or "").strip() or None,
 			"user_type": "Website User",
+			"new_password": password,
+			"send_welcome_email": 0,
 		}
 	)
 	set_member_profile(user, profile)
+	user.flags.ignore_password_policy = True
 	# nosemgrep: lms-unjustified-ignore-permissions - Moderators add members here only; the user is always a website user
 	user.insert(ignore_permissions=True)
-	return {"name": user.name, "email": user.email, "full_name": user.full_name}
+	return {
+		"name": user.name,
+		"email": user.email,
+		"full_name": user.full_name,
+		"password": password,
+	}
+
+
+@frappe.whitelist(methods=["POST"])
+def reset_member_password(user: str) -> dict:
+	"""Replace a member's password and return the new one for the admin to send.
+	Not a reset mail: the admin hands the credentials on themselves, as with a
+	new member. The old password stops working immediately."""
+	frappe.only_for("Moderator")
+	if not isinstance(user, str) or user in ("Administrator", "Guest") or not frappe.db.exists("User", user):
+		frappe.throw(_("Member {0} does not exist.").format(user), frappe.DoesNotExistError)
+	check_can_manage_member(user)
+	if user == frappe.session.user:
+		frappe.throw(
+			_("Change your own password from your profile settings."), frappe.ValidationError
+		)
+
+	password = random_string(12)
+	# Straight to the password store, and sessions end with it: a reset by an
+	# admin takes effect now, not at the member's next save.
+	update_password(user, password, logout_all_sessions=True)
+	return {"name": user, "email": user, "password": password}
 
 
 @frappe.whitelist(methods=["POST"])
@@ -3194,181 +3116,6 @@ def validate_meta_data_permissions(meta_type: str, route: str):
 		frappe.throw(_("You do not have permission to update meta tags."))
 
 
-def can_read_expected_output(doc) -> bool:
-	return 1 in doc.get_permlevel_access("read")
-
-
-def _redact_expected(case, author: bool) -> str | None:
-	"""Withhold a hidden case's answer from a learner. Shared by both endpoints below."""
-	if case.hidden and not author:
-		return None
-	return case.expected_output
-
-
-@frappe.whitelist()
-def get_programming_exercise(exercise: str) -> dict:
-	"""Return an exercise with hidden cases' expected output blanked (not dropped, as
-	`frappe.client.get` would), so the frontend can tell withheld from absent."""
-	if not isinstance(exercise, str):
-		frappe.throw(_("exercise must be a string"))
-
-	doc = frappe.get_doc("LMS Programming Exercise", exercise)
-	doc.check_permission("read")
-	return _exercise_for_viewer(doc, can_read_expected_output(doc))
-
-
-def _exercise_for_viewer(doc, author: bool) -> dict:
-	return {
-		"name": doc.name,
-		"title": doc.title,
-		"language": doc.language,
-		"problem_statement": doc.problem_statement,
-		"starter_code": doc.starter_code,
-		"test_cases": [
-			{
-				"idx": case.idx,
-				"input": case.input,
-				"hidden": case.hidden,
-				"expected_output": _redact_expected(case, author),
-			}
-			for case in doc.test_cases
-		],
-	}
-
-
-@frappe.whitelist()
-def evaluate_programming_exercise(exercise: str, outputs: list) -> list[dict]:
-	"""Score a run server-side. The browser runs the code, so it holds each input,
-	but it must never hold a hidden case's expected output."""
-	if not isinstance(exercise, str):
-		frappe.throw(_("exercise must be a string"))
-	if not isinstance(outputs, list):
-		frappe.throw(_("outputs must be a list"))
-
-	doc = frappe.get_doc("LMS Programming Exercise", exercise)
-	doc.check_permission("read")
-	return _score_outputs(doc, outputs)
-
-
-def _score_outputs(doc, outputs: list) -> list[dict]:
-	if len(outputs) != len(doc.test_cases):
-		frappe.throw(_("Expected {0} outputs, got {1}").format(len(doc.test_cases), len(outputs)))
-
-	author = can_read_expected_output(doc)
-	return [
-		_score_test_case(case, produced, author)
-		for case, produced in zip(doc.test_cases, outputs, strict=True)
-	]
-
-
-def _score_test_case(case, produced, author: bool) -> dict:
-	output = cstr(produced).strip()
-	expected = cstr(case.expected_output).strip()
-	return {
-		"idx": case.idx,
-		"status": "Passed" if output == expected else "Failed",
-		"hidden": case.hidden,
-		"output": output,
-		"expected_output": _redact_expected(case, author),
-	}
-
-
-@frappe.whitelist(methods=["POST"])
-def create_programming_exercise_submission(exercise: str, submission: str, code: str):
-	frappe.only_for(["Moderator", "Course Creator", "Batch Evaluator", "LMS Student"])
-	if submission == "new":
-		return make_new_exercise_submission(exercise, code)
-	update_exercise_submission(submission, code)
-	# The page takes the reply as the submission's name for its next save.
-	return submission
-
-
-def run_submitted_code(exercise: str, code: str) -> tuple[list[dict], str]:
-	"""Run `code`, as the page ran it, against every test case on the code runner
-	and score it. Nothing the browser reports about a run is trusted, so a learner
-	cannot save a pass it did not earn, nor store a hidden case's answer in a row
-	it can read back. Returns the scored rows and the code to store."""
-	doc = frappe.get_doc("LMS Programming Exercise", exercise)
-	doc.check_permission("read")
-
-	outputs = run_test_cases(doc.language, code, doc.test_cases)
-	scored = _score_outputs(doc, outputs)
-	rows = [
-		{
-			"input": case.input,
-			"output": row["output"],
-			"expected_output": row["expected_output"],
-			"status": row["status"],
-		}
-		for case, row in zip(doc.test_cases, scored, strict=True)
-	]
-	return rows, code_to_store(doc.language, doc.starter_code, code)
-
-
-def make_new_exercise_submission(exercise: str, code: str):
-	rows, stored_code = run_submitted_code(exercise, code)
-
-	submission = frappe.new_doc("LMS Programming Exercise Submission")
-	submission.exercise = exercise
-	submission.member = frappe.session.user
-	submission.code = stored_code
-	# Nothing stripped: tells the page not to add the boilerplate back on load.
-	submission.full_code = stored_code == code
-	for row in rows:
-		submission.append("test_cases", row)
-
-	submission.status = get_exercise_status(rows)
-	submission.flags.graded_on_server = True
-	submission.insert()
-	return submission.name
-
-
-def update_exercise_submission(submission: str, code: str):
-	member, exercise = frappe.db.get_value(
-		"LMS Programming Exercise Submission", submission, ["member", "exercise"]
-	) or (None, None)
-	if member != frappe.session.user:
-		frappe.throw(_("You do not have permission to update this submission."), frappe.PermissionError)
-
-	# Run against the submission's own exercise, never one named in the request.
-	rows, stored_code = run_submitted_code(exercise, code)
-	update_test_cases(rows, submission)
-	status = get_exercise_status(rows)
-	frappe.db.set_value(
-		"LMS Programming Exercise Submission",
-		submission,
-		{"status": status, "code": stored_code, "full_code": stored_code == code},
-	)
-
-
-def get_exercise_status(test_cases: list):
-	if not test_cases:
-		return "Failed"
-
-	if all(row.get("status", "Failed") == "Passed" for row in test_cases):
-		return "Passed"
-	else:
-		return "Failed"
-
-
-def update_test_cases(test_cases: list, submission: str):
-	frappe.db.delete("LMS Test Case Submission", {"parent": submission})
-	for row in test_cases:
-		test_case = frappe.new_doc("LMS Test Case Submission")
-		test_case.update(
-			{
-				"parent": submission,
-				"parenttype": "LMS Programming Exercise Submission",
-				"parentfield": "test_cases",
-				"input": row.get("input"),
-				"output": row.get("output"),
-				"expected_output": row.get("expected_output"),
-				"status": row.get("status", "Failed"),
-			}
-		)
-		test_case.insert()
-
-
 @frappe.whitelist(methods=["POST"])
 def track_video_watch_duration(lesson: str, videos: list):
 	"""
@@ -3575,8 +3322,6 @@ def get_profile_details(username: str):
 			"cover_image",
 			"open_to",
 			"linkedin",
-			"github",
-			"twitter",
 		],
 		as_dict=True,
 	)
@@ -3620,7 +3365,6 @@ def fetch_activity_dates(user: str):
 		"LMS Course Progress",
 		"LMS Quiz Submission",
 		"LMS Assignment Submission",
-		"LMS Programming Exercise Submission",
 	]
 
 	all_dates = []
@@ -3682,38 +3426,6 @@ def calculate_current_streak(all_dates: list, streak: int):
 	if last_date == ref_day or last_date == ref_day - timedelta(days=1):
 		return streak
 	return 0
-
-
-def can_start_live_class(batch: str) -> bool:
-	"""Who sees a class's start link: the staff the Start button is shown to."""
-	from lms.lms.permissions import can_author_batch
-
-	return "Batch Evaluator" in frappe.get_roles() or can_author_batch(batch)
-
-
-@frappe.whitelist()
-def start_live_class(live_class: str):
-	"""The batch page's Start button. A batch's instructors open their class here, as
-	the start link is readable by role only, and a role spans every batch."""
-	details = frappe.db.get_value(
-		"LMS Live Class", live_class, ["batch_name", "start_url", "join_url"], as_dict=True
-	)
-	if not details or not can_start_live_class(details.batch_name):
-		frappe.throw(_("You cannot start this live class."), frappe.PermissionError)
-
-	frappe.local.response["type"] = "redirect"
-	frappe.local.response["location"] = details.start_url or details.join_url
-
-
-@frappe.whitelist()
-def get_live_class_start_url(live_class: str) -> str:
-	"""The link start_live_class redirects to, for a caller that cannot follow a redirect."""
-	details = frappe.db.get_value(
-		"LMS Live Class", live_class, ["batch_name", "start_url", "join_url"], as_dict=True
-	)
-	if not details or not can_start_live_class(details.batch_name):
-		frappe.throw(_("You cannot start this live class."), frappe.PermissionError)
-	return details.start_url or details.join_url
 
 
 @frappe.whitelist(methods=["POST"])
@@ -3910,53 +3622,6 @@ def search_users_to_enroll(
 
 
 @frappe.whitelist()
-def get_my_live_classes():
-	my_live_classes = []
-
-	batches = frappe.get_all(
-		"LMS Batch Enrollment",
-		{
-			"member": frappe.session.user,
-		},
-		order_by="creation desc",
-		pluck="batch",
-	)
-
-	live_class_details = frappe.get_all(
-		"LMS Live Class",
-		filters={
-			"date": [">=", getdate()],
-			"batch_name": ["in", batches],
-		},
-		fields=[
-			"name",
-			"title",
-			"description",
-			"time",
-			"date",
-			"duration",
-			"attendees",
-			"start_url",
-			"join_url",
-			"owner",
-			"batch_name",
-		],
-		limit=2,
-		order_by="date",
-	)
-
-	if len(live_class_details):
-		for live_class in live_class_details:
-			# The start link opens the class as its host; learners join with join_url.
-			if not can_start_live_class(live_class.batch_name):
-				live_class.start_url = None
-
-			my_live_classes.append(live_class)
-
-	return hide_user_emails(my_live_classes, "owner")
-
-
-@frappe.whitelist()
 def get_created_courses(start: int = 0, limit_page_length: int | str = None):
 	"""Courses the user instructs, newest published first. A Moderator who instructs none gets
 	every course. Three at a time unless `limit_page_length` asks for more."""
@@ -4149,43 +3814,6 @@ def get_created_batches(start: int = 0, limit_page_length: int | str = None, upc
 
 
 @frappe.whitelist()
-def get_admin_live_classes(start: int = 0, limit_page_length: int | str = None):
-	"""Upcoming live classes in batches the user instructs, soonest first. Four at a time unless
-	`limit_page_length` asks for more."""
-	CourseInstructor = frappe.qb.DocType("Course Instructor")
-	LMSLiveClass = frappe.qb.DocType("LMS Live Class")
-
-	query = (
-		frappe.qb.from_(CourseInstructor)
-		.join(LMSLiveClass)
-		.on(CourseInstructor.parent == LMSLiveClass.batch_name)
-		.select(
-			LMSLiveClass.name,
-			LMSLiveClass.title,
-			LMSLiveClass.description,
-			LMSLiveClass.time,
-			LMSLiveClass.date,
-			LMSLiveClass.duration,
-			LMSLiveClass.attendees,
-			LMSLiveClass.start_url,
-			LMSLiveClass.join_url,
-			LMSLiveClass.owner,
-			LMSLiveClass.batch_name,
-			LMSLiveClass.timezone,
-			LMSLiveClass.conferencing_provider,
-		)
-		.where(CourseInstructor.instructor == frappe.session.user)
-		.where(CourseInstructor.parenttype == "LMS Batch")
-		.where(LMSLiveClass.date >= getdate())
-		.orderby(LMSLiveClass.date, order=frappe.qb.asc)
-		.orderby(LMSLiveClass.name)
-		.limit(resolve_page_length(limit_page_length, default=4))
-		.offset(cint(start))
-	)
-	return hide_user_emails(query.run(as_dict=True), "owner")
-
-
-@frappe.whitelist()
 def get_admin_evals(start: int = 0, limit_page_length: int | str = None):
 	"""The user's upcoming evaluations, soonest first. Four at a time unless `limit_page_length`
 	asks for more."""
@@ -4290,21 +3918,16 @@ def get_my_batches():
 
 
 def get_batch_progress(batches: list) -> dict:
-	"""The session user's progress in each batch, with a breakdown per part.
+	"""The session user's progress in each batch, with a breakdown per course.
 
-	The parts are the batch's courses and, when their attendance is tracked, its
-	live classes. The batch progress is the share of all items across the parts
-	(outline lessons and live classes) that the user finished, so a long course
-	weighs more than a short one.
+	The batch progress is the share of outline lessons across the parts that the
+	user finished, so a long course weighs more than a short one.
 	"""
 	if not batches:
 		return {}
 
 	total, finished, breakdown = Counter(), Counter(), defaultdict(list)
-	for batch, title, part_finished, part_total in [
-		*get_batch_course_parts(batches),
-		*get_batch_live_class_parts(batches),
-	]:
+	for batch, title, part_finished, part_total in get_batch_course_parts(batches):
 		total[batch] += part_total
 		finished[batch] += part_finished
 		breakdown[batch].append({"title": title, "progress": flt(part_finished / part_total * 100, 2)})
@@ -4362,35 +3985,6 @@ def get_batch_course_parts(batches: list) -> list:
 	]
 
 
-def get_batch_live_class_parts(batches: list) -> list:
-	"""(batch, "Live Classes", classes attended, classes) for each batch with tracked attendance.
-
-	Only classes whose attendance was synced count: Google Meet classes and classes
-	that have not happened yet carry no attendance, so the learner could not finish them.
-	"""
-	live_classes = frappe.get_all(
-		"LMS Live Class",
-		{"batch_name": ("in", batches), "attendees": (">", 0)},
-		["name", "batch_name"],
-	)
-	if not live_classes:
-		return []
-
-	attended = set(
-		frappe.get_all(
-			"LMS Live Class Participant",
-			{"member": frappe.session.user, "live_class": ("in", [row.name for row in live_classes])},
-			pluck="live_class",
-		)
-	)
-
-	classes, present = Counter(), Counter()
-	for row in live_classes:
-		classes[row.batch_name] += 1
-		present[row.batch_name] += row.name in attended
-	return [(batch, _("Live Classes"), present[batch], classes[batch]) for batch in classes]
-
-
 def get_my_latest_batches():
 	return frappe.get_all(
 		"LMS Batch Enrollment",
@@ -4414,17 +4008,6 @@ def get_upcoming_batches():
 		limit=4,
 		pluck="name",
 	)
-
-
-@frappe.whitelist(methods=["POST"])
-def delete_programming_exercise(exercise: str):
-	frappe.has_permission("LMS Programming Exercise", "delete", doc=exercise, throw=True)
-	# The rows link to the exercise, so they go first. The exercise's authors may
-	# clear every learner's row under it; the hook on each row agrees.
-	submissions = frappe.get_all("LMS Programming Exercise Submission", {"exercise": exercise}, pluck="name")
-	for submission in submissions:
-		frappe.delete_doc("LMS Programming Exercise Submission", submission)
-	frappe.delete_doc("LMS Programming Exercise", exercise)
 
 
 @frappe.whitelist()
@@ -4496,6 +4079,108 @@ def _average_watch_seconds(course: str) -> dict:
 
 
 @frappe.whitelist()
+def get_my_grades() -> list[dict]:
+	"""Every course activity the signed-in learner has attempted, one row each.
+
+	A quiz row is the learner's best attempt, because a retake is how a learner
+	reaches the pass mark; an assignment row is the submission an evaluator grades.
+	Only the caller's own rows are read, so a learner sees nothing here that they
+	could not already open from the course itself.
+	"""
+	member = frappe.session.user
+	rows: list[dict] = []
+	best_quizzes: dict[str, dict] = {}
+
+	attempts = frappe.get_all(
+		"LMS Quiz Submission",
+		filters={"member": member},
+		fields=[
+			"name",
+			"quiz",
+			"quiz_title",
+			"score",
+			"score_out_of",
+			"percentage",
+			"passing_percentage",
+			"creation",
+		],
+		# Best first, so the first row kept per quiz is the one worth showing.
+		order_by="percentage desc, creation desc",
+	)
+	for attempt in attempts:
+		row = best_quizzes.get(attempt.quiz)
+		if row:
+			row["attempts"] += 1
+			continue
+		best_quizzes[attempt.quiz] = {
+			"name": f"quiz:{attempt.quiz}",
+			"activity_type": "quiz",
+			"activity": attempt.quiz,
+			"title": attempt.quiz_title or attempt.quiz,
+			"score": attempt.score,
+			"score_out_of": attempt.score_out_of,
+			"percentage": attempt.percentage,
+			"passed": flt(attempt.percentage) >= flt(attempt.passing_percentage),
+			"attempts": 1,
+			"submitted_on": attempt.creation,
+			"url": f"/quiz-submission/{attempt.name}",
+			"course": frappe.db.get_value("LMS Quiz", attempt.quiz, "course"),
+		}
+	rows.extend(best_quizzes.values())
+
+	graded_assignments = set()
+	for submission in frappe.get_all(
+		"LMS Assignment Submission",
+		filters={"member": member},
+		fields=["name", "assignment", "assignment_title", "status", "creation"],
+		order_by="creation desc",
+	):
+		# Newest first, so a learner who handed in again reports the current work.
+		if submission.assignment in graded_assignments:
+			continue
+		graded_assignments.add(submission.assignment)
+		status = cstr(submission.status)
+		rows.append(
+			{
+				"name": f"assignment:{submission.assignment}",
+				"activity_type": "assignment",
+				"activity": submission.assignment,
+				"title": submission.assignment_title or submission.assignment,
+				"score": None,
+				"score_out_of": None,
+				"percentage": None,
+				"passed": True if status == "Pass" else False if status == "Fail" else None,
+				"attempts": 1,
+				"submitted_on": submission.creation,
+				"url": f"/assignment-submission/{submission.assignment}/{submission.name}",
+				"course": frappe.db.get_value("LMS Assignment", submission.assignment, "course"),
+			}
+		)
+
+	course_names = {row["course"] for row in rows if row["course"]}
+	titles = (
+		dict(
+			frappe.get_all(
+				"LMS Course",
+				filters={"name": ["in", list(course_names)]},
+				fields=["name", "title"],
+				as_list=True,
+			)
+		)
+		if course_names
+		else {}
+	)
+	for row in rows:
+		row["course_title"] = titles.get(row["course"]) or _("Other")
+
+	# Newest first within a course, then the courses in name order. Two stable
+	# passes, so a course never splits its rows across the list.
+	rows.sort(key=lambda row: row["submitted_on"], reverse=True)
+	rows.sort(key=lambda row: row["course_title"])
+	return rows
+
+
+@frappe.whitelist()
 def get_course_assessment_progress(course: str, member: str):
 	# The member must be this course's student: the course's assessments may be
 	# placed in other courses too, and their students' work is not this course's.
@@ -4508,12 +4193,10 @@ def get_course_assessment_progress(course: str, member: str):
 
 	quizzes = get_course_quiz_progress(course, member)
 	assignments = get_course_assignment_progress(course, member)
-	programming_exercises = get_course_programming_exercise_progress(course, member)
 
 	return {
 		"quizzes": quizzes,
 		"assignments": assignments,
-		"exercises": programming_exercises,
 	}
 
 
@@ -4575,27 +4258,6 @@ def get_course_assignment_progress(course: str, member: str):
 
 	return submissions
 
-
-def get_course_programming_exercise_progress(course: str, member: str):
-	exercises = get_assessment_from_lesson(course, "program")
-	latest = _latest_exercise_submissions(exercises, member)
-	submissions = []
-
-	for exercise in exercises:
-		if exercise in latest:
-			submissions.append(latest[exercise])
-		else:
-			submissions.append(
-				{
-					"exercise": exercise,
-					"exercise_title": frappe.db.get_value("LMS Programming Exercise", exercise, "title"),
-					"status": "Not Attempted",
-				}
-			)
-
-	return submissions
-
-
 def get_assessment_from_lesson(course: str, assessment_type: str):
 	assessments = []
 	lessons = frappe.get_all("Course Lesson", {"course": course}, ["name", "title", "content"])
@@ -4604,8 +4266,7 @@ def get_assessment_from_lesson(course: str, assessment_type: str):
 		if lesson.content:
 			for block in get_editorjs_blocks(lesson.content):
 				if block.get("type") == assessment_type:
-					data_field = "exercise" if assessment_type == "program" else assessment_type
-					assessment_name = (block.get("data") or {}).get(data_field)
+					assessment_name = (block.get("data") or {}).get(assessment_type)
 					assessments.append(assessment_name)
 
 	return assessments

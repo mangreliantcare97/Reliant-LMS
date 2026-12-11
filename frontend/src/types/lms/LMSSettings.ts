@@ -27,8 +27,8 @@ export interface LMSSettings {
 	send_calendar_invite_for_evaluations?: 0 | 1
 	/**	Primary Currency : Link - Currency	*/
 	default_currency?: string
-	/**	Apply GST for India : Check	*/
-	apply_gst?: 0 | 1
+	/**	Apply VAT : Check	*/
+	apply_vat?: 0 | 1
 	/**	Batch Confirmation Template : Link - Email Template	*/
 	batch_confirmation_template?: string
 	/**	Courses : Check	*/
@@ -37,8 +37,6 @@ export interface LMSSettings {
 	show_students?: 0 | 1
 	/**	Assessments : Check	*/
 	show_assessments?: 0 | 1
-	/**	Live Class : Check	*/
-	show_live_class?: 0 | 1
 	/**	Discussions : Check	*/
 	show_discussions?: 0 | 1
 	/**	Emails : Check	*/
@@ -55,8 +53,6 @@ export interface LMSSettings {
 	courses?: 0 | 1
 	/**	Batches : Check	*/
 	batches?: 0 | 1
-	/**	Jobs : Check	*/
-	jobs?: 0 | 1
 	/**	Statistics : Check	*/
 	statistics?: 0 | 1
 	/**	Notifications : Check	*/
@@ -85,18 +81,12 @@ export interface LMSSettings {
 	certified_members?: 0 | 1
 	/**	Prevent Skipping Videos : Check	*/
 	prevent_skipping_videos?: 0 | 1
-	/**	Enforce Programming Exercise Completion : Check	*/
-	enforce_programming_exercise_completion?: 0 | 1
 	/**	Enforce Quiz Passing : Check	*/
 	enforce_quiz_passing?: 0 | 1
 	/**	Enforce Open-ended Quiz Passing : Check	*/
 	enforce_open_ended_quiz_passing?: 0 | 1
 	/**	Enforce Assignment Passing : Check	*/
 	enforce_assignment_passing?: 0 | 1
-	/**	Enforce Programming Exercise Passing : Check	*/
-	enforce_programming_exercise_passing?: 0 | 1
-	/**	Programming Exercises : Check	*/
-	programming_exercises?: 0 | 1
 	/**	Contact Us Email : Data	*/
 	contact_us_email?: string
 	/**	Contact Us URL : Data	*/
@@ -109,8 +99,6 @@ export interface LMSSettings {
 	send_notification_for_published_courses?: '' | 'Email' | 'In-app'
 	/**	Send Notification for Published Batches : Select	*/
 	send_notification_for_published_batches?: '' | 'Email' | 'In-app'
-	/**	Allow Job Posting : Check	*/
-	allow_job_posting?: 0 | 1
 	/**	Demo Data Present : Check	*/
 	demo_data_present?: 0 | 1
 	/**	Send Payment Reminders for Batch : Check	*/

@@ -33,13 +33,13 @@
 					autocomplete="off"
 				/>
 				<FormControl
-					v-if="showGst"
-					v-model="doc.amount_with_gst"
-					data-testid="amount-with-gst"
-					:label="__('Amount with GST')"
+					v-if="showVat"
+					v-model="doc.amount_with_vat"
+					data-testid="amount-with-vat"
+					:label="__('Amount with VAT')"
 					type="number"
 					placeholder="0"
-					:required="required('amount_with_gst')"
+					:required="required('amount_with_vat')"
 					autocomplete="off"
 				/>
 				<FormControl
@@ -289,11 +289,11 @@
 
 			<div class="grid grid-cols-2 gap-4">
 				<FormControl
-					v-model="doc.gstin"
-					data-testid="gstin"
-					:label="__('GSTIN')"
+					v-model="doc.vat_number"
+					data-testid="vat-number"
+					:label="__('VAT Number')"
 					type="text"
-					:required="required('gstin')"
+					:required="required('vat_number')"
 					autocomplete="off"
 				/>
 				<FormControl
@@ -412,11 +412,11 @@ const required = (field: string): boolean => {
 }
 
 /**
- * GST is the doctype's `currency == "INR"` condition, plus whatever a payment
+ * VAT is the doctype's `currency == "GBP"` condition, plus whatever a payment
  * already carries, so correcting the currency later can't hide a recorded figure.
  */
-const showGst = computed(
-	() => doc.value?.currency === 'INR' || Boolean(doc.value?.amount_with_gst)
+const showVat = computed(
+	() => doc.value?.currency === 'GBP' || Boolean(doc.value?.amount_with_vat)
 )
 
 /**

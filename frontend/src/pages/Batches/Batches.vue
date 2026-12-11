@@ -441,7 +441,7 @@ const emptyState = computed(() => {
 			return {
 				title: __('Teach people together in a batch'),
 				description: __(
-					'Take a group through your courses on a schedule, with live classes and a certificate at the end.'
+					'Take a group through your courses on a schedule, with a certificate at the end.'
 				),
 			}
 		case 'upcoming':

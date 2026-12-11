@@ -33,9 +33,6 @@ class LMSBatchEnrollment(Document):
 		if self.flags.student_view:
 			return
 		self.send_confirmation_email_or_log()
-		from lms.lms.doctype.lms_live_class.lms_live_class import add_learner_to_live_classes
-
-		add_learner_to_live_classes(self.batch)
 
 	def send_confirmation_email_or_log(self):
 		"""A failed email must not roll back the enrolment; the flag stays 0 for a resend.

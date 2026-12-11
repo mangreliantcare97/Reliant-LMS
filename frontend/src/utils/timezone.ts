@@ -1,5 +1,5 @@
 /**
- * Batch, live class and evaluation timezones are free-text `Data` fields. New
+ * Batch and evaluation timezones are free-text `Data` fields. New
  * records hold an IANA zone name picked from `get_country_timezone_info`
  * ("Asia/Kolkata"), but older rows predate that control and can hold anything
  * ("IST (GMT+5:30)"). Rendering the raw value therefore reads differently from

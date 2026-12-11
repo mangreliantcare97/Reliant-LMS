@@ -8,10 +8,26 @@ from frappe.utils import flt, rounded
 FIXED = "Fixed"
 PRICE_FIELDS = ["country", "price_type", "amount", "currency", "percent_off"]
 
+# The platform sells to learners in the UK only, so every price it quotes is in
+# pounds. This is the only currency it stores or bills in; the pickers no longer
+# offer a choice, and validate_currency refuses one on the way in.
+PLATFORM_CURRENCY = "GBP"
+
 
 def get_primary_currency() -> str:
-	"""The currency new courses and batches are priced in."""
-	return frappe.db.get_single_value("LMS Settings", "default_currency") or "USD"
+	"""The currency every course, batch, coupon and payment is priced in."""
+	return PLATFORM_CURRENCY
+
+
+def validate_currency(currency: str | None, label: str | None = None) -> None:
+	"""Refuse a price in anything but the platform's currency. A blank one is
+	allowed: it takes the platform currency wherever it is resolved."""
+	if currency and currency != PLATFORM_CURRENCY:
+		frappe.throw(
+			_("{0} must be in {1}, the only currency this platform bills in.").format(
+				label or _("The currency"), PLATFORM_CURRENCY
+			)
+		)
 
 
 def get_price(
@@ -45,7 +61,9 @@ def get_percent_price(amount: float, percent_off: float) -> float:
 
 
 def validate_prices(doc, amount: float, currency: str | None) -> None:
-	"""One row per country, each with a usable value below the regular price."""
+	"""One row per country, each in the platform currency and with a usable value
+	below the regular price."""
+	validate_currency(currency, _("The price"))
 	seen = set()
 	for row in doc.get("prices") or []:
 		if row.country in seen:
@@ -53,7 +71,10 @@ def validate_prices(doc, amount: float, currency: str | None) -> None:
 		seen.add(row.country)
 		if row.price_type == FIXED:
 			row.percent_off = 0
-			row.currency = row.currency or currency
+			row.currency = row.currency or currency or PLATFORM_CURRENCY
+			validate_currency(
+				row.currency, _("Row {0}: the price for {1}").format(row.idx, row.country)
+			)
 			if flt(row.amount) <= 0:
 				frappe.throw(
 					_("Row {0}: the price for {1} must be more than zero.").format(row.idx, row.country)

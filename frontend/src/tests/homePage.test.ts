@@ -49,7 +49,6 @@ import ResumeCard from '@/pages/Home/ResumeCard.vue'
 import AdminHome from '@/pages/Home/AdminHome.vue'
 import AdminWelcome from '@/pages/Home/AdminWelcome.vue'
 import AiConnect from '@/components/AI/AiConnect.vue'
-import StudentHome from '@/pages/Home/StudentHome.vue'
 
 const user = reactive({ data: { full_name: 'Meera Rao', username: 'meera' } })
 const dayjs = (await import('dayjs')).default
@@ -60,11 +59,6 @@ const stubs = {
 		name: 'AdminWelcome',
 		template: '<div data-test="admin-welcome" />',
 	},
-	LearnerWelcome: {
-		name: 'LearnerWelcome',
-		template: '<div data-test="learner-welcome" />',
-	},
-	LiveClassCard: { template: '<div />' },
 	UpcomingEvaluations: { template: '<div />' },
 }
 
@@ -139,36 +133,10 @@ describe('AdminHome', () => {
 	it('shows the first-time page when the instructor has made nothing', async () => {
 		seeds['lms.lms.home.admin_home'] = { items: [], resume: null }
 		const wrapper = mountWith(AdminHome, {
-			liveClasses: { data: [] },
 			evals: { data: [] },
 		})
 		await flushPromises()
 		expect(wrapper.find('[data-test="admin-welcome"]').exists()).toBe(true)
-	})
-
-	it('reminds them of a live class this week before anything else', async () => {
-		vi.setSystemTime(new Date(2026, 10, 12, 9))
-		seeds['lms.lms.home.admin_home'] = {
-			items: [made({ published: false })],
-			resume: made({ published: false }),
-		}
-		const wrapper = mountWith(AdminHome, {
-			liveClasses: {
-				data: [
-					{
-						name: 'l1',
-						title: 'Fire drill',
-						date: '2026-11-12',
-						time: '11:00',
-					},
-				],
-			},
-			evals: { data: [] },
-		})
-		await flushPromises()
-		expect(wrapper.find('header p').text()).toBe(
-			'Live class today at 11:00: Fire drill.',
-		)
 	})
 
 	it('counts drafts when nothing is coming up', async () => {
@@ -180,7 +148,6 @@ describe('AdminHome', () => {
 			resume: made({ name: 'd1', published: false }),
 		}
 		const wrapper = mountWith(AdminHome, {
-			liveClasses: { data: [] },
 			evals: { data: [] },
 		})
 		await flushPromises()
@@ -201,7 +168,7 @@ describe('AdminHome', () => {
 		}
 		seeds['lms.lms.ai.api.ai_status'] = { ready: true }
 		const wrapper = mount(AdminHome, {
-			props: { liveClasses: { data: [] }, evals: { data: [] } },
+			props: { evals: { data: [] } },
 			global: {
 				stubs: {
 					...stubs,
@@ -230,117 +197,6 @@ describe('AdminHome', () => {
 			'home_card_opened',
 			{ kind: 'course', example: false, draft: true, position: 1 },
 		])
-	})
-})
-
-describe('StudentHome', () => {
-	const props = {
-		myLiveClasses: { data: [] },
-		streakInfo: { data: {} },
-		evalCount: 0,
-	}
-
-	it('shows the first-time page when there is nothing to learn yet', async () => {
-		seeds['lms.lms.home.my_learning_home'] = []
-		const wrapper = mountWith(StudentHome, props)
-		await flushPromises()
-		expect(wrapper.find('[data-test="learner-welcome"]').exists()).toBe(true)
-	})
-
-	it('opens on Done when everything is finished', async () => {
-		seeds['lms.lms.home.my_learning_home'] = [
-			{
-				type: 'Course',
-				title: 'Fire Alarm Response',
-				meta: 'Finished today',
-				done: true,
-				route: {},
-			},
-		]
-		const wrapper = mountWith(StudentHome, props)
-		await flushPromises()
-		const text = wrapper
-			.find('#your-learning')
-			.element.closest('section')!.textContent
-		expect(text).toContain('Fire Alarm Response')
-		expect(text).not.toContain('Nothing in progress')
-	})
-
-	it('badges every kind of item, courses included', async () => {
-		seeds['lms.lms.home.my_learning_home'] = [
-			{
-				type: 'Course',
-				title: 'Frappe Books',
-				meta: '2 of 6 lessons',
-				done: false,
-				progress: 33,
-				route: {},
-			},
-			{
-				type: 'Batch',
-				title: 'Managers',
-				meta: 'Next live class Tuesday',
-				done: false,
-				route: {},
-			},
-		]
-		const wrapper = mountWith(StudentHome, props)
-		await flushPromises()
-		const text = wrapper
-			.find('#your-learning')
-			.element.closest('section')!.textContent
-		for (const label of ['Course', 'Batch'])
-			expect(text).toContain(label)
-	})
-
-	it('leads with the first untouched item as Ready when you are', async () => {
-		seeds['lms.lms.home.my_learning_home'] = [
-			{
-				type: 'Course',
-				title: 'POSH Policy',
-				meta: 'Not started · 5 lessons',
-				done: false,
-				progress: 0,
-				start_line: 'About 17 minutes · 5 lessons · due Friday',
-				route: { name: 'Lesson', params: { courseName: 'posh' } },
-			},
-		]
-		const wrapper = mountWith(StudentHome, props)
-		await flushPromises()
-		const card = wrapper.findComponent(ResumeCard)
-		expect(card.props('label')).toBe('Ready when you are')
-		expect(card.props('action')).toBe('Start')
-		expect(card.props('meta')).toBe(
-			'About 17 minutes · 5 lessons · due Friday',
-		)
-		expect(card.find('[role="progressbar"]').exists()).toBe(false)
-	})
-
-	it('keeps Continue for an item already in progress', async () => {
-		seeds['lms.lms.home.my_learning_home'] = [
-			{
-				type: 'Course',
-				title: 'POSH Policy',
-				meta: 'Not started',
-				done: false,
-				progress: 0,
-				route: {},
-			},
-			{
-				type: 'Course',
-				title: 'Frappe Books',
-				meta: '2 of 6 lessons',
-				done: false,
-				progress: 33,
-				route: {},
-			},
-		]
-		const wrapper = mountWith(StudentHome, props)
-		await flushPromises()
-		const card = wrapper.findComponent(ResumeCard)
-		expect(card.props('title')).toBe('Frappe Books')
-		expect(card.props('action')).toBe('Continue')
-		expect(card.props('label')).toBeUndefined()
 	})
 })
 

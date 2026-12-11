@@ -7,7 +7,7 @@ from lms.lms.test_helpers import BaseTestUtils
 
 
 class TestFiledForSelf(BaseTestUtils):
-	"""A job application and batch feedback are filed by the user they name."""
+	"""Batch feedback is filed by the user it names."""
 
 	@classmethod
 	def setUpClass(cls):
@@ -32,24 +32,6 @@ class TestFiledForSelf(BaseTestUtils):
 		frappe.set_user("Administrator")
 		super().tearDown()
 
-	def _post_job(self):
-		job = frappe.get_doc(
-			{
-				"doctype": "Job Opportunity",
-				"job_title": f"Job {self.hash}",
-				"location": "Remote",
-				"type": "Full Time",
-				"description": "A job.",
-				"company_name": f"Company {self.hash}",
-				"company_website": "https://example.com",
-				"company_email_address": self.moderator.name,
-				"company_logo": "https://example.com/logo.png",
-				"country": frappe.db.get_value("Country", {}, "name"),
-			}
-		)
-		with patch("frappe.email.doctype.notification.notification.evaluate_alert"):
-			return job.insert().name
-
 	def _resume(self):
 		frappe.set_user(self.student.name)
 		# nosemgrep: lms-unjustified-ignore-permissions - stands in for upload_file, which owns the row the same way
@@ -65,28 +47,11 @@ class TestFiledForSelf(BaseTestUtils):
 		self.addCleanup(lambda: os.path.exists(path) and os.remove(path))
 		return file.file_url
 
-	def _apply(self, user):
-		job = self._post_job()
-		resume = self._resume()
-		frappe.set_user(self.student.name)
-		return frappe.get_doc(
-			{"doctype": "LMS Job Application", "job": job, "user": user, "resume": resume}
-		).insert()
-
 	def _feedback(self, as_user, member):
 		frappe.set_user(as_user)
 		return frappe.get_doc(
 			{"doctype": "LMS Batch Feedback", "batch": self.batch, "member": member, "feedback": "Good"}
 		).insert()
-
-	def test_a_student_cannot_apply_in_another_users_name(self):
-		with self.assertRaises(frappe.PermissionError):
-			self._apply(self.victim.name)
-		self.assertFalse(frappe.db.exists("LMS Job Application", {"user": self.victim.name}))
-
-	def test_a_student_applies_in_their_own_name(self):
-		application = self._apply(self.student.name)
-		self.assertEqual(application.user, self.student.name)
 
 	def test_a_student_cannot_give_feedback_in_another_users_name(self):
 		with self.assertRaises(frappe.PermissionError):

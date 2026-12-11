@@ -50,10 +50,42 @@ class Criterion(BaseModel):
 class Question(BaseModel):
 	idea: int = Field(description="The Lesson key idea it tests, numbered from 0 in Lesson order")
 	question: str
-	options: list[str]
-	answer_index: int = Field(description="Index of the right option, from 0")
+	type: Literal["single", "multiple", "one_word"] = Field(
+		"single",
+		description=(
+			"single: one right option; multiple: two or more right options; "
+			"one_word: a short answer the learner types"
+		),
+	)
+	options: list[str] = Field(
+		default_factory=list, description="3 or 4 options for a single or multiple question"
+	)
+	answer_index: int = Field(0, description="Index of the right option for a single question, from 0")
+	answer_indexes: list[int] = Field(
+		default_factory=list,
+		description="Every right option for a multiple question, from 0; empty for single",
+	)
+	answers: list[str] = Field(
+		default_factory=list,
+		description="Accepted one-word answers for a one_word question, lower case",
+	)
 	explanation: str
 	source: str = ""
+
+	@model_validator(mode="after")
+	def check_answers(self):
+		if self.type == "one_word":
+			if not self.answers:
+				raise ValueError("a one_word question needs at least one accepted answer")
+			return self
+		if len(self.options) < 2:
+			raise ValueError("a choice question needs at least two options")
+		if self.type == "multiple":
+			if len(self.answer_indexes) < 2:
+				raise ValueError("a multiple question needs two or more right options")
+		elif not 0 <= self.answer_index < len(self.options):
+			raise ValueError("answer_index must point at one of the options")
+		return self
 
 
 class _ActivityBase(BaseModel):

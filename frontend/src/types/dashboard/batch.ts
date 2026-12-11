@@ -37,47 +37,11 @@ export interface BatchFunnel {
 	certified: number
 }
 
-export interface BatchClassAttendance {
-	name: string
-	title: string
-	date: string
-	time: string | null
-	duration: number
-	attended: number
-	rate: number | null
-}
-
-export interface BatchAttendance {
-	held: number
-	upcoming: number
-	attended: number
-	rate: number | null
-	classes: BatchClassAttendance[]
-	upcoming_classes: {
-		name: string
-		title: string
-		date: string
-		time: string | null
-	}[]
-}
-
 export interface BatchCourseProgress {
 	course: string
 	title: string
 	average_progress: number
 	completed: number
-}
-
-export interface BatchAgendaClass {
-	name: string
-	title: string
-	date: string
-	time: string | null
-	duration: number
-	timezone: string | null
-	host: string | null
-	host_name: string | null
-	join_url: string | null
 }
 
 export interface BatchAgendaEvaluation {
@@ -107,21 +71,18 @@ export interface BatchDashboardStats {
 	timeline: BatchTimeline
 	counts: Record<BatchFilter, number>
 	funnel: BatchFunnel
-	attendance: BatchAttendance
 	awaiting_review: number
 	has_assignments: boolean
 	total_assessments: number
 	evaluations: { scheduled: number; passed: number; failed: number }
 	courses: BatchCourseProgress[]
 	agenda: {
-		classes: BatchAgendaClass[]
 		evaluations: BatchAgendaEvaluation[]
 		evaluations_total: number
 	}
 	feedback: FeedbackSummary
 	deltas: {
 		enrollments: PeriodCounts
-		attendance_rate: PeriodCounts
 		awaiting_review: PeriodCounts
 		certificates: PeriodCounts
 	}

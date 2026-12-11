@@ -99,7 +99,6 @@ const SEARCH_LINKS = [
 			{ to: 'Courses' },
 			{ to: 'Batches' },
 			{ to: 'Programs' },
-			{ to: 'Jobs' },
 			{ to: 'Quizzes' },
 			{ to: 'Assignments' },
 		],
@@ -154,12 +153,11 @@ const links = (...routes: string[]) => [{ items: routes.map((to) => ({ to })) }]
 // What getSidebarLinks() actually returns for each kind of visitor. Programs is
 // absent for a guest (`if (!userResource.data) return false`) and for a student
 // with no programs; Quizzes and Assignments are instructor/moderator/evaluator only.
-const GUEST = links('Courses', 'Batches', 'Jobs', 'Statistics')
+const GUEST = links('Courses', 'Batches', 'Statistics')
 // Certifications' `to` is the route name, not the label.
 const STUDENT = links(
 	'Courses',
 	'Batches',
-	'Jobs',
 	'CertifiedParticipants',
 	'Statistics'
 )
@@ -167,19 +165,16 @@ const STUDENT_WITH_PROGRAMS = links(
 	'Courses',
 	'Batches',
 	'Programs',
-	'Jobs',
 	'Statistics'
 )
 const ADMIN = links(
 	'Courses',
 	'Batches',
 	'Programs',
-	'Jobs',
 	'Quizzes',
 	'Assignments',
 	'CertifiedParticipants',
-	'Statistics',
-	'ProgrammingExercises'
+	'Statistics'
 )
 
 /** Clicks the row with `title` and opens it. */
@@ -196,7 +191,7 @@ describe('categories and role-gated rows', () => {
 		it('offers a browse row for each category the user may see', async () => {
 			await mountPalette()
 			expect(titles()).toEqual(
-				expect.arrayContaining(['Courses', 'Batches', 'Jobs', 'Programs'])
+				expect.arrayContaining(['Courses', 'Batches', 'Programs'])
 			)
 		})
 
@@ -338,7 +333,6 @@ describe('categories and role-gated rows', () => {
 
 		it.each([
 			{ label: 'Certifications', route: 'CertifiedParticipants' },
-			{ label: 'Programming Exercises', route: 'ProgrammingExercises' },
 			{ label: 'Home', route: 'Home' },
 		])('offers $label when the sidebar does', async ({ label, route }) => {
 			sidebarLinks.value = links(route)
@@ -408,16 +402,15 @@ describe('categories and role-gated rows', () => {
 	/**
 	 * `getSidebarLinks()` is only half the sidebar's rule. AppSidebar filters its
 	 * result a second time against `get_sidebar_settings` — the per-site on/off
-	 * flags — and the palette read only the first half, so a site with Jobs
-	 * switched off was still offered a Jobs row.
+	 * flags — and the palette read only the first half, so a site with Courses
+	 * switched off was still offered a Courses row.
 	 */
 	describe('command palette site visibility flags', () => {
 		it('withholds a category the site has switched off', async () => {
-			settings.sidebarSettings.data = { jobs: 0 }
+			settings.sidebarSettings.data = { courses: 0 }
 			await mountPalette()
 			const offered = titles()
-			expect(offered).not.toContain('Jobs')
-			expect(offered).toContain('Courses')
+			expect(offered).not.toContain('Courses')
 		})
 
 		it('withholds a nav target the site has switched off', async () => {
@@ -426,16 +419,8 @@ describe('categories and role-gated rows', () => {
 			expect(titles()).not.toContain('Statistics')
 		})
 
-		// The flag key is the lowercased, underscored label, so a two-word target
-		// only matches if the label is converted the way AppSidebar converts it.
-		it('withholds a two-word nav target the site has switched off', async () => {
-			settings.sidebarSettings.data = { programming_exercises: 0 }
-			await mountPalette()
-			expect(titles()).not.toContain('Programming Exercises')
-		})
-
 		it('keeps a row the flags say nothing about', async () => {
-			settings.sidebarSettings.data = { jobs: 0 }
+			settings.sidebarSettings.data = { courses: 0 }
 			await mountPalette()
 			expect(titles()).toContain('Quizzes')
 		})
@@ -443,14 +428,14 @@ describe('categories and role-gated rows', () => {
 		it('offers everything while the flags are still unresolved', async () => {
 			settings.sidebarSettings.data = null
 			await mountPalette()
-			expect(titles()).toContain('Jobs')
+			expect(titles()).toContain('Courses')
 		})
 
 		it('withholds a switched-off category from a search too', async () => {
-			settings.sidebarSettings.data = { jobs: 0 }
+			settings.sidebarSettings.data = { programs: 0 }
 			await mountPalette()
-			await type('job')
-			expect(titles()).not.toContain('Jobs')
+			await type('program')
+			expect(titles()).not.toContain('Programs')
 		})
 	})
 })
@@ -459,11 +444,6 @@ const COURSE = {
 	doctype: 'LMS Course',
 	name: 'kubernetes-in-practice',
 	title: 'Kubernetes in Practice',
-}
-const JOB = {
-	doctype: 'Job Opportunity',
-	name: 'JOB-0001',
-	title: 'Backend Engineer',
 }
 const BATCH = {
 	doctype: 'LMS Batch',
@@ -474,7 +454,6 @@ const BATCH = {
 const RESULTS = [
 	{ title: 'Courses', items: [COURSE] },
 	{ title: 'Batches', items: [BATCH] },
-	{ title: 'Job Opportunities', items: [JOB] },
 ]
 
 /** Types `term`, letting the (undebounced) search settle. */
@@ -506,8 +485,7 @@ describe('searching and routing', () => {
 			)
 		})
 
-		// Every doctype but LMS Course used to fall through to the batch route, so a
-		// job hit navigated to /batches/JOB-0001.
+		// Every doctype but LMS Course used to fall through to the batch route.
 		it.each([
 			{
 				item: COURSE,
@@ -515,7 +493,6 @@ describe('searching and routing', () => {
 				params: { courseName: COURSE.name },
 			},
 			{ item: BATCH, route: 'BatchDetail', params: { batchName: BATCH.name } },
-			{ item: JOB, route: 'JobDetail', params: { job: JOB.name } },
 			{
 				item: { doctype: 'LMS Quiz', name: 'quiz-1', title: 'Week 1 Quiz' },
 				route: 'QuizForm',

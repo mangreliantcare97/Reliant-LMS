@@ -157,7 +157,7 @@ const dates = computed<[string, string] | []>({
 
 const mediumOptions = computed(() => [
 	{
-		label: props.doc.zoom_account ? __('Online on Zoom') : __('Online'),
+		label: __('Online'),
 		value: 'Online',
 	},
 	{ label: __('In person'), value: 'Offline' },

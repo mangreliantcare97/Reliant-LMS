@@ -19,7 +19,6 @@ from frappe.utils import (
 )
 from pypika import functions as fn
 
-from lms.lms.utils import _latest_exercise_submissions
 
 DASHBOARD_STAGES = ("not_started", "in_progress", "completed", "certified")
 
@@ -49,8 +48,7 @@ MAX_STUDENT_SEARCH_LENGTH = 140
 
 
 def _lesson_assessment_results(lessons: list[str], member: str) -> dict:
-	"""The member's result on each quiz, assignment and programming exercise the lessons hold,
-	by lesson."""
+	"""The member's result on each quiz and assignment the lessons hold, by lesson."""
 	if not lessons:
 		return {}
 	LessonAssessment = frappe.qb.DocType("LMS Lesson Assessment")
@@ -63,9 +61,7 @@ def _lesson_assessment_results(lessons: list[str], member: str) -> dict:
 		.select(LessonAssessment.parent, LessonAssessment.assessment_type, LessonAssessment.assessment_name)
 		.where(
 			LessonAssessment.parent.isin(lessons)
-			& LessonAssessment.assessment_type.isin(
-				["LMS Quiz", "LMS Assignment", "LMS Programming Exercise"]
-			)
+			& LessonAssessment.assessment_type.isin(["LMS Quiz", "LMS Assignment"])
 			& (fn.Coalesce(LessonAssessment.instructor_only, 0) == 0)
 		)
 		.orderby(LessonAssessment.idx)
@@ -116,18 +112,6 @@ def _lesson_assessment_results(lessons: list[str], member: str) -> dict:
 		.run(as_dict=True)
 	):
 		assignments.setdefault(row.name, row)
-	exercise_names = [
-		link.assessment_name for link in links if link.assessment_type == "LMS Programming Exercise"
-	]
-	exercises = dict(
-		frappe.get_all(
-			"LMS Programming Exercise",
-			filters={"name": ["in", exercise_names or [""]]},
-			fields=["name", "title"],
-			as_list=True,
-		)
-	)
-	exercise_submissions = _latest_exercise_submissions(exercise_names, member)
 
 	statuses = {
 		"Pass": "passed",
@@ -162,17 +146,6 @@ def _lesson_assessment_results(lessons: list[str], member: str) -> dict:
 				"score": None,
 				"attempts": 1 if assignment.at else 0,
 				"at": assignment.at,
-			}
-		elif link.assessment_type == "LMS Programming Exercise" and link.assessment_name in exercises:
-			submission = exercise_submissions.get(link.assessment_name)
-			result = {
-				"type": "exercise",
-				"name": link.assessment_name,
-				"title": exercises[link.assessment_name] or link.assessment_name,
-				"status": statuses.get(submission.status, "not_attempted") if submission else "not_attempted",
-				"score": None,
-				"attempts": 1 if submission else 0,
-				"at": submission.creation if submission else None,
 			}
 		else:
 			continue

@@ -508,7 +508,7 @@
    "options": "Once\nYearly"
   },
   {
-   "description": "Who edits, grades and runs live classes. Editors are mirrored into Instructors, Graders into the evaluator fields.",
+   "description": "Who edits and grades. Editors are mirrored into Instructors, Graders into the evaluator fields.",
    "fieldname": "people",
    "fieldtype": "Table",
    "label": "People",

@@ -57,7 +57,7 @@ def get_payment_link(
 ):
 	payment_gateway = get_payment_gateway()
 	address = frappe._dict(address)
-	# The price and its GST follow the billing country, so it has to be the one
+	# The price and its VAT follow the billing country, so it has to be the one
 	# on this checkout rather than whatever an older address or the profile says.
 	if not address.get("country") or not isinstance(address.country, str):
 		frappe.throw(_("Please select the country of your billing address."))
@@ -68,11 +68,11 @@ def get_payment_link(
 	currency = details.currency
 	original_amount = details.original_amount
 	discount_amount = details.get("discount_amount", 0)
-	gst_amount = details.get("gst_applied", 0)
+	vat_amount = details.get("vat_applied", 0)
 	amount = original_amount - discount_amount
-	amount_with_gst = get_amount_with_gst(amount, gst_amount)
+	amount_with_vat = get_amount_with_vat(amount, vat_amount)
 	coupon = details.get("coupon")
-	total_amount = amount_with_gst if amount_with_gst else amount
+	total_amount = amount_with_vat if amount_with_vat else amount
 
 	# Checkout is reachable from a stale tab or the back button. Paying again for
 	# access the learner already has would charge them twice, count another
@@ -94,7 +94,7 @@ def get_payment_link(
 		amount,
 		original_amount,
 		currency,
-		amount_with_gst,
+		amount_with_vat,
 		discount_amount,
 		payment_for_certificate,
 		coupon_code,
@@ -147,12 +147,12 @@ def already_has_access(doctype: str, docname: str, payment_for_certificate: int)
 	return bool(frappe.db.exists("LMS Batch Enrollment", {"member": member, "batch": docname}))
 
 
-def get_amount_with_gst(amount: float, gst_amount: float) -> float:
-	amount_with_gst = 0
-	if gst_amount:
-		amount_with_gst = amount + gst_amount
+def get_amount_with_vat(amount: float, vat_amount: float) -> float:
+	amount_with_vat = 0
+	if vat_amount:
+		amount_with_vat = amount + vat_amount
 
-	return amount_with_gst
+	return amount_with_vat
 
 
 def record_payment(
@@ -162,7 +162,7 @@ def record_payment(
 	amount: float,
 	original_amount: float,
 	currency: str,
-	amount_with_gst: float = 0,
+	amount_with_vat: float = 0,
 	discount_amount: float = 0,
 	payment_for_certificate: int = 0,
 	coupon_code: str | None = None,
@@ -180,8 +180,8 @@ def record_payment(
 			"amount": amount,
 			"currency": currency,
 			"discount_amount": discount_amount,
-			"amount_with_gst": amount_with_gst,
-			"gstin": address.gstin,
+			"amount_with_vat": amount_with_vat,
+			"vat_number": address.get("vat_number"),
 			"pan": address.pan,
 			"source": address.source,
 			"payment_for_document_type": doctype,

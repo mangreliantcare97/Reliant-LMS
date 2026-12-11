@@ -300,7 +300,6 @@ const MANIFEST: Record<string, Privacy[]> = {
 	'components/InlineEdit/RichTextField.vue': ['public'],
 	// Deliberately not readable by other users.
 	'components/Assignment.vue': ['private', 'private', 'private'],
-	'components/Modals/JobApplicationModal.vue': ['private'],
 	// An AI course's material, which only its builders and the AI read.
 	'components/Courses/AddMaterialMenu.vue': ['private'],
 	// The document a new course is drafted from when the example becomes the admin's own.
@@ -339,10 +338,7 @@ const MANIFEST: Record<string, Privacy[]> = {
 	// `<RichTextEditor>` tag now lives in this reusable field adapter instead.
 	'components/FormLayout/RichTextEditorField.vue': ['undeclared'],
 	'pages/Forms/EmailTemplateForm.vue': ['undeclared'],
-	'pages/JobApplications.vue': ['undeclared'],
-	'pages/Forms/JobForm.vue': ['undeclared'],
 	'pages/Forms/ProfileEditForm.vue': ['undeclared'],
-	'pages/Forms/ProgrammingExerciseForm.vue': ['undeclared'],
 }
 
 describe('every uploader has the privacy the manifest states', () => {

@@ -1,0 +1,3 @@
+yarn run v1.22.22
+$ vite build --base=/assets/lms/frontend/ && yarn copy-html-entry && yarn build:signup-select
+BUILD_EXIT:137

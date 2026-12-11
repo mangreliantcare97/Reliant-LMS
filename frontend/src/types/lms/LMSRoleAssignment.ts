@@ -1,4 +1,4 @@
-export type PeopleRole = 'Editor' | 'Grader' | 'Live class conductor'
+export type PeopleRole = 'Editor' | 'Grader'
 
 export interface LMSRoleAssignment {
 	name?: string

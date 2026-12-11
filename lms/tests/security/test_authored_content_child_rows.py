@@ -22,16 +22,10 @@ import frappe
 from lms.lms.permissions import stored_authors
 from lms.lms.test_helpers import BaseTestUtils
 
-AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Programming Exercise", "LMS Assignment", "LMS Question")
+AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Assignment", "LMS Question")
 
 PARENT_PAYLOAD = {
 	"LMS Quiz": {"title": "Child Row Quiz", "passing_percentage": 70, "total_marks": 0},
-	"LMS Programming Exercise": {
-		"title": "Child Row Exercise",
-		"language": "Python",
-		"problem_statement": "<p>Add two numbers.</p>",
-		"test_cases": [{"input": "1 2", "expected_output": "3"}],
-	},
 	"LMS Assignment": {"title": "Child Row Assignment", "type": "Text", "question": "<p>Explain.</p>"},
 	"LMS Question": {
 		"question": "Child Row Question?",
@@ -101,12 +95,6 @@ class TestAuthoredContentChildRows(BaseTestUtils):
 		question = self._insert("LMS Question", self.author.name)
 		cases = [
 			("LMS Quiz", "questions", "LMS Quiz Question", {"question": question, "marks": 1}),
-			(
-				"LMS Programming Exercise",
-				"test_cases",
-				"LMS Test Case",
-				{"input": "3 4", "expected_output": "7"},
-			),
 		]
 		cases += [
 			(doctype, "authors", "LMS Content Author", {"author": self.colleague.name})

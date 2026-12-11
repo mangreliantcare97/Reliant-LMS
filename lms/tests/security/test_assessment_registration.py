@@ -15,7 +15,6 @@ ACCESS_HOOK = "lms.lms.permissions.assessment_has_permission"
 QUERY_HOOKS = {
 	"LMS Quiz": "lms.lms.permissions.quiz_query_conditions",
 	"LMS Assignment": "lms.lms.permissions.assignment_query_conditions",
-	"LMS Programming Exercise": "lms.lms.permissions.programming_exercise_query_conditions",
 }
 
 
@@ -41,7 +40,7 @@ def lists_for(doctype: str, name: str, user: str) -> bool:
 class TestAssessmentPairIsRegistered(BaseTestUtils):
 	"""Both halves or neither, read off lms.hooks rather than off this file."""
 
-	def test_both_halves_name_all_three_assessment_doctypes(self):
+	def test_both_halves_name_every_assessment_doctype(self):
 		from lms import hooks
 
 		for doctype in ASSESSMENT_DOCTYPES:
@@ -93,7 +92,6 @@ class TestAssessmentRegistrationAgreement(BaseTestUtils):
 		cls.questions = cls._create_quiz_questions()
 		cls.quiz = cls._create_quiz(cls.questions, title=f"Registered Quiz {cls.suffix}")
 		cls.assignment = cls._create_assignment(title=f"Registered Assignment {cls.suffix}")
-		cls.exercise = cls._create_programming_exercise(title=f"Registered Exercise {cls.suffix}")
 		frappe.db.set_value("LMS Quiz", cls.quiz.name, "owner", cls.author.name)
 		cls._set_authors("LMS Quiz", cls.quiz.name, [cls.author.name])
 		cls._create_enrollment(cls.member.name, cls.course.name)
@@ -112,7 +110,6 @@ class TestAssessmentRegistrationAgreement(BaseTestUtils):
 		return (
 			("LMS Quiz", self.quiz.name),
 			("LMS Assignment", self.assignment.name),
-			("LMS Programming Exercise", self.exercise.name),
 		)
 
 	def _actors(self):
@@ -122,7 +119,7 @@ class TestAssessmentRegistrationAgreement(BaseTestUtils):
 
 	def test_the_students_docperm_read_still_grants_the_doctype(self):
 		"""The refusals below are the pair talking and not a missing grant: without a
-		site-wide LMS Student read on all three there would be nothing to narrow."""
+		site-wide LMS Student read on each there would be nothing to narrow."""
 		for doctype, _name in self._assessments():
 			with self.subTest(doctype=doctype):
 				self.assertTrue(frappe.has_permission(doctype, "read", user=self.outsider.name))
@@ -148,7 +145,7 @@ class TestAssessmentRegistrationAgreement(BaseTestUtils):
 				self.assertFalse(can_access_assessment(doctype, name, user="Guest"))
 
 	def test_a_doctype_the_hook_does_not_gate_gets_no_opinion(self):
-		"""The hook is registered for three doctypes and reads the doctype off the doc,
+		"""The hook is registered for the assessment doctypes and reads the doctype off the doc,
 		so anything else must pass through rather than be refused — a hook that denied
 		by default would take away access LMS never granted itself."""
 		from lms.lms.permissions import assessment_has_permission
@@ -161,7 +158,6 @@ class TestAssessmentRegistrationAgreement(BaseTestUtils):
 	def test_the_document_gate_and_the_predicate_agree_for_every_actor(self):
 		self._place_in_lesson(self.course.name, "LMS Quiz", self.quiz.name)
 		self._place_in_lesson(self.course.name, "LMS Assignment", self.assignment.name)
-		self._place_in_lesson(self.course.name, "LMS Programming Exercise", self.exercise.name)
 		for doctype, name in self._assessments():
 			for actor in self._actors():
 				self.assertEqual(
@@ -173,7 +169,6 @@ class TestAssessmentRegistrationAgreement(BaseTestUtils):
 	def test_the_list_gate_and_the_document_gate_agree_for_every_actor(self):
 		self._place_in_lesson(self.course.name, "LMS Quiz", self.quiz.name)
 		self._place_in_lesson(self.course.name, "LMS Assignment", self.assignment.name)
-		self._place_in_lesson(self.course.name, "LMS Programming Exercise", self.exercise.name)
 		for doctype, name in self._assessments():
 			for actor in self._actors():
 				self.assertEqual(
@@ -210,7 +205,7 @@ class TestAssessmentRegistrationAgreement(BaseTestUtils):
 		self.assertFalse(framework_allows("LMS Quiz", self.quiz.name, self.instructor.name, "write"))
 
 	def test_a_course_creator_with_no_relationship_may_no_longer_write_it(self):
-		"""Course Creator holds write on all three site-wide; after registration it
+		"""Course Creator holds write on each site-wide; after registration it
 		reaches only what it can administer, and the row is still there afterwards."""
 		stranger = self._create_user(
 			f"areg-stranger-{self.suffix}@example.com", "Sid", "Stranger", ["Course Creator"]

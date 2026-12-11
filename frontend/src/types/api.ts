@@ -71,6 +71,8 @@ export interface Membership {
 
 export interface CourseDetails
 	extends Omit<LMSCourse, 'instructors' | 'rating'> {
+	/** The server says the caller may author this course: owner, Editor or Moderator. */
+	can_author?: boolean
 	price?: string
 	current_lesson?: string
 	instructors: CourseInstructorInfo[]
@@ -206,10 +208,7 @@ export interface EvaluatorDetails {
 	can_configure_invites: boolean
 }
 
-export type AssessmentDoctype =
-	| 'LMS Quiz'
-	| 'LMS Assignment'
-	| 'LMS Programming Exercise'
+export type AssessmentDoctype = 'LMS Quiz' | 'LMS Assignment'
 
 export interface AssessmentAuthor {
 	name: string

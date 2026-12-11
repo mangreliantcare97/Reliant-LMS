@@ -262,14 +262,6 @@ const accessSections = [
 				),
 				type: 'checkbox',
 			},
-			{
-				label: __('Allow Job Posting'),
-				name: 'allow_job_posting',
-				description: __(
-					'If enabled, users can post job openings on the job board. Else only admins can post jobs.'
-				),
-				type: 'checkbox',
-			},
 		],
 	},
 	// Not a notification gate. It decides whether a booking carries a calendar

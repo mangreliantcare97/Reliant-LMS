@@ -536,7 +536,7 @@ describe('SubmissionsPage canDelete', () => {
 		expect(listOptionsOf(wrapper).selectable).toBe(true)
 	})
 
-	// Programming exercises pass nothing and keep the affordance.
+	// A page that passes no selectable prop keeps the affordance.
 	it('defaults to offering both when the prop is omitted', async () => {
 		const router = makeRouter()
 		await router.push('/assignments/submissions')

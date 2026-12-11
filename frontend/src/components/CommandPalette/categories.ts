@@ -38,7 +38,6 @@ export const CATEGORIES: Category[] = [
 		icon: 'lucide-route',
 		listRoute: 'Programs',
 	},
-	{ id: 'jobs', label: 'Jobs', icon: 'lucide-briefcase', listRoute: 'Jobs' },
 	{
 		id: 'quizzes',
 		label: 'Quizzes',
@@ -74,7 +73,7 @@ function offeredRoutes(sidebarLinks: SidebarGroup[]): Set<string | undefined> {
  *
  * `getSidebarLinks()` is only half of what the sidebar draws: AppSidebar filters
  * its result again against `get_sidebar_settings`, the per-site on/off flags, so
- * reading the first half alone offered a Jobs row on a site with Jobs switched
+ * reading the first half alone offered a row on a site with that page switched
  * off. `isLinkEnabled` is the phone bar's reading of those same flags, and the
  * same label-to-key convention AppSidebar filters by.
  */
@@ -125,12 +124,6 @@ export const NAV_TARGETS: NavTarget[] = [
 		label: 'Statistics',
 		icon: 'lucide-trending-up',
 		route: 'Statistics',
-	},
-	{
-		id: 'programming-exercises',
-		label: 'Programming Exercises',
-		icon: 'lucide-code',
-		route: 'ProgrammingExercises',
 	},
 ]
 

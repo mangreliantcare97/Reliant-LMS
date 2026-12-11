@@ -474,7 +474,6 @@ class BaseTestUtils(IntegrationTestCase):
 		cls.course = cls._create_course()
 		cls._setup_quiz()
 		cls._setup_assignment()
-		cls._setup_programming_exercise()
 		cls._setup_chapters()
 
 		cls._create_enrollment(cls.student1.email, cls.course.name)
@@ -495,10 +494,6 @@ class BaseTestUtils(IntegrationTestCase):
 	@classmethod
 	def _setup_assignment(cls):
 		cls.assignment = cls._create_assignment()
-
-	@classmethod
-	def _setup_programming_exercise(cls):
-		cls.programming_exercise = cls._create_programming_exercise()
 
 	@classmethod
 	def _setup_chapters(cls):
@@ -523,8 +518,6 @@ class BaseTestUtils(IntegrationTestCase):
 					content = cls._get_quiz_lesson_content()
 				if j == 3 and index == 2:
 					content = cls._get_assignment_lesson_content()
-				if j == 4 and index == 2:
-					content = cls._get_exercise_lesson_content()
 				lesson_title = f"Lesson {j} of {chapter_ref.chapter}"
 				lesson = cls._create_lesson(lesson_title, chapter_ref.chapter, cls.course.name, content)
 
@@ -562,20 +555,6 @@ class BaseTestUtils(IntegrationTestCase):
 		}}"""
 
 	@classmethod
-	def _get_exercise_lesson_content(cls):
-		return f"""{{
-			"time": 1765194986690,
-			"blocks": [
-				{{
-					"id": "dkLzbW14ds",
-					"type": "program",
-					"data": {{ "exercise": "{cls.programming_exercise.name}" }}
-				}}
-			],
-			"version": "2.29.0"
-		}}"""
-
-	@classmethod
 	def _setup_batch_flow(cls):
 		cls.evaluator = cls._create_evaluator()
 		cls.batch = cls._create_batch(cls.course.name)
@@ -586,7 +565,6 @@ class BaseTestUtils(IntegrationTestCase):
 	def _add_student_progress(cls, member, course):
 		cls._create_quiz_submission(member)
 		cls._create_assignment_submission(member)
-		cls._create_programming_exercise_submission(member)
 		lessons = frappe.db.get_all(
 			"Course Lesson", {"course": course}, pluck="name", limit=2, order_by="creation desc"
 		)
@@ -640,49 +618,6 @@ class BaseTestUtils(IntegrationTestCase):
 				"member": member,
 				"answer": "This is the submission content for the utility assignment.",
 				"status": "Pass",
-			}
-		)
-
-		submission.insert()
-		return submission
-
-	@classmethod
-	def _create_programming_exercise(cls, title="Utility Programming Exercise"):
-		existing = frappe.db.exists("LMS Programming Exercise", {"title": title})
-		if existing:
-			return frappe.get_doc("LMS Programming Exercise", existing)
-
-		programming_exercise = frappe.new_doc("LMS Programming Exercise")
-		programming_exercise.update(
-			{
-				"title": title,
-				"language": "Python",
-				"problem_statement": "Write a function to return the sum of two numbers.",
-				"test_cases": [
-					{"input": "2", "expected_output": "3"},
-					{"input": "11", "expected_output": "12"},
-				],
-			}
-		)
-		programming_exercise.save()
-		return programming_exercise
-
-	@classmethod
-	def _create_programming_exercise_submission(cls, member):
-		existing = frappe.db.exists(
-			"LMS Programming Exercise Submission",
-			{"exercise": cls.programming_exercise.name, "member": member},
-		)
-		if existing:
-			return frappe.get_doc("LMS Programming Exercise Submission", existing)
-
-		submission = frappe.new_doc("LMS Programming Exercise Submission")
-		submission.update(
-			{
-				"exercise": cls.programming_exercise.name,
-				"member": member,
-				"code": "print(inputs[0] + 1)",
-				"status": "Passed",
 			}
 		)
 

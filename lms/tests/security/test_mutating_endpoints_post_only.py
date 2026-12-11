@@ -17,12 +17,9 @@ from lms.lms.test_helpers import BaseTestUtils
 READ_ONLY_ENDPOINTS = (
 	"lms.command_palette.search_sqlite",
 	# Scores outputs, stores nothing.
-	"lms.lms.api.evaluate_programming_exercise",
 	"lms.lms.api.get_admin_evals",
-	"lms.lms.api.get_admin_live_classes",
 	"lms.lms.api.get_all_users",
 	"lms.lms.api.get_announcements",
-	"lms.lms.api.get_application_users",
 	"lms.lms.api.get_assessment_authors",
 	"lms.lms.api.get_badges",
 	"lms.lms.api.get_branding",
@@ -40,25 +37,19 @@ READ_ONLY_ENDPOINTS = (
 	"lms.lms.api.get_doc_permissions_many",
 	"lms.lms.api.get_evaluator_details",
 	"lms.lms.api.get_heatmap_data",
-	"lms.lms.api.get_job_details",
-	"lms.lms.api.get_job_opportunities",
-	"lms.lms.api.get_job_opportunities_count",
 	"lms.lms.api.get_lesson_completion_stats",
-	"lms.lms.api.get_live_class_start_url",
 	"lms.lms.api.get_lms_settings",
 	"lms.lms.api.get_member",
 	"lms.lms.api.get_members",
 	"lms.lms.api.get_meta_info",
 	"lms.lms.api.get_my_batches",
 	"lms.lms.api.get_my_courses",
-	"lms.lms.api.get_my_live_classes",
 	"lms.lms.api.get_new_gateway_fields",
 	"lms.lms.api.get_notifications",
 	"lms.lms.api.get_own_assignment_submission",
 	"lms.lms.api.get_payment_field_meta",
 	"lms.lms.api.get_payment_gateway_details",
 	"lms.lms.api.get_profile_details",
-	"lms.lms.api.get_programming_exercise",
 	"lms.lms.api.get_pwa_manifest",
 	"lms.lms.api.get_sidebar_settings",
 	"lms.lms.api.get_streak_info",
@@ -70,8 +61,6 @@ READ_ONLY_ENDPOINTS = (
 	"lms.lms.api.search_currencies",
 	"lms.lms.api.search_users_by_role",
 	"lms.lms.api.search_users_to_enroll",
-	# Redirects to the stored start link.
-	"lms.lms.api.start_live_class",
 	"lms.lms.api.validate_billing_access",
 	# Redirects back to the MCP gateway, stores nothing.
 	"lms.lms.connector.return_to_connector",
@@ -80,7 +69,6 @@ READ_ONLY_ENDPOINTS = (
 	"lms.lms.dashboard.batch.get_batch_analytics_preview",
 	"lms.lms.dashboard.batch.get_batch_analytics_report",
 	"lms.lms.dashboard.batch.get_batch_assessment_stats",
-	"lms.lms.dashboard.batch.get_batch_class_attendance",
 	"lms.lms.dashboard.batch.get_batch_dashboard_stats",
 	"lms.lms.dashboard.batch.get_batch_feedback_list",
 	"lms.lms.dashboard.batch.get_batch_student_detail",
@@ -172,7 +160,6 @@ GET_WRITERS = (
 # Spot checks that the derived set really holds the mutating endpoints.
 KNOWN_MUTATING = (
 	"lms.lms.api.delete_chapter",
-	"lms.lms.doctype.lms_batch.lms_batch.create_live_class",
 	"lms.lms.doctype.lms_quiz.lms_quiz.submit_quiz",
 	"lms.lms.user.sign_up",
 )
@@ -302,46 +289,3 @@ class TestCrossSiteGetChangesNothing(HttpMethodTestCase):
 		execute_cmd("lms.lms.api.delete_chapter")
 
 		self.assertFalse(frappe.db.exists("Course Chapter", chapter.name))
-
-	def test_get_to_create_live_class_never_reaches_the_body(self):
-		"""create_live_class accepted GET since #487.
-		Added for audit finding #28."""
-		self._as_request("GET", self._live_class_args())
-
-		with (
-			patch(
-				"lms.lms.doctype.lms_batch.lms_batch.check_can_schedule_live_class",
-				side_effect=frappe.PermissionError,
-			) as gate,
-			self.assertRaises(frappe.PermissionError),
-		):
-			execute_cmd("lms.lms.doctype.lms_batch.lms_batch.create_live_class")
-
-		gate.assert_not_called()
-
-	def test_post_to_create_live_class_reaches_the_body(self):
-		"""Control for the GET test above."""
-		self._as_request("POST", self._live_class_args())
-
-		with (
-			patch(
-				"lms.lms.doctype.lms_batch.lms_batch.check_can_schedule_live_class",
-				side_effect=frappe.PermissionError,
-			) as gate,
-			self.assertRaises(frappe.PermissionError),
-		):
-			execute_cmd("lms.lms.doctype.lms_batch.lms_batch.create_live_class")
-
-		gate.assert_called_once()
-
-	def _live_class_args(self):
-		return {
-			"batch_name": "any-batch",
-			"zoom_account": "any-account",
-			"title": "Injected",
-			"duration": 30,
-			"date": "2026-10-02",
-			"time": "10:00",
-			"timezone": "Asia/Kolkata",
-			"auto_recording": "No Recording",
-		}

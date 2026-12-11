@@ -11,11 +11,8 @@ from frappe.utils import add_days, nowdate
 
 from lms.lms import api
 from lms.lms.api import (
-	get_admin_live_classes,
 	get_announcements,
 	get_badges,
-	get_job_details,
-	get_my_live_classes,
 	get_profile_details,
 )
 from lms.lms.test_helpers import BaseTestUtils
@@ -89,21 +86,6 @@ class TestUserEmailDisclosure(BaseTestUtils):
 		cls._create_batch_enrollment(cls.student, cls.batch)
 		cls._create_batch_enrollment(cls.other, cls.batch)
 
-		cls.job = cls._insert_raw(
-			"Job Opportunity",
-			owner=cls.other,
-			job_title=f"Job {hash}",
-			location="Remote",
-			country="India",
-			type="Full Time",
-			work_mode="Remote",
-			status="Open",
-			description="A job",
-			company_name="Acme",
-			company_website="https://example.com",
-			company_logo="/files/logo.png",
-			company_email_address="jobs@example.com",
-		)
 		cls.topic = cls._insert_raw(
 			"Discussion Topic",
 			owner=cls.other,
@@ -125,17 +107,6 @@ class TestUserEmailDisclosure(BaseTestUtils):
 			cc=cls.other,
 			reference_doctype="LMS Batch",
 			reference_name=cls.batch,
-		)
-		cls._insert_raw(
-			"LMS Live Class",
-			owner=cls.moderator,
-			title="Live",
-			date=add_days(nowdate(), 1),
-			time="10:00:00",
-			duration=30,
-			timezone="Asia/Kolkata",
-			host=cls.instructor,
-			batch_name=cls.batch,
 		)
 		frappe.get_doc(
 			{
@@ -172,12 +143,6 @@ class TestUserEmailDisclosure(BaseTestUtils):
 			start_time="10:00:00",
 			end_time="11:00:00",
 			status="Upcoming",
-		)
-		cls.application = cls._insert_raw(
-			"LMS Job Application", owner=cls.student, user=cls.student, job=cls.job
-		)
-		frappe.share.add_docshare(
-			"LMS Job Application", cls.application, cls.other, read=1, flags={"ignore_share_permission": 1}
 		)
 		cls.certificate = cls._insert_raw(
 			"LMS Certificate",
@@ -218,18 +183,14 @@ class TestUserEmailDisclosure(BaseTestUtils):
 			"get_batch_courses": lambda: get_batch_courses(self.batch),
 			"get_batches": lambda: get_batches(limit_page_length=500),
 			"get_reviews": lambda: get_reviews(self.course),
-			"get_job_details": lambda: get_job_details(self.job),
 			"get_lesson": lambda: get_lesson(self.course, 1, 1),
 			"get_profile_details": lambda: get_profile_details(self.other_username),
 			"get_badges": lambda: get_badges(self.other_username),
 			"get_user_certificates": lambda: api.get_user_certificates(self.other_username),
 			"get_discussion_replies": lambda: get_discussion_replies(self.topic),
 			"get_announcements": lambda: get_announcements(self.batch),
-			"get_my_live_classes": get_my_live_classes,
-			"get_admin_live_classes": get_admin_live_classes,
 			"get_admin_evals": api.get_admin_evals,
 			"get_notifications": api.get_notifications,
-			"get_application_users": lambda: api.get_application_users([self.application]),
 			"get_batch_student_progress": lambda: get_batch_student_progress(self.other_username, self.batch),
 			"get_certification_details": lambda: api.get_certification_details(self.course),
 			"get_all_users": lambda: api.get_all_users("LMS Batch", self.batch),
@@ -248,7 +209,7 @@ class TestUserEmailDisclosure(BaseTestUtils):
 		}
 
 	def test_no_caller_gets_another_users_email(self):
-		"""Regression from #316 (instructors, reviews), #713 (job poster) and #1824 (profiles).
+		"""Regression from #316 (instructors, reviews), and #1824 (profiles).
 		Added for audit findings #37, #38, #77 and #87 on branch fix/hide-user-emails."""
 		emails = {
 			self.student,
@@ -348,14 +309,6 @@ class TestUserEmailDisclosure(BaseTestUtils):
 		self.assertEqual(details["username"], self.other_username)
 		self.assertNotIn("name", details)
 
-	def test_applicants_are_keyed_by_application(self):
-		rows = self._as(self.other, lambda: api.get_application_users([self.application]))
-		self.assertEqual(len(rows), 1)
-		self.assertEqual(rows[0]["application"], self.application)
-		self.assertEqual(rows[0]["full_name"], "Sam Stud")
-		self.assertNotIn("name", rows[0])
-		self.assertNotIn("email", rows[0])
-
 	def test_notifications_keep_the_senders_display_details(self):
 		rows = self._as(self.student, api.get_notifications)
 		self.assertEqual([row["from_user_details"]["full_name"] for row in rows], ["Ola Other"])
@@ -372,69 +325,6 @@ class TestUserEmailDisclosure(BaseTestUtils):
 		unwrapped = getattr(api.get_user_certificates, "__wrapped__", api.get_user_certificates)
 		with self.assertRaises(frappe.ValidationError):
 			self._as(self.student, lambda: unwrapped(["like", "%"]))
-
-	def test_job_poster_emails_an_applicant_without_their_address(self):
-		with patch("frappe.core.doctype.communication.email._make") as make:
-			self._as(self.other, lambda: api.send_job_application_email(self.application, "Hi", "Body"))
-		self.assertEqual(make.call_args.kwargs["recipients"], self.student)
-		self.assertEqual(make.call_args.kwargs["name"], self.application)
-		# Nobody is copied in: the poster's address is the sender's own.
-		self.assertNotIn("cc", make.call_args.kwargs)
-		self.assertNotIn("bcc", make.call_args.kwargs)
-
-	def test_only_the_jobs_poster_can_email_the_applicant(self):
-		outsider = self._create_user(
-			f"ued-outsider-{self.hash}@example.com", "Out", "Sider", ["LMS Student"]
-		).name
-		# The applicant reads their own application; that is not enough.
-		for caller in (self.student, outsider):
-			with self.subTest(caller=caller), patch("frappe.core.doctype.communication.email._make") as make:
-				with self.assertRaises(frappe.PermissionError):
-					self._as(caller, lambda: api.send_job_application_email(self.application, "Hi", "Body"))
-				make.assert_not_called()
-
-	def test_a_poster_without_desk_access_emails_the_applicant(self):
-		"""Not mocked: frappe's make refuses every caller who is not a System User."""
-		self.assertEqual(frappe.db.get_value("User", self.other, "user_type"), "Website User")
-		with patch.dict(frappe.local.flags, {"mute_emails": True}):
-			sent = self._as(
-				self.other, lambda: api.send_job_application_email(self.application, "Hi", "Body")
-			)
-
-		communication = frappe.db.get_value(
-			"Communication", sent["name"], ["reference_doctype", "reference_name", "recipients"], as_dict=True
-		)
-		self.assertEqual(
-			communication,
-			{
-				"reference_doctype": "LMS Job Application",
-				"reference_name": self.application,
-				"recipients": self.student,
-			},
-		)
-
-	def test_a_caller_without_email_permission_on_the_application_is_refused(self):
-		"""The email permission make checked: a poster the application is not shared
-		with, and a Moderator, who holds no permission on LMS Job Application."""
-		unshared = self._insert_raw(
-			"LMS Job Application", owner=self.student, user=self.student, job=self.job
-		)
-		for caller, application in ((self.other, unshared), (self.moderator, self.application)):
-			with (
-				self.subTest(caller=caller),
-				patch.dict(frappe.local.flags, {"mute_emails": True}),
-				self.assertRaises(frappe.PermissionError),
-			):
-				self._as(caller, lambda: api.send_job_application_email(application, "Hi", "Body"))
-		self.assertFalse(
-			frappe.db.exists(
-				"Communication",
-				{
-					"reference_doctype": "LMS Job Application",
-					"reference_name": ["in", [unshared, self.application]],
-				},
-			)
-		)
 
 	def test_mentionable_people_are_the_contexts_members_and_staff_by_username(self):
 		def usernames(*users):
@@ -521,7 +411,6 @@ class TestUserEmailDisclosure(BaseTestUtils):
 		self.assertEqual(
 			self._as(self.other, lambda: get_profile_details(self.other_username))["name"], self.other
 		)
-		self.assertEqual(self._as(self.other, lambda: get_job_details(self.job))["owner"], self.other)
 		replies = self._as(self.other, lambda: get_discussion_replies(self.topic))
 		self.assertEqual([reply["owner"] for reply in replies], [self.other])
 		reviews = self._as(self.other, lambda: get_reviews(self.course))

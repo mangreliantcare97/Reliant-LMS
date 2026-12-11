@@ -30,7 +30,6 @@ export function studentBatch(
 				...target.data,
 				can_manage: false,
 				can_change_instructors: false,
-				can_schedule_classes: false,
 				is_student: enrolled,
 			}
 		},

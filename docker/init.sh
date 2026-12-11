@@ -8,7 +8,11 @@ else
     echo "Creating new bench..."
 fi
 
-export PATH="${NVM_DIR}/versions/node/v${NODE_VERSION_DEVELOP}/bin/:${PATH}"
+# Some bench images already put their Node on PATH and only set NODE_VERSION;
+# older ones need this prepend.
+if [ -n "${NODE_VERSION_DEVELOP:-}" ]; then
+	export PATH="${NVM_DIR}/versions/node/v${NODE_VERSION_DEVELOP}/bin/:${PATH}"
+fi
 
 bench init --skip-redis-config-generation frappe-bench
 
@@ -35,7 +39,8 @@ bench new-site lms.localhost \
 
 bench --site lms.localhost install-app payments
 bench --site lms.localhost install-app lms
-bench --site lms.localhost set-config developer_mode 1
+# developer_mode is left off: it returns Python tracebacks in API errors. Set it per
+# site, locally, when you actually need it.
 bench --site lms.localhost clear-cache
 bench use lms.localhost
 

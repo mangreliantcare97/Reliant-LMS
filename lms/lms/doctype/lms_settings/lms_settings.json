@@ -17,7 +17,6 @@
 		"demo_data_present",
 		"column_break_bjis",
 		"unsplash_access_key",
-		"livecode_url",
 		"notifications_section",
 		"send_notification_for_published_courses",
 		"column_break_dtns",
@@ -29,18 +28,15 @@
 		"show_courses",
 		"show_students",
 		"show_assessments",
-		"show_live_class",
 		"show_discussions",
 		"show_emails",
 		"course_progress_section",
 		"enforce_video_completion",
 		"enforce_quiz_completion",
 		"enforce_assignment_completion",
-		"enforce_programming_exercise_completion",
 		"enforce_quiz_passing",
 		"enforce_open_ended_quiz_passing",
 		"enforce_assignment_passing",
-		"enforce_programming_exercise_passing",
 		"column_break_cprg",
 		"lesson_dwell_time",
 		"signup_settings_tab",
@@ -55,9 +51,7 @@
 		"batches",
 		"certified_members",
 		"certifications",
-		"programming_exercises",
 		"column_break_exdz",
-		"jobs",
 		"statistics",
 		"notifications",
 		"section_break_qlss",
@@ -70,7 +64,7 @@
 		"payment_gateway",
 		"default_currency",
 		"column_break_cfcv",
-		"apply_gst",
+		"apply_vat",
 		"send_payment_reminders_for_batch",
 		"send_payment_reminders_for_course",
 		"no_payments_app",
@@ -89,19 +83,11 @@
 		"contact_us_email",
 		"column_break_gcgv",
 		"contact_us_url",
-		"jobs_tab",
-		"allow_job_posting",
 		"embeds_tab",
 		"disabled_embed_services",
 		"trusted_embeds"
 	],
 	"fields": [
-		{
-			"default": "https://falcon.frappe.io",
-			"fieldname": "livecode_url",
-			"fieldtype": "Data",
-			"label": "LiveCode URL"
-		},
 		{
 			"fieldname": "mentor_request_creation",
 			"fieldtype": "Link",
@@ -171,11 +157,13 @@
 			"fieldtype": "Section Break"
 		},
 		{
-			"description": "New courses and batches are priced in it. USD when empty.",
+			"default": "GBP",
+			"description": "The only currency this platform prices and bills in, fixed to GBP because it serves learners in the UK. Every course, batch, coupon and payment is in it.",
 			"fieldname": "default_currency",
 			"fieldtype": "Link",
 			"label": "Primary Currency",
-			"options": "Currency"
+			"options": "Currency",
+			"read_only": 1
 		},
 		{
 			"fieldname": "column_break_cfcv",
@@ -183,9 +171,10 @@
 		},
 		{
 			"default": "0",
-			"fieldname": "apply_gst",
+			"description": "Adds UK VAT at 20% to the price for learners billed in the United Kingdom.",
+			"fieldname": "apply_vat",
 			"fieldtype": "Check",
-			"label": "Apply GST for India"
+			"label": "Apply VAT"
 		},
 		{
 			"fieldname": "batch_confirmation_template",
@@ -210,12 +199,6 @@
 			"fieldname": "show_assessments",
 			"fieldtype": "Check",
 			"label": "Assessments"
-		},
-		{
-			"default": "1",
-			"fieldname": "show_live_class",
-			"fieldtype": "Check",
-			"label": "Live Class"
 		},
 		{
 			"default": "1",
@@ -284,13 +267,6 @@
 			"fieldname": "batches",
 			"fieldtype": "Check",
 			"label": "Batches (Deprecated)"
-		},
-		{
-			"default": "1",
-			"description": "Superseded by Settings > Sidebar. No longer the source of truth.",
-			"fieldname": "jobs",
-			"fieldtype": "Check",
-			"label": "Jobs (Deprecated)"
 		},
 		{
 			"default": "1",
@@ -426,13 +402,6 @@
 			"fieldtype": "Column Break"
 		},
 		{
-			"default": "1",
-			"description": "Superseded by Settings > Sidebar. No longer the source of truth.",
-			"fieldname": "programming_exercises",
-			"fieldtype": "Check",
-			"label": "Programming Exercises (Deprecated)"
-		},
-		{
 			"fieldname": "contact_us_tab",
 			"fieldtype": "Tab Break",
 			"label": "Contact Us"
@@ -484,17 +453,6 @@
 		{
 			"fieldname": "column_break_dtns",
 			"fieldtype": "Column Break"
-		},
-		{
-			"fieldname": "jobs_tab",
-			"fieldtype": "Tab Break",
-			"label": "Jobs"
-		},
-		{
-			"default": "1",
-			"fieldname": "allow_job_posting",
-			"fieldtype": "Check",
-			"label": "Allow Job Posting"
 		},
 		{
 			"default": "0",
@@ -550,12 +508,6 @@
 			"label": "Enforce Assignment Completion"
 		},
 		{
-			"default": "0",
-			"fieldname": "enforce_programming_exercise_completion",
-			"fieldtype": "Check",
-			"label": "Enforce Programming Exercise Completion"
-		},
-		{
 			"default": "1",
 			"fieldname": "enforce_quiz_passing",
 			"fieldtype": "Check",
@@ -572,12 +524,6 @@
 			"fieldname": "enforce_assignment_passing",
 			"fieldtype": "Check",
 			"label": "Enforce Assignment Passing"
-		},
-		{
-			"default": "0",
-			"fieldname": "enforce_programming_exercise_passing",
-			"fieldtype": "Check",
-			"label": "Enforce Programming Exercise Passing"
 		},
 		{
 			"fieldname": "embeds_tab",

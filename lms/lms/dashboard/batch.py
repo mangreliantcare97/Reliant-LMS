@@ -1,9 +1,8 @@
 # Copyright (c) 2026, Frappe and Contributors
 # See license.txt
-"""The batch dashboard's endpoints: stats, students, a student's progress, attendance, reminders and analytics."""
+"""The batch dashboard's endpoints: stats, students, a student's progress, reminders and analytics."""
 
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from datetime import timedelta
 
 import frappe
 from frappe import _
@@ -13,8 +12,6 @@ from frappe.utils import (
 	cint,
 	flt,
 	get_datetime,
-	get_system_timezone,
-	get_time,
 	getdate,
 	now_datetime,
 )
@@ -70,9 +67,6 @@ BATCH_FILTERS = (
 )
 
 
-AGENDA_CLASSES = 3
-
-
 AGENDA_DAYS = 7
 
 
@@ -81,7 +75,7 @@ AGENDA_EVALUATIONS = 20
 
 @frappe.whitelist()
 def get_batch_dashboard_stats(batch: str) -> dict:
-	"""Schedule, progress, attendance, funnel, agenda and feedback for the batch dashboard."""
+	"""Schedule, progress, funnel, agenda and feedback for the batch dashboard."""
 	context = _batch_dashboard_context(batch)
 	now = context.now
 	weeks = _trend_weeks(now)
@@ -93,7 +87,6 @@ def get_batch_dashboard_stats(batch: str) -> dict:
 	enrolled = cint(summary.enrolled)
 	counts = {key: cint(summary[key]) for key in BATCH_FILTERS}
 	backlog = _batch_review_backlog(context, [*checkpoints, now])
-	attendance = _batch_attendance(context, enrolled)
 	Enrollment = frappe.qb.DocType("LMS Batch Enrollment")
 	Certificate = frappe.qb.DocType("LMS Certificate")
 	certificates = frappe.qb.from_(Certificate).where(Certificate.batch_name == context.name)
@@ -110,7 +103,6 @@ def get_batch_dashboard_stats(batch: str) -> dict:
 			"enrolled": enrolled,
 			**{key: counts[key] for key in ("started", "completed", "evaluation_requested", "certified")},
 		},
-		"attendance": attendance.pop("summary"),
 		"awaiting_review": backlog[-1],
 		"has_assignments": bool(context.assignments),
 		"total_assessments": len(context.assessments),
@@ -123,7 +115,6 @@ def get_batch_dashboard_stats(batch: str) -> dict:
 				"current": cint(summary.enrolled_last_window),
 				"previous": cint(summary.enrolled_previous_window),
 			},
-			"attendance_rate": attendance["windows"],
 			"awaiting_review": {"current": backlog[-1], "previous": backlog[-2]},
 			"certificates": _windowed_counts(
 				certificates, Certificate.issue_date, _count_where, getdate(now)
@@ -214,30 +205,14 @@ def get_batch_students(
 	search: str | None = None,
 	start: int = 0,
 	page_length: int = 20,
-	live_class: str | None = None,
-	attendance: str | None = None,
 ) -> dict:
-	"""One page of the batch's students, newest enrollment first.
-
-	`live_class` with `attendance` ("attended" or "missed") narrows the page to the
-	students who joined, or did not join, one of the batch's live classes."""
+	"""One page of the batch's students, newest enrollment first."""
 	context = _batch_dashboard_context(batch)
 	stage = _validate_stage(stage, BATCH_FILTERS)
 	search = _validate_search(search)
 	start, page_length = _clamp_page(start, page_length)
-	live_class, attendance = _validate_class_filter(context, live_class, attendance)
 
 	query, fields, Enrollment = _batch_students_query(context, stage, search)
-	if live_class:
-		Participant = frappe.qb.DocType("LMS Live Class Participant")
-		joined = (
-			frappe.qb.from_(Participant)
-			.select(Participant.member)
-			.where(Participant.live_class == live_class)
-		)
-		query = query.where(
-			Enrollment.member.isin(joined) if attendance == "attended" else Enrollment.member.notin(joined)
-		)
 	total = query.select(fn.Count(Enrollment.name)).run()[0][0]
 	rows = _newest_first(query.select(*fields), Enrollment).limit(page_length).offset(start).run(as_dict=True)
 	progress = _course_progress_by_member(context, [row.member for row in rows])
@@ -263,77 +238,6 @@ def send_batch_reminder(batch: str, enrollment: str) -> dict:
 	)
 	title = frappe.db.get_value("LMS Batch", batch, "title")
 	return _send_reminder("LMS Batch Enrollment", enrollment, member, title, f"batches/{batch}", None)
-
-
-CLASS_ATTENDANCE_FILTERS = ("attended", "missed")
-
-
-def _validate_class_filter(context: frappe._dict, live_class, attendance) -> tuple[str | None, str | None]:
-	if live_class is None or live_class == "":
-		return None, None
-	if not isinstance(live_class, str) or live_class not in {row.name for row in context.classes}:
-		frappe.throw(_("This live class is not part of this batch."), title=_("Invalid live class"))
-	if attendance not in CLASS_ATTENDANCE_FILTERS:
-		frappe.throw(
-			_("Attendance must be one of {0}, got {1}.").format(
-				", ".join(CLASS_ATTENDANCE_FILTERS), repr(attendance)
-			),
-			title=_("Invalid attendance"),
-		)
-	return live_class, attendance
-
-
-@frappe.whitelist()
-def get_batch_class_attendance(batch: str, live_class: str) -> dict:
-	"""Who of the batch's students attended one of its live classes, for how long, and who missed it."""
-	context = _batch_dashboard_context(batch)
-	if not isinstance(live_class, str) or not live_class:
-		frappe.throw(_("Pass the live class name as text."), title=_("Invalid live class"))
-	details = next((row for row in context.classes if row.name == live_class), None)
-	if not details:
-		frappe.throw(_("This live class is not part of this batch."), frappe.DoesNotExistError)
-
-	Enrollment = frappe.qb.DocType("LMS Batch Enrollment")
-	Participant = frappe.qb.DocType("LMS Live Class Participant")
-	User = frappe.qb.DocType("User")
-	member_fields = (
-		Enrollment.member,
-		fn.Max(fn.Coalesce(User.full_name, Enrollment.member_name)).as_("member_name"),
-		fn.Max(fn.Coalesce(User.user_image, Enrollment.member_image)).as_("member_image"),
-	)
-	attended = (
-		frappe.qb.from_(Enrollment)
-		.join(Participant)
-		.on((Participant.member == Enrollment.member) & (Participant.live_class == live_class))
-		.left_join(User)
-		.on(User.name == Enrollment.member)
-		.select(
-			*member_fields,
-			fn.Sum(fn.Coalesce(Participant.duration, 0)).as_("duration"),
-			fn.Min(Participant.joined_at).as_("joined_at"),
-		)
-		.where(batch_learners(batch))
-		.groupby(Enrollment.member)
-		.orderby(Enrollment.member)
-		.run(as_dict=True)
-	)
-	missed = (
-		frappe.qb.from_(Enrollment)
-		.left_join(Participant)
-		.on((Participant.member == Enrollment.member) & (Participant.live_class == live_class))
-		.left_join(User)
-		.on(User.name == Enrollment.member)
-		.select(*member_fields)
-		.where(batch_learners(batch) & Participant.name.isnull())
-		.groupby(Enrollment.member)
-		.orderby(Enrollment.member)
-		.run(as_dict=True)
-	)
-	return {
-		"live_class": {key: details[key] for key in ("name", "title", "date", "time", "duration")},
-		"attended": [{**row, "duration": cint(row.duration)} for row in attended],
-		"missed": missed,
-	}
 
 
 @frappe.whitelist(methods=["GET"])
@@ -367,8 +271,7 @@ def get_batch_analytics_preview(
 
 
 def _batch_analytics(context: frappe._dict, window: tuple) -> frappe._dict:
-	"""The students who enrolled in the window, their headline numbers, how far they got and
-	which classes they joined."""
+	"""The students who enrolled in the window and their headline numbers."""
 	query, fields, Enrollment = _batch_students_query(context, None, None)
 	query = _enrolled_within(query, Enrollment, window)
 	found = _newest_first(query.select(*fields), Enrollment).run(as_dict=True)
@@ -417,7 +320,6 @@ def _batch_analytics(context: frappe._dict, window: tuple) -> frappe._dict:
 			),
 			(_("Certified"), certified),
 		),
-		classes=_cohort_class_attendance(context, window, enrolled),
 		sheet_header=_batch_sheet_header(),
 		sheet_rows=[_batch_sheet_row(row) for row in rows],
 		table_header=[
@@ -425,7 +327,6 @@ def _batch_analytics(context: frappe._dict, window: tuple) -> frappe._dict:
 			_("Email"),
 			_("Progress"),
 			_("Courses"),
-			_("Classes"),
 			_("Evaluation"),
 			_("Status"),
 			_("Last active"),
@@ -436,7 +337,6 @@ def _batch_analytics(context: frappe._dict, window: tuple) -> frappe._dict:
 				row["email"],
 				f"{flt(row['progress'], 0):g}%",
 				f"{row['courses_completed']}/{row['total_courses']}",
-				f"{row['attended']}/{row['held']}",
 				evaluation_labels[row["evaluation"]["status"]],
 				track_labels[row["track"]],
 				_report_date(row["last_active"]),
@@ -446,34 +346,9 @@ def _batch_analytics(context: frappe._dict, window: tuple) -> frappe._dict:
 	)
 
 
-def _cohort_class_attendance(context: frappe._dict, window: tuple, enrolled: int) -> list[dict]:
-	"""How many of the window's students joined each held class."""
-	Participant = frappe.qb.DocType("LMS Live Class Participant")
-	Enrollment = frappe.qb.DocType("LMS Batch Enrollment")
-	query = (
-		frappe.qb.from_(Participant)
-		.join(Enrollment)
-		.on((Enrollment.member == Participant.member) & batch_learners(context.name))
-		.select(Participant.live_class, fn.Count(Participant.member).distinct())
-		.where(_isin(Participant.live_class, context.held))
-		.groupby(Participant.live_class)
-	)
-	attended = dict(_enrolled_within(query, Enrollment, window).run())
-	return [
-		{
-			"title": row.title,
-			"date": _report_date(row.date),
-			"attended": cint(attended.get(row.name)),
-			"percent": _percent(attended.get(row.name), enrolled),
-		}
-		for row in context.classes
-		if row.name in context.held
-	]
-
-
 @frappe.whitelist()
 def get_batch_student_detail(batch: str, enrollment: str) -> dict:
-	"""One student's progress in the batch: courses by chapter, classes, assessments, evaluation,
+	"""One student's progress in the batch: courses by chapter, assessments, evaluation,
 	recent activity and feedback."""
 	context = _batch_dashboard_context(batch)
 	if not isinstance(enrollment, str) or not enrollment:
@@ -487,7 +362,6 @@ def get_batch_student_detail(batch: str, enrollment: str) -> dict:
 	student = _batch_student_row(row, context, _course_progress_by_member(context, [member]))
 	lessons = _batch_course_lessons(context)
 	courses = _student_course_outline(context, member, lessons)
-	classes = _student_classes(context, member)
 	assessments = _student_assessments(context, member)
 	course_assessments = _student_course_assessments(context, lessons, member)
 	quiz_attempts = _quiz_attempts(
@@ -503,12 +377,11 @@ def get_batch_student_detail(batch: str, enrollment: str) -> dict:
 	return {
 		**student,
 		"courses": courses,
-		"classes": classes,
 		"assessments": assessments,
 		"course_assessments": course_assessments,
 		"evaluation_detail": evaluation,
 		"activity": _student_activity(
-			student, courses, classes, [*assessments, *course_assessments], quiz_attempts, evaluation
+			student, courses, [*assessments, *course_assessments], quiz_attempts, evaluation
 		),
 		"feedback": {
 			"rating": _average_stars(feedback.content, feedback.instructors, feedback.value),
@@ -617,51 +490,12 @@ def _student_course_outline(context: frappe._dict, member: str, lessons: list[fr
 	return outline
 
 
-def _student_classes(context: frappe._dict, member: str) -> list[dict]:
-	"""Every batch class, oldest first, as attended, missed or upcoming for the member."""
-	Participant = frappe.qb.DocType("LMS Live Class Participant")
-	joined = {
-		row.live_class: row
-		for row in frappe.qb.from_(Participant)
-		.select(
-			Participant.live_class,
-			fn.Sum(fn.Coalesce(Participant.duration, 0)).as_("minutes"),
-			fn.Min(Participant.joined_at).as_("joined_at"),
-		)
-		.where(
-			(Participant.member == member)
-			& _isin(Participant.live_class, [row.name for row in context.classes])
-		)
-		.groupby(Participant.live_class)
-		.run(as_dict=True)
-	}
-	classes = []
-	for row in context.classes:
-		held = row.name in context.held
-		attended = joined.get(row.name)
-		status = "upcoming" if not held else "attended" if attended else "missed"
-		classes.append(
-			{
-				"name": row.name,
-				"title": row.title,
-				"date": row.date,
-				"time": row.time,
-				"status": status,
-				"minutes": cint(attended.minutes) if attended else None,
-				"joined_at": attended.joined_at if attended else None,
-			}
-		)
-	return classes
-
-
 def _student_assessments(context: frappe._dict, member: str) -> list[dict]:
-	"""The member's best result on each of the batch's quizzes, assignments and exercises."""
+	"""The member's best result on each of the batch's quizzes and assignments."""
 	Quiz = frappe.qb.DocType("LMS Quiz")
 	QuizSubmission = frappe.qb.DocType("LMS Quiz Submission")
 	Assignment = frappe.qb.DocType("LMS Assignment")
 	AssignmentSubmission = frappe.qb.DocType("LMS Assignment Submission")
-	Exercise = frappe.qb.DocType("LMS Programming Exercise")
-	ExerciseSubmission = frappe.qb.DocType("LMS Programming Exercise Submission")
 	quizzes = (
 		frappe.qb.from_(Quiz)
 		.left_join(QuizSubmission)
@@ -700,18 +534,6 @@ def _student_assessments(context: frappe._dict, member: str) -> list[dict]:
 		.orderby(AssignmentSubmission.creation, order=Order.desc)
 		.run(as_dict=True)
 	)
-	exercises = (
-		frappe.qb.from_(Exercise)
-		.left_join(ExerciseSubmission)
-		.on((ExerciseSubmission.exercise == Exercise.name) & (ExerciseSubmission.member == member))
-		.select(
-			Exercise.name, Exercise.title, ExerciseSubmission.status, ExerciseSubmission.creation.as_("at")
-		)
-		.where(_isin(Exercise.name, context.exercises))
-		.orderby(ExerciseSubmission.creation, order=Order.desc)
-		.run(as_dict=True)
-	)
-
 	rows = []
 	for quiz in quizzes:
 		attempted = cint(quiz.attempts) > 0
@@ -729,18 +551,16 @@ def _student_assessments(context: frappe._dict, member: str) -> list[dict]:
 		"Pass": "passed",
 		"Fail": "failed",
 		"Not Graded": "to_review",
-		"Passed": "passed",
-		"Failed": "failed",
 	}
-	for kind, items in (("assignment", assignments), ("exercise", exercises)):
+	if assignments:
 		seen = set()
-		for item in items:
+		for item in assignments:
 			if item.name in seen:
 				continue
 			seen.add(item.name)
 			rows.append(
 				{
-					"type": kind,
+					"type": "assignment",
 					"name": item.name,
 					"title": item.title or item.name,
 					"status": statuses.get(item.status, "not_attempted") if item.at else "not_attempted",
@@ -754,12 +574,11 @@ def _student_assessments(context: frappe._dict, member: str) -> list[dict]:
 def _student_course_assessments(
 	context: frappe._dict, lessons: list[frappe._dict], member: str
 ) -> list[dict]:
-	"""The member's result on each quiz, assignment and exercise in the batch's course lessons, once
-	each and in course order, leaving out those the batch assesses itself."""
+	"""The member's result on each quiz and assignment in the batch's course lessons, once each
+	and in course order, leaving out those the batch assesses itself."""
 	results = _lesson_assessment_results([lesson.lesson for lesson in lessons], member)
 	seen = {("quiz", name) for name in context.quizzes}
 	seen.update(("assignment", name) for name in context.assignments)
-	seen.update(("exercise", name) for name in context.exercises)
 	rows = []
 	for course in context.courses:
 		for lesson in lessons:
@@ -805,15 +624,10 @@ def _student_evaluation(batch: str, member: str) -> dict:
 ACTIVITY_LIMIT = 10
 
 
-def _student_activity(student, courses, classes, assessments, quiz_attempts, evaluation) -> list[dict]:
+def _student_activity(student, courses, assessments, quiz_attempts, evaluation) -> list[dict]:
 	"""The member's latest events in the batch, each quiz attempt among them, newest first, ending
 	with when they joined."""
 	events = [
-		{"kind": cls["status"], "title": cls["title"], "at": cls["joined_at"] or get_datetime(cls["date"])}
-		for cls in classes
-		if cls["status"] != "upcoming"
-	]
-	events += [
 		{
 			"kind": f"{row['type']}_{row['status']}",
 			"title": row["title"],
@@ -861,7 +675,7 @@ def _student_activity(student, courses, classes, assessments, quiz_attempts, eva
 
 
 def _batch_dashboard_context(batch) -> frappe._dict:
-	"""The batch's dates, courses, assessments and live classes, once access is checked."""
+	"""The batch's dates, courses and assessments, once access is checked."""
 	_check_batch_dashboard_access(batch)
 	context = frappe.db.get_value(
 		"LMS Batch",
@@ -871,7 +685,6 @@ def _batch_dashboard_context(batch) -> frappe._dict:
 	)
 	BatchCourse = frappe.qb.DocType("Batch Course")
 	Assessment = frappe.qb.DocType("LMS Assessment")
-	LiveClass = frappe.qb.DocType("LMS Live Class")
 	context.courses = (
 		frappe.qb.from_(BatchCourse)
 		.select(BatchCourse.course, BatchCourse.title)
@@ -885,23 +698,6 @@ def _batch_dashboard_context(batch) -> frappe._dict:
 		.where((Assessment.parent == batch) & (Assessment.parenttype == "LMS Batch"))
 		.run(as_dict=True)
 	)
-	context.classes = (
-		frappe.qb.from_(LiveClass)
-		.select(
-			LiveClass.name,
-			LiveClass.title,
-			LiveClass.date,
-			LiveClass.time,
-			LiveClass.duration,
-			LiveClass.timezone,
-			LiveClass.host,
-			LiveClass.join_url,
-		)
-		.where(LiveClass.batch_name == batch)
-		.orderby(LiveClass.date)
-		.orderby(LiveClass.time)
-		.run(as_dict=True)
-	)
 
 	def of_type(doctype):
 		return [row.assessment_name for row in context.assessments if row.assessment_type == doctype]
@@ -909,7 +705,6 @@ def _batch_dashboard_context(batch) -> frappe._dict:
 	context.course_names = [row.course for row in context.courses]
 	context.quizzes = of_type("LMS Quiz")
 	context.assignments = of_type("LMS Assignment")
-	context.exercises = of_type("LMS Programming Exercise")
 	context.now = now_datetime()
 	today = getdate(context.now)
 	start = getdate(context.start_date or today)
@@ -919,7 +714,6 @@ def _batch_dashboard_context(batch) -> frappe._dict:
 		{"start_date": start, "end_date": end, "evaluation_end_date": context.evaluation_end_date}
 	)
 	context.expected = _elapsed_share(start, end, today) * 100
-	context.held = [row.name for row in context.classes if _class_has_ended(row, context.timezone)]
 	return context
 
 
@@ -964,23 +758,6 @@ def _batch_timeline(start, end, today) -> dict:
 	return timeline
 
 
-def _class_has_ended(live_class: frappe._dict, batch_timezone: str | None) -> bool:
-	"""A class is held once its scheduled end has passed, in the class's own time zone."""
-	if not live_class.date:
-		return False
-	starts = datetime.combine(getdate(live_class.date), get_time(live_class.time or "00:00:00"))
-	ends = starts + timedelta(minutes=cint(live_class.duration))
-	return ends <= _now_in(live_class.timezone or batch_timezone)
-
-
-def _now_in(timezone: str | None) -> datetime:
-	try:
-		zone = ZoneInfo(timezone or get_system_timezone())
-	except (ValueError, ZoneInfoNotFoundError):
-		zone = ZoneInfo(get_system_timezone())
-	return datetime.now(zone).replace(tzinfo=None)
-
-
 def _isin(field, values: list):
 	"""`field IN values`, which for no values matches nothing rather than being invalid SQL."""
 	return field.isin(values) if values else field.isnull() & field.isnotnull()
@@ -1001,12 +778,11 @@ def _batch_members_only(query, Submission, batch: str):
 
 
 def _batch_member_facts(context: frappe._dict):
-	"""The batch's enrollments joined to each member's course progress, attendance, assessments,
+	"""The batch's enrollments joined to each member's course progress, assessments,
 	evaluation and last activity, with the conditions the filters are built from."""
 	Enrollment = frappe.qb.DocType("LMS Batch Enrollment")
 	roster = _batch_roster(context.name)
 	progress = _member_course_progress(context, roster)
-	attendance = _member_attendance(context, roster)
 	certificates = _member_certificates(context.name)
 	evaluations = _member_evaluations(context.name)
 	requests = _member_requests(context.name, getdate(context.now))
@@ -1014,7 +790,7 @@ def _batch_member_facts(context: frappe._dict):
 	passes = _member_passes(context, roster)
 
 	query = frappe.qb.from_(Enrollment)
-	for subquery in (progress, attendance, certificates, evaluations, requests, activity, passes):
+	for subquery in (progress, certificates, evaluations, requests, activity, passes):
 		query = query.left_join(subquery).on(subquery.member == Enrollment.member)
 	query = query.where(batch_learners(context.name))
 
@@ -1023,7 +799,6 @@ def _batch_member_facts(context: frappe._dict):
 	cutoff = add_days(context.now, -INACTIVE_AFTER_DAYS)
 	progress_total = fn.Coalesce(progress.progress_total, 0)
 	courses_completed = fn.Coalesce(progress.courses_completed, 0)
-	attended = fn.Coalesce(attendance.attended, 0)
 	# Idle for two weeks counts once the batch and the student's enrollment are both that old.
 	inactive = never
 	if getdate(context.timeline["start_date"]) <= getdate(cutoff):
@@ -1035,7 +810,6 @@ def _batch_member_facts(context: frappe._dict):
 		enrollment=Enrollment,
 		progress_total=progress_total,
 		courses_completed=courses_completed,
-		attended=attended,
 		assessments_passed=fn.Coalesce(passes.assessments_passed, 0),
 		certificate=certificates.certificate,
 		evaluation_passed=fn.Coalesce(evaluations.evaluation_passed, 0),
@@ -1047,7 +821,6 @@ def _batch_member_facts(context: frappe._dict):
 		finished=(courses_completed >= courses) if courses else never,
 		# Average progress across the courses at least the share of the batch gone by.
 		on_schedule=(progress_total >= context.expected * courses) if courses else always,
-		low_attendance=(attended * 2 < len(context.held)) if context.held else never,
 		inactive=inactive,
 	)
 	return query, facts
@@ -1076,7 +849,7 @@ def _batch_filter_condition(key: str, facts: frappe._dict):
 		return on_track
 	if key == "behind":
 		return on_track.negate()
-	return finished.negate() & (facts.low_attendance | facts.inactive)
+	return finished.negate() & facts.inactive
 
 
 def _evaluation_conditions(facts: frappe._dict) -> dict:
@@ -1120,17 +893,6 @@ def _member_course_progress(context: frappe._dict, roster):
 		)
 		.groupby(per_course.member)
 		.as_("progress")
-	)
-
-
-def _member_attendance(context: frappe._dict, roster):
-	Participant = frappe.qb.DocType("LMS Live Class Participant")
-	return (
-		frappe.qb.from_(Participant)
-		.select(Participant.member, fn.Count(Participant.live_class).distinct().as_("attended"))
-		.where(_isin(Participant.live_class, context.held) & Participant.member.isin(roster))
-		.groupby(Participant.member)
-		.as_("attendance")
 	)
 
 
@@ -1181,12 +943,10 @@ def _member_requests(batch: str, today):
 
 
 def _member_activity(context: frappe._dict, roster):
-	"""Each member's latest lesson visit, quiz, assignment or exercise in the batch, or class joined."""
+	"""Each member's latest lesson visit, quiz or assignment in the batch."""
 	Progress = frappe.qb.DocType("LMS Course Progress")
 	Quiz = frappe.qb.DocType("LMS Quiz Submission")
 	Assignment = frappe.qb.DocType("LMS Assignment Submission")
-	Exercise = frappe.qb.DocType("LMS Programming Exercise Submission")
-	Participant = frappe.qb.DocType("LMS Live Class Participant")
 	courses = context.course_names
 	parts = (
 		(Progress, Progress.modified, _isin(Progress.course, courses)),
@@ -1195,12 +955,6 @@ def _member_activity(context: frappe._dict, roster):
 			Assignment,
 			Assignment.creation,
 			_isin(Assignment.assignment, context.assignments) | _isin(Assignment.course, courses),
-		),
-		(Exercise, Exercise.creation, _isin(Exercise.exercise, context.exercises)),
-		(
-			Participant,
-			fn.Coalesce(Participant.joined_at, Participant.creation),
-			_isin(Participant.live_class, [row.name for row in context.classes]),
 		),
 	)
 	events = None
@@ -1224,7 +978,6 @@ def _member_passes(context: frappe._dict, roster):
 	"""How many of the batch's assessments each member has passed."""
 	Quiz = frappe.qb.DocType("LMS Quiz Submission")
 	Assignment = frappe.qb.DocType("LMS Assignment Submission")
-	Exercise = frappe.qb.DocType("LMS Programming Exercise Submission")
 	quiz_passed = fn.Coalesce(Quiz.percentage, 0) >= fn.Coalesce(Quiz.passing_percentage, 0)
 	parts = (
 		(Quiz, Quiz.quiz, _isin(Quiz.quiz, context.quizzes) & quiz_passed),
@@ -1232,11 +985,6 @@ def _member_passes(context: frappe._dict, roster):
 			Assignment,
 			Assignment.assignment,
 			_isin(Assignment.assignment, context.assignments) & (Assignment.status == "Pass"),
-		),
-		(
-			Exercise,
-			Exercise.exercise,
-			_isin(Exercise.exercise, context.exercises) & (Exercise.status == "Passed"),
 		),
 	)
 	passed = None
@@ -1288,7 +1036,6 @@ def _batch_students_query(context: frappe._dict, stage: str | None, search: str 
 		User.email,
 		facts.progress_total.as_("progress_total"),
 		facts.courses_completed.as_("courses_completed"),
-		facts.attended.as_("attended"),
 		facts.assessments_passed.as_("assessments_passed"),
 		facts.last_active.as_("last_active"),
 		facts.certificate.as_("certificate"),
@@ -1361,8 +1108,6 @@ def _batch_student_row(row: frappe._dict, context: frappe._dict, progress: dict)
 		],
 		"courses_completed": cint(row.courses_completed),
 		"total_courses": courses,
-		"attended": cint(row.attended),
-		"held": len(context.held),
 		"assessments_passed": cint(row.assessments_passed),
 		"total_assessments": len(context.assessments),
 		"evaluation": _evaluation_status(row),
@@ -1375,58 +1120,6 @@ def _batch_student_row(row: frappe._dict, context: frappe._dict, progress: dict)
 		"currency": row.currency if has_payment else None,
 		"last_active": row.last_active,
 		"enrolled_on": row.enrolled_on,
-	}
-
-
-def _batch_attendance(context: frappe._dict, enrolled: int) -> dict:
-	"""Attendance of the batch's students at each held class, overall, and over the last two months."""
-	Participant = frappe.qb.DocType("LMS Live Class Participant")
-	attended = dict(
-		_batch_members_only(frappe.qb.from_(Participant), Participant, context.name)
-		.select(Participant.live_class, fn.Count(Participant.member).distinct())
-		.where(_isin(Participant.live_class, context.held))
-		.groupby(Participant.live_class)
-		.run()
-	)
-	held = [row for row in context.classes if row.name in context.held]
-	classes = [
-		{
-			"name": row.name,
-			"title": row.title,
-			"date": row.date,
-			"time": row.time,
-			"duration": cint(row.duration),
-			"attended": cint(attended.get(row.name)),
-			"rate": _percent(attended.get(row.name), enrolled),
-		}
-		for row in held
-	]
-
-	def rate_of(rows):
-		return _percent(sum(row["attended"] for row in rows), enrolled * len(rows)) if rows else None
-
-	today = getdate(context.now)
-	window_start = add_days(today, -DELTA_WINDOW_DAYS)
-	previous_start = add_days(today, -2 * DELTA_WINDOW_DAYS)
-	return {
-		"summary": {
-			"held": len(held),
-			"upcoming": len(context.classes) - len(held),
-			"attended": sum(row["attended"] for row in classes),
-			"rate": rate_of(classes),
-			"classes": classes,
-			"upcoming_classes": [
-				{key: row[key] for key in ("name", "title", "date", "time")}
-				for row in context.classes
-				if row.name not in context.held
-			],
-		},
-		"windows": {
-			"current": rate_of([row for row in classes if getdate(row["date"]) >= window_start]),
-			"previous": rate_of(
-				[row for row in classes if previous_start <= getdate(row["date"]) < window_start]
-			),
-		},
 	}
 
 
@@ -1478,12 +1171,7 @@ def _batch_course_progress(context: frappe._dict, enrolled: int) -> list[dict]:
 
 
 def _batch_agenda(context: frappe._dict) -> dict:
-	"""The next live classes and this week's evaluations."""
-	upcoming = [row for row in context.classes if row.name not in context.held][:AGENDA_CLASSES]
-	hosts = {row.host for row in upcoming if row.host}
-	host_names = dict(
-		frappe.get_all("User", {"name": ["in", list(hosts)]}, ["name", "full_name"], as_list=True)
-	)
+	"""This week's evaluations."""
 	Request = frappe.qb.DocType("LMS Certificate Request")
 	User = frappe.qb.DocType("User")
 	today = getdate(context.now)
@@ -1514,15 +1202,6 @@ def _batch_agenda(context: frappe._dict) -> dict:
 	)
 	total = frappe.qb.from_(Request).select(fn.Count(Request.name)).where(this_week).run()[0][0]
 	return {
-		"classes": [
-			{
-				**{key: row[key] for key in ("name", "title", "date", "time", "join_url", "host")},
-				"duration": cint(row.duration),
-				"timezone": row.timezone or context.timezone,
-				"host_name": host_names.get(row.host),
-			}
-			for row in upcoming
-		],
 		"evaluations": evaluations,
 		"evaluations_total": cint(total),
 	}
@@ -1537,8 +1216,6 @@ def _batch_sheet_header() -> list[str]:
 		_("Total courses"),
 		_("On track"),
 		_("At risk"),
-		_("Classes attended"),
-		_("Classes held"),
 		_("Assessments passed"),
 		_("Total assessments"),
 		_("Evaluation"),
@@ -1579,8 +1256,6 @@ def _batch_sheet_row(row: dict) -> list:
 		row["total_courses"],
 		_("Yes") if row["on_track"] else _("No"),
 		_("Yes") if row["at_risk"] else _("No"),
-		row["attended"],
-		row["held"],
 		row["assessments_passed"],
 		row["total_assessments"],
 		_evaluation_labels()[row["evaluation"]["status"]],

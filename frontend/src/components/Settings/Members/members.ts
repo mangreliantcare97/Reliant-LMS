@@ -76,6 +76,9 @@ export const ROLE_ROWS = [
 
 export type MemberRoleKey = typeof ROLE_ROWS[number]['key']
 
+/** A login the server generated for an admin to pass on by hand. */
+export type LoginCredentials = { email: string; password: string }
+
 export type MemberRoles = Record<MemberRoleKey, boolean>
 
 export const noRoles = (): MemberRoles => ({

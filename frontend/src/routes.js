@@ -101,12 +101,6 @@ export const routes = [
 			// form has an edit mode, so `new` is the only value the param could
 			// ever take.
 			{
-				path: 'live-class/new',
-				name: 'NewLiveClass',
-				component: () => import('@/pages/Forms/LiveClassForm.vue'),
-				props: true,
-			},
-			{
 				path: 'announcement/new',
 				name: 'NewAnnouncement',
 				component: () => import('@/pages/Forms/AnnouncementForm.vue'),
@@ -192,27 +186,11 @@ export const routes = [
 		],
 	},
 	{
-		path: '/job-openings',
-		name: 'Jobs',
-		component: () => import('@/pages/Jobs.vue'),
-	},
-	{
-		path: '/job-openings/:job',
-		name: 'JobDetail',
-		component: () => import('@/pages/JobDetail.vue'),
-		props: true,
-	},
-	{
-		path: '/job-openings/:job/applications',
-		name: 'JobApplications',
-		component: () => import('@/pages/JobApplications.vue'),
-		props: true,
-	},
-	{
-		path: '/job-opening/:jobName/edit',
-		name: 'JobForm',
-		component: () => import('@/pages/Forms/JobForm.vue'),
-		props: true,
+		// A learner's own results, across every course they have attempted.
+		path: '/grades',
+		name: 'MyGrades',
+		component: () => import('@/pages/MyGrades.vue'),
+		meta: { requiresLogin: true },
 	},
 	{
 		path: '/certified-participants',
@@ -389,58 +367,6 @@ export const routes = [
 	{
 		path: '/persona',
 		redirect: { name: 'Setup' },
-	},
-	{
-		path: '/programming-exercises',
-		name: 'ProgrammingExercises',
-		component: () =>
-			import('@/pages/ProgrammingExercises/ProgrammingExercises.vue'),
-	},
-	{
-		// A page rather than a child of the list: the form is not drawn over
-		// the list any more, so it has no parent to render inside.
-		path: '/programming-exercises/new',
-		name: 'NewProgrammingExercise',
-		component: () => import('@/pages/Forms/ProgrammingExerciseForm.vue'),
-	},
-	{
-		// See the assignment form above: an exercise is named from its title
-		// too, so the segment is needed here for the same reason.
-		path: '/programming-exercises/edit/:exerciseID',
-		name: 'ProgrammingExerciseForm',
-		component: () => import('@/pages/Forms/ProgrammingExerciseForm.vue'),
-		props: true,
-	},
-	{
-		path: '/programming-exercises/submissions',
-		name: 'ProgrammingExerciseSubmissions',
-		component: () =>
-			import(
-				'@/pages/ProgrammingExercises/ProgrammingExerciseSubmissions.vue'
-			),
-		props: true,
-	},
-	{
-		// Outside the plural namespace for the same reason its assignment
-		// counterpart is, and it keeps :exerciseID for the same reason too.
-		path: '/programming-exercise-submission/:exerciseID/:submissionID',
-		name: 'ProgrammingExerciseSubmission',
-		component: () =>
-			import(
-				'@/pages/ProgrammingExercises/ProgrammingExerciseSubmission.vue'
-			),
-		props: true,
-	},
-	{
-		path: '/programming-exercises/:exerciseID/submission/:submissionID',
-		redirect: (to) => ({
-			name: 'ProgrammingExerciseSubmission',
-			params: {
-				exerciseID: to.params.exerciseID,
-				submissionID: to.params.submissionID,
-			},
-			query: to.query,
-		}),
 	},
 	{
 		path: '/data-import',

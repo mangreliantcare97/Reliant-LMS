@@ -69,7 +69,6 @@ NON_EMBED_BLOCKS = {
 	"image": {"type": "image", "data": {"url": "/files/x.png"}},
 	"codeBox": {"type": "codeBox", "data": {"code": "x = 1", "language": "python"}},
 	"upload": {"type": "upload", "data": {"file": {"url": "/files/x.mp4"}, "quizzes": []}},
-	"program": {"type": "program", "data": {"program": "PROG-0001"}},
 	"quiz": {"type": "quiz", "data": {"quiz": "QUIZ-0001"}},
 	"assignment": {"type": "assignment", "data": {"assignment": "ASSIGN-0001"}},
 }
@@ -83,7 +82,6 @@ def _content(*blocks):
 ALL_ENFORCED = {
 	"enforce_quiz_completion": 1,
 	"enforce_assignment_completion": 1,
-	"enforce_programming_exercise_completion": 1,
 }
 
 
@@ -106,7 +104,6 @@ class TestCompletionRules(unittest.TestCase):
 				"quiz": "Passed",
 				"open_ended_quiz": "Passed",
 				"assignment": "Attempted",
-				"programming_exercise": "Attempted",
 			},
 		)
 
@@ -116,7 +113,6 @@ class TestCompletionRules(unittest.TestCase):
 			"enforce_quiz_passing": 0,
 			"enforce_open_ended_quiz_passing": 1,
 			"enforce_assignment_passing": 1,
-			"enforce_programming_exercise_passing": 1,
 		}
 		self.assertEqual(
 			self._rules(stored),
@@ -124,7 +120,6 @@ class TestCompletionRules(unittest.TestCase):
 				"quiz": "Attempted",
 				"open_ended_quiz": "Passed",
 				"assignment": "Passed",
-				"programming_exercise": "Passed",
 			},
 		)
 
@@ -141,12 +136,11 @@ class TestCompletionRules(unittest.TestCase):
 		stored = {
 			"enforce_quiz_completion": 0,
 			"enforce_assignment_completion": 0,
-			"enforce_programming_exercise_completion": "0",
 			"enforce_assignment_passing": 1,
 		}
 		self.assertEqual(
 			self._rules(stored),
-			{"quiz": None, "open_ended_quiz": None, "assignment": None, "programming_exercise": None},
+			{"quiz": None, "open_ended_quiz": None, "assignment": None},
 		)
 
 	def test_a_site_without_the_fields_gates_what_it_always_did(self):
@@ -156,7 +150,6 @@ class TestCompletionRules(unittest.TestCase):
 				"quiz": "Passed",
 				"open_ended_quiz": "Passed",
 				"assignment": "Attempted",
-				"programming_exercise": None,
 			},
 		)
 
@@ -480,7 +473,6 @@ class TestLessonContentSurvivesSave(BaseTestUtils):
 		assessments = {
 			"quiz": {"quiz": self._create_quiz(self._create_quiz_questions()).name},
 			"assignment": {"assignment": self._create_assignment().name},
-			"program": {"exercise": self._create_programming_exercise().name},
 		}
 		blocks = [
 			{**block, "data": assessments.get(name, block["data"])}

@@ -18,14 +18,12 @@ const sidebarLinks = [
 	link('Programs'),
 	link('Courses'),
 	link('Batches'),
-	link('Jobs'),
 	link('Statistics'),
 	link('Certifications'),
 ]
 const otherLinks = [
 	link('Quizzes'),
 	link('Assignments'),
-	link('Programming Exercises'),
 	link('Notifications'),
 	link('Profile'),
 	link('Settings'),
@@ -81,7 +79,7 @@ describe('pickPrimaryTabs', () => {
 })
 
 describe('pickPrimaryTabs for a signed-out visitor', () => {
-	const guestLabels = ['Courses', 'Batches', 'Jobs', 'Statistics', 'Log in']
+	const guestLabels = ['Courses', 'Batches', 'Statistics', 'Log in']
 
 	it('shows the whole bar before any sidebar link has loaded', () => {
 		// Regression: the guest bar used to be matched out of `sidebarLinks`,
@@ -99,8 +97,8 @@ describe('pickPrimaryTabs for a signed-out visitor', () => {
 
 	it('hides a destination the admin has switched off', () => {
 		// Greptile P1 on #2630: the guest bar was hardcoded, so a visitor could
-		// see and open Batches or Jobs after LMS Settings had turned them off.
-		const visibility = { courses: 1, batches: 0, jobs: 0, statistics: 1 }
+		// see and open Batches after LMS Settings had turned it off.
+		const visibility = { courses: 1, batches: 0, statistics: 1 }
 		expect(pickPrimaryTabs([], false, visibility).map((t) => t.label)).toEqual([
 			'Courses',
 			'Statistics',
@@ -151,11 +149,11 @@ describe('pickPrimaryTabs for a signed-out visitor', () => {
 		// `lms_settings.get(item)` hands back an int, but the resource has been
 		// seen carrying strings; both mean the same thing.
 		expect(
-			pickPrimaryTabs([], false, { jobs: '0' }).map((t) => t.label)
-		).not.toContain('Jobs')
+			pickPrimaryTabs([], false, { batches: '0' }).map((t) => t.label)
+		).not.toContain('Batches')
 		expect(
-			pickPrimaryTabs([], false, { jobs: '1' }).map((t) => t.label)
-		).toContain('Jobs')
+			pickPrimaryTabs([], false, { batches: '1' }).map((t) => t.label)
+		).toContain('Batches')
 	})
 
 	it('gives every tab an icon, and a route unless it leaves the SPA', () => {
@@ -164,7 +162,6 @@ describe('pickPrimaryTabs for a signed-out visitor', () => {
 		expect(tabs.filter((t) => t.to).map((t) => t.to)).toEqual([
 			'Courses',
 			'Batches',
-			'Jobs',
 			'Statistics',
 		])
 	})
@@ -180,18 +177,18 @@ describe('isLinkEnabled', () => {
 
 	it('reads a built-in row rather than the legacy key it replaced', () => {
 		const visibility = {
-			sidebar_rows: [{ name1: 'jobs', item_type: 'Built-in', hidden: 1 }],
-			jobs: 1,
+			sidebar_rows: [{ name1: 'batches', item_type: 'Built-in', hidden: 1 }],
+			batches: 1,
 		}
-		expect(isLinkEnabled('Jobs', visibility)).toBe(false)
+		expect(isLinkEnabled('Batches', visibility)).toBe(false)
 	})
 
 	// Same unseeded site as buildSidebarRows' fallback: rows are present but
 	// none is a built-in, so the legacy keys are still the only word on the
 	// built-ins. The two must not disagree about which links show.
 	it('reads the legacy keys when no row is a built-in', () => {
-		const visibility = { sidebar_rows: [webPage], jobs: 0 }
-		expect(isLinkEnabled('Jobs', visibility)).toBe(false)
+		const visibility = { sidebar_rows: [webPage], batches: 0 }
+		expect(isLinkEnabled('Batches', visibility)).toBe(false)
 	})
 
 	it('keeps Home locked visible whatever the rows say', () => {
@@ -206,7 +203,6 @@ describe('sectionFor', () => {
 	it('files course content under LEARN wherever it came from', () => {
 		expect(sectionFor('Quizzes')).toBe('LEARN')
 		expect(sectionFor('Assignments')).toBe('LEARN')
-		expect(sectionFor('Programming Exercises')).toBe('LEARN')
 	})
 
 	it('files session actions under ACCOUNT', () => {
@@ -231,11 +227,9 @@ describe('overflowLinks', () => {
 		expect(labels()).toEqual([
 			'Programs',
 			'Batches',
-			'Jobs',
 			'Statistics',
 			'Quizzes',
 			'Assignments',
-			'Programming Exercises',
 			'Notifications',
 			'Profile',
 			'Settings',

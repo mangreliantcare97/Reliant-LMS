@@ -125,8 +125,6 @@ permission_query_conditions = {
 	"LMS Lesson Note": "lms.lms.permissions.lesson_note_query_conditions",
 	"LMS Coupon": "lms.lms.permissions.coupon_query_conditions",
 	"LMS Certificate": "lms.lms.doctype.lms_certificate.lms_certificate.get_permission_query_conditions",
-	"LMS Live Class": "lms.lms.doctype.lms_live_class.lms_live_class.get_permission_query_conditions",
-	"LMS Live Class Participant": "lms.lms.doctype.lms_live_class_participant.lms_live_class_participant.get_permission_query_conditions",
 	"LMS Batch": "lms.lms.doctype.lms_batch.lms_batch.get_permission_query_conditions",
 	"LMS Program": "lms.lms.doctype.lms_program.lms_program.get_permission_query_conditions",
 	"Course Lesson": "lms.lms.doctype.course_lesson.course_lesson.get_permission_query_conditions",
@@ -134,10 +132,8 @@ permission_query_conditions = {
 	"LMS Batch Enrollment": "lms.lms.doctype.lms_batch_enrollment.lms_batch_enrollment.get_permission_query_conditions",
 	"LMS Quiz": "lms.lms.permissions.quiz_query_conditions",
 	"LMS Assignment": "lms.lms.permissions.assignment_query_conditions",
-	"LMS Programming Exercise": "lms.lms.permissions.programming_exercise_query_conditions",
 	"LMS Quiz Submission": "lms.lms.permissions.quiz_submission_query_conditions",
 	"LMS Assignment Submission": "lms.lms.permissions.assignment_submission_query_conditions",
-	"LMS Programming Exercise Submission": "lms.lms.permissions.programming_exercise_submission_query_conditions",
 }
 
 has_permission = {
@@ -149,8 +145,6 @@ has_permission = {
 	"LMS Enrollment": "lms.lms.permissions.enrollment_has_permission",
 	"LMS Lesson Note": "lms.lms.permissions.lesson_note_has_permission",
 	"LMS Coupon": "lms.lms.permissions.coupon_has_permission",
-	"LMS Live Class": "lms.lms.doctype.lms_live_class.lms_live_class.has_permission",
-	"LMS Live Class Participant": "lms.lms.doctype.lms_live_class_participant.lms_live_class_participant.has_permission",
 	"LMS Batch": "lms.lms.doctype.lms_batch.lms_batch.has_permission",
 	"LMS Program": "lms.lms.doctype.lms_program.lms_program.has_permission",
 	"LMS Certificate": "lms.lms.doctype.lms_certificate.lms_certificate.has_permission",
@@ -160,11 +154,9 @@ has_permission = {
 	"File": "lms.lms.permissions.file_has_permission",
 	"LMS Quiz": "lms.lms.permissions.assessment_has_permission",
 	"LMS Assignment": "lms.lms.permissions.assessment_has_permission",
-	"LMS Programming Exercise": "lms.lms.permissions.assessment_has_permission",
 	"LMS Question": "lms.lms.permissions.has_authored_content_permission",
 	"LMS Quiz Submission": "lms.lms.permissions.assessment_submission_has_permission",
 	"LMS Assignment Submission": "lms.lms.permissions.assessment_submission_has_permission",
-	"LMS Programming Exercise Submission": "lms.lms.permissions.assessment_submission_has_permission",
 }
 
 # DocType Class
@@ -194,6 +186,9 @@ doc_events = {
 		"validate": "lms.lms.utils.validate_discussion_reply",
 	},
 	"Notification Log": {"on_change": "lms.lms.utils.publish_notifications"},
+	# Core's upload allowlist skips callers with desk access, Administrator among
+	# them, so the executable-extension rule is enforced on the doctype as well.
+	"File": {"before_insert": "lms.lms.permissions.refuse_executable_upload"},
 	# One rule, two entry points: a child row whose stored parent is not the one it is
 	# being saved under answers to the parent it is leaving.
 	#
@@ -208,14 +203,12 @@ doc_events = {
 	# name with no ownership check. A save of the thief's own quiz naming a foreign row
 	# is checked for `write` on the destination only, and reaches the child gate never.
 	"LMS Quiz": {"validate": CHILD_ROW_MOVE_GATE, "after_insert": "lms.lms.telemetry.quiz_created"},
-	"LMS Programming Exercise": {"validate": CHILD_ROW_MOVE_GATE},
 	"LMS Assignment": {
 		"validate": CHILD_ROW_MOVE_GATE,
 		"after_insert": "lms.lms.telemetry.assignment_created",
 	},
 	"LMS Question": {"validate": CHILD_ROW_MOVE_GATE},
 	"LMS Quiz Question": {"validate": CHILD_ROW_MOVE_GATE},
-	"LMS Test Case": {"validate": CHILD_ROW_MOVE_GATE},
 	"LMS Content Author": {"validate": CHILD_ROW_MOVE_GATE},
 	# LMS Program carries `authors` too -- composed into its own has_permission hook
 	# rather than registered on the shared gate -- so the same two doors reach its
@@ -237,7 +230,6 @@ doc_events = {
 		"on_trash": "lms.lms.ai.course_material.lesson_changed",
 	},
 	"LMS Batch": {"on_update": "lms.lms.telemetry.batch_saved"},
-	"LMS Live Class": {"after_insert": "lms.lms.telemetry.live_class_created"},
 	# An AI course's score and pass date follow the learner's progress and quiz results.
 	"LMS Enrollment": {
 		"after_insert": "lms.lms.telemetry.enrolled_in_course",
@@ -252,21 +244,15 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 scheduler_events = {
-	"all": [
-		"lms.lms.doctype.lms_live_class.lms_live_class.retry_pending_invites",
-	],
 	"hourly": [
 		"lms.lms.doctype.lms_certificate_request.lms_certificate_request.schedule_evals",
 		"lms.lms.doctype.lms_course.lms_course.update_course_statistics",
 		"lms.lms.doctype.lms_certificate_request.lms_certificate_request.mark_eval_as_completed",
-		"lms.lms.doctype.lms_live_class.lms_live_class.update_attendance",
 		"lms.lms.day1_email.send_day1_email",
 	],
 	"daily": [
-		"lms.job.doctype.job_opportunity.job_opportunity.update_job_openings",
 		"lms.lms.doctype.lms_payment.lms_payment.send_payment_reminder",
 		"lms.lms.doctype.lms_batch.lms_batch.send_batch_start_reminder",
-		"lms.lms.doctype.lms_live_class.lms_live_class.send_live_class_reminder",
 		"lms.lms.doctype.lms_course.lms_course.send_notification_for_published_courses",
 		"lms.lms.doctype.course_lesson.course_lesson.rename_settled_untitled_lessons",
 		"lms.lms.doctype.course_evaluator.course_evaluator.clear_expired_time_off",
@@ -321,12 +307,6 @@ website_redirects = [
 	{
 		"source": r"/batches/(.*)",
 		"target": f"/{get_lms_path()}/batches",
-		"match_with_query_string": True,
-	},
-	{"source": "/job-openings", "target": f"/{get_lms_path()}/job-openings"},
-	{
-		"source": r"/job-openings/(.*)",
-		"target": f"/{get_lms_path()}/job-openings",
 		"match_with_query_string": True,
 	},
 	{"source": "/statistics", "target": f"/{get_lms_path()}/statistics"},
@@ -429,10 +409,8 @@ standard_sidebar_items = [
 	{"name1": "programs", "is_standard": 1, "item_type": "Built-in"},
 	{"name1": "batches", "is_standard": 1, "item_type": "Built-in"},
 	{"name1": "certifications", "is_standard": 1, "item_type": "Built-in"},
-	{"name1": "jobs", "is_standard": 1, "item_type": "Built-in"},
 	{"name1": "statistics", "is_standard": 1, "item_type": "Built-in"},
 	{"name1": "contact_us", "is_standard": 1, "item_type": "Built-in"},
 	{"name1": "quizzes", "is_standard": 1, "item_type": "Built-in"},
 	{"name1": "assignments", "is_standard": 1, "item_type": "Built-in"},
-	{"name1": "programming_exercises", "is_standard": 1, "item_type": "Built-in"},
 ]

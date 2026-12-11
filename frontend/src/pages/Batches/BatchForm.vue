@@ -122,36 +122,6 @@
 			@update:modelValue="(rows) => (doc!.people = rows)"
 		/>
 
-		<SettingsGroup :title="__('Live classes')" icon="lucide-video">
-			<SettingField
-				v-model="doc.conferencing_provider"
-				type="select"
-				:label="__('Video calls')"
-				:summary="conferencingSummary"
-				:options="conferencingOptions"
-			/>
-			<SettingLink
-				v-if="doc.conferencing_provider === 'Zoom'"
-				v-model="doc.zoom_account"
-				:label="__('Zoom account')"
-				doctype="LMS Zoom Settings"
-				:onCreate="
-					(_value: string | null, close?: () => void) =>
-						openSettings('zoom', close)
-				"
-			/>
-			<SettingLink
-				v-else-if="doc.conferencing_provider === 'Google Meet'"
-				v-model="doc.google_meet_account"
-				:label="__('Google Meet account')"
-				doctype="LMS Google Meet Settings"
-				:onCreate="
-					(_value: string | null, close?: () => void) =>
-						openSettings('google-meet', close)
-				"
-			/>
-		</SettingsGroup>
-
 		<SettingsGroup :title="__('Search and sharing')" icon="lucide-search">
 			<SettingField
 				v-model="form!.meta.description"
@@ -210,7 +180,6 @@ import { usePaymentsApp } from '@/composables/usePaymentsApp'
 import BatchManageGroup from '@/pages/Batches/components/BatchManageGroup.vue'
 import { openBatchForm } from '@/composables/useBatchForms'
 import { injectBatchForm } from '@/pages/Batches/composables/useBatchForm'
-import { openSettings } from '@/utils'
 import { membersWith } from '@/utils/people'
 import type { BatchDetails, Resource } from '@/types'
 
@@ -236,22 +205,6 @@ const setPaidBatch = (paid: boolean | number | null | undefined): void => {
 const batchUrl = computed<string>(
 	() => `${window.location.host}/lms/batches/${doc.value?.name ?? ''}`
 )
-
-const conferencingOptions = [
-	{ label: __('None'), value: '' },
-	{ label: __('Zoom'), value: 'Zoom' },
-	{ label: __('Google Meet'), value: 'Google Meet' },
-]
-
-const conferencingSummary = computed(() => {
-	const account = doc.value?.zoom_account || doc.value?.google_meet_account
-	if (!doc.value?.conferencing_provider) {
-		return __('No account connected, so classes have no join links.')
-	}
-	return account
-		? `${doc.value.conferencing_provider} · ${account}`
-		: __('Pick the account classes are created from.')
-})
 
 const openEmailTemplateForm = (): void => {
 	openBatchForm(

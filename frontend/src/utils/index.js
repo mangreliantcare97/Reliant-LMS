@@ -5,7 +5,6 @@ import FlowIcon from '@/components/Icons/FlowIcon.vue'
 import { ASSESSMENT_BLOCK_SELECTOR } from '@/utils/blockMount'
 import { Quiz } from '@/utils/quiz'
 import { AI_BLOCK_KINDS, aiLessonTool } from '@/utils/aiLessonBlock'
-import { Program } from '@/utils/program'
 import { Assignment } from '@/utils/assignment'
 import { Upload } from '@/utils/upload'
 import { Markdown } from '@/utils/markdownParser'
@@ -62,12 +61,13 @@ export function formatNumber(number) {
 	})
 }
 
-export function formatNumberIntoCurrency(number, currency) {
+// Prices are in pounds for a UK audience, so they are grouped and drawn as GBP.
+export function formatNumberIntoCurrency(number, currency = 'GBP') {
 	if (number) {
-		return number.toLocaleString('en-IN', {
+		return number.toLocaleString('en-GB', {
 			maximumFractionDigits: 0,
 			style: 'currency',
-			currency: currency,
+			currency: currency || 'GBP',
 		})
 	}
 	return ''
@@ -181,12 +181,6 @@ export function getEditorTools(
 		// config and on into the iframe URL.
 		assignment: {
 			class: Assignment,
-			config: { studentView },
-		},
-		// Renders its submission in an iframe too, so Student View travels the
-		// same way it does for assignments.
-		program: {
-			class: Program,
 			config: { studentView },
 		},
 		markdown: {
@@ -488,6 +482,15 @@ const getSidebarItems = (forMobile = false) => {
 					activeFor: ['Batches', 'BatchDetail', 'Batch', 'BatchForm'],
 				},
 				{
+					label: 'Grades',
+					icon: 'ClipboardCheck',
+					to: 'MyGrades',
+					activeFor: ['MyGrades'],
+					condition: () => {
+						return isLearner()
+					},
+				},
+				{
 					label: 'Certifications',
 					icon: 'GraduationCap',
 					to: 'CertifiedParticipants',
@@ -495,12 +498,6 @@ const getSidebarItems = (forMobile = false) => {
 					condition: () => {
 						return userResource?.data
 					},
-				},
-				{
-					label: 'Jobs',
-					icon: 'Briefcase',
-					to: 'Jobs',
-					activeFor: ['Jobs', 'JobDetail'],
 				},
 				{
 					label: 'Statistics',
@@ -559,22 +556,21 @@ const getSidebarItems = (forMobile = false) => {
 						'AssignmentSubmission',
 					],
 				},
-				{
-					label: 'Programming Exercises',
-					icon: 'Code',
-					to: 'ProgrammingExercises',
-					condition: () => {
-						return !forMobile && isAdmin()
-					},
-					activeFor: [
-						'ProgrammingExercises',
-						'ProgrammingExerciseSubmissions',
-						'ProgrammingExerciseSubmission',
-					],
-				},
 			],
 		},
 	]
+}
+
+// A learner is anyone who does not build or assess courses; their own results are
+// the only grades they see.
+const isLearner = () => {
+	const { userResource } = usersStore()
+	return Boolean(
+		userResource?.data &&
+			!userResource.data.is_instructor &&
+			!userResource.data.is_moderator &&
+			!userResource.data.is_evaluator
+	)
 }
 
 const isAdmin = () => {
@@ -913,7 +909,7 @@ const getRootNode = (selector = '#editor') => {
 }
 
 // A saved highlight belongs to the lesson's own text, so text inside an inline
-// quiz, assignment or exercise is never a match.
+// quiz or assignment is never a match.
 const createTextWalker = (root, phrase) => {
 	return document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
 		acceptNode(node) {

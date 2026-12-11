@@ -3,7 +3,6 @@ import frappe
 from lms.lms.doctype.course_lesson import course_lesson
 from lms.lms.doctype.course_lesson.course_lesson import (
 	get_assignment_progress,
-	get_programming_exercise_progress,
 	get_quiz_progress,
 )
 from lms.lms.doctype.lms_quiz.lms_quiz import save_progress_after_quiz
@@ -30,8 +29,6 @@ class CompletionFixtures(BaseTestUtils):
 		cls.assignment_lesson = cls._place_in_lesson(cls.course, "LMS Assignment", cls.assignment).name
 		cls.open_ended_quiz, cls.open_ended_question = cls._create_open_ended_quiz(hash)
 		cls.open_ended_lesson = cls._place_in_lesson(cls.course, "LMS Quiz", cls.open_ended_quiz).name
-		cls.exercise = cls._create_programming_exercise(f"Rule Exercise {hash}").name
-		cls.exercise_lesson = cls._place_in_lesson(cls.course, "LMS Programming Exercise", cls.exercise).name
 
 	@classmethod
 	def _create_open_ended_quiz(cls, hash):
@@ -66,18 +63,6 @@ class CompletionFixtures(BaseTestUtils):
 			}
 		).insert()
 
-	@classmethod
-	def _submit_exercise(cls, status):
-		frappe.get_doc(
-			{
-				"doctype": "LMS Programming Exercise Submission",
-				"exercise": cls.exercise,
-				"member": cls.student,
-				"code": "print(1)",
-				"status": status,
-			}
-		).insert()
-
 
 # Regression on this branch only, no upstream PR: each item is held to its own rule.
 # Added on fix/course-progress-enforcement (no PR yet).
@@ -101,7 +86,6 @@ class TestCompletionRuleChecks(CompletionFixtures):
 	def test_an_item_with_no_rule_does_not_hold_the_lesson(self):
 		self.assertTrue(self._quiz(None))
 		self.assertTrue(get_assignment_progress(self.assignment_lesson, self.student, None))
-		self.assertTrue(get_programming_exercise_progress(self.exercise_lesson, self.student, None))
 
 	def test_an_ungraded_assignment_is_an_attempt_but_not_a_pass(self):
 		self._submit_assignment("Not Graded")
@@ -111,15 +95,6 @@ class TestCompletionRuleChecks(CompletionFixtures):
 	def test_a_passed_assignment_meets_the_passed_rule(self):
 		self._submit_assignment("Pass")
 		self.assertTrue(get_assignment_progress(self.assignment_lesson, self.student, "Passed"))
-
-	def test_a_failed_exercise_is_an_attempt_but_not_a_pass(self):
-		self._submit_exercise("Failed")
-		self.assertTrue(get_programming_exercise_progress(self.exercise_lesson, self.student, "Attempted"))
-		self.assertFalse(get_programming_exercise_progress(self.exercise_lesson, self.student, "Passed"))
-
-	def test_a_passed_exercise_meets_the_passed_rule(self):
-		self._submit_exercise("Passed")
-		self.assertTrue(get_programming_exercise_progress(self.exercise_lesson, self.student, "Passed"))
 
 	def test_an_ungraded_open_ended_quiz_is_an_attempt_but_not_a_pass(self):
 		self._submit_quiz(self.open_ended_quiz, 0)
@@ -245,10 +220,11 @@ class TestGradingCompletesTheLesson(CompletionFixtures):
 		)
 
 	def test_grading_leaves_a_resume_point_the_learner_moved_on_from(self):
-		enrollment = self._resume_at(self.exercise_lesson)
+		enrollment = self._resume_at(self.open_ended_lesson)
 		self._grade_assignment(self.assignment, "Pass")
 		self.assertEqual(
-			frappe.db.get_value("LMS Enrollment", enrollment, "current_lesson"), self.exercise_lesson
+			frappe.db.get_value("LMS Enrollment", enrollment, "current_lesson"),
+			self.open_ended_lesson,
 		)
 
 	def test_failing_an_assignment_leaves_its_lesson_open(self):

@@ -829,7 +829,12 @@ def save_progress_after_quiz(quiz_details: dict):
 	if video_holds_completion(quiz_details.lesson):
 		return
 
-	save_progress(quiz_details.lesson, course)
+	try:
+		save_progress(quiz_details.lesson, course)
+	except frappe.PermissionError:
+		# Not enrolled in the course at all: the same skip as the lock above, so the
+		# submission this member just made is not rolled back over a progress write.
+		return
 
 
 @frappe.whitelist()

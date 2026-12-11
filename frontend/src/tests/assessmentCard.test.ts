@@ -95,8 +95,8 @@ describe('AssessmentCardHeader', () => {
 	it('truncates the heading and wraps the actions instead of overlapping', () => {
 		const wrapper = mountHeader({
 			icon: 'lucide-file',
-			title: 'Programming Exercise',
-			subtitle: 'A long exercise title',
+			title: 'Assignment',
+			subtitle: 'A long assignment title',
 			preview: true,
 		})
 		const root = wrapper.get('[data-testid="assessment-card-header"]')

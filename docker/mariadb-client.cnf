@@ -1,0 +1,5 @@
+# The bench image ships a MariaDB client (11.8) that requires TLS by default,
+# while the mariadb:10.8 service in docker-compose.demo.yml runs without
+# certificates. Turn the client requirement off for this local setup.
+[client]
+ssl = 0

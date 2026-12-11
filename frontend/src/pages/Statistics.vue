@@ -2,7 +2,88 @@
 	<div class="">
 		<PageHeader :breadcrumbs="breadcrumbs" />
 		<span class="sr-only" role="status">{{ loadingAnnouncement }}</span>
-		<div class="p-5">
+		<template v-if="showLearnerStatistics">
+			<div class="p-5">
+				<div
+					class="statistics-cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"
+				>
+					<Tooltip
+						v-for="card in learnerCards"
+						:key="card.key"
+						:text="card.tooltip"
+					>
+						<NumberCard
+							:title="card.title"
+							:value="learnerStats.data?.[card.key] ?? 0"
+							:loading="isPending(learnerStats)"
+							:format="compactNumber"
+						>
+							<template #loading>
+								<SkeletonText
+									text="text-3xl-semibold"
+									width="w-28"
+									class="motion-safe:animate-pulse"
+									aria-hidden="true"
+								/>
+							</template>
+						</NumberCard>
+					</Tooltip>
+				</div>
+				<div class="mt-8">
+					<div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+						<h2 class="text-lg-semibold text-ink-gray-9">
+							{{ __('Your courses') }}
+						</h2>
+						<span v-if="learnerStats.data" class="text-sm text-ink-gray-6">
+							{{
+								__('Average progress: {0}%').format(
+									learnerStats.data.average_progress
+								)
+							}}
+						</span>
+					</div>
+					<div
+						v-if="learnerStats.data?.my_courses?.length"
+						class="grid grid-cols-1 gap-4 @2xl:grid-cols-2"
+					>
+						<router-link
+							v-for="course in learnerStats.data.my_courses"
+							:key="course.name"
+							:to="{
+								name: 'CourseDetail',
+								params: { courseName: course.name },
+							}"
+							class="rounded-6 border bg-surface-base p-4 hover:bg-surface-sidebar"
+						>
+							<div class="flex items-center justify-between gap-3">
+								<span class="truncate font-medium text-ink-gray-9">
+									{{ course.title }}
+								</span>
+								<span class="shrink-0 text-sm text-ink-gray-7">
+									{{ Math.round(course.progress) }}%
+								</span>
+							</div>
+							<ProgressBar
+								:progress="course.progress"
+								:label="__('Course progress')"
+								class="mt-2"
+							/>
+						</router-link>
+					</div>
+					<p
+						v-else-if="learnerStats.data"
+						class="text-sm italic text-ink-gray-6"
+					>
+						{{
+							__(
+								'Enroll in a course to see your progress and certificates here.'
+							)
+						}}
+					</p>
+				</div>
+			</div>
+		</template>
+		<div v-else-if="showGlobalStatistics" class="p-5">
 			<!-- Window breakpoints, not the content area: Statistics keeps its full
 			     layout and narrows when Flow docks, instead of dropping columns. -->
 			<div
@@ -124,20 +205,52 @@
 				</ChartCard>
 			</div>
 		</div>
+		<div v-else class="p-5" aria-hidden="true">
+			<div
+				class="statistics-cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4"
+			>
+				<div
+					v-for="i in 5"
+					:key="i"
+					class="h-24 rounded-6 bg-surface-gray-2 motion-safe:animate-pulse"
+				/>
+			</div>
+		</div>
 	</div>
 </template>
 <script setup>
 import { createResource, Tooltip, usePageMeta } from 'frappe-ui'
 import { ChartCard, DonutChart, LineChart, NumberCard } from 'frappe-ui/charts'
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import PageHeader from '@/components/Layouts/pages/PageHeader.vue'
 import ChartEmptyState from '@/components/ChartEmptyState.vue'
 import SkeletonText from '@/components/Skeletons/SkeletonText.vue'
+import ProgressBar from '@/components/ProgressBar.vue'
 import { compactNumber } from '@/utils/numberCardFormat'
 import { sessionStore } from '../stores/session'
+import { usersStore } from '../stores/user'
 import { useLoadingAnnouncement } from '@/utils/a11y'
 
-const { brand } = sessionStore()
+const session = sessionStore()
+const { brand } = session
+const { userResource } = usersStore()
+
+const isStaff = computed(() =>
+	Boolean(
+		userResource.data?.is_instructor ||
+			userResource.data?.is_moderator ||
+			userResource.data?.is_evaluator
+	)
+)
+
+// A learner sees their own numbers; the site-wide totals belong to staff (and
+// to guests, for whom Statistics is the public activity page it has always been).
+const showLearnerStatistics = computed(
+	() => session.isLoggedIn && Boolean(userResource.data) && !isStaff.value
+)
+const showGlobalStatistics = computed(
+	() => !session.isLoggedIn || (Boolean(userResource.data) && isStaff.value)
+)
 
 const numberCards = [
 	{ key: 'courses', title: __('Courses'), tooltip: __('Published Courses') },
@@ -159,6 +272,34 @@ const numberCards = [
 	},
 ]
 
+const learnerCards = computed(() => [
+	{
+		key: 'courses',
+		title: __('Courses'),
+		tooltip: __('Courses you are enrolled in'),
+	},
+	{
+		key: 'in_progress',
+		title: __('In Progress'),
+		tooltip: __('Courses you have started but not finished'),
+	},
+	{
+		key: 'completed',
+		title: __('Completed'),
+		tooltip: __('Courses you have completed'),
+	},
+	{
+		key: 'lessons_completed',
+		title: __('Lessons Completed'),
+		tooltip: __('Lessons you have finished'),
+	},
+	{
+		key: 'certifications',
+		title: __('Certificates'),
+		tooltip: __('Certificates you have earned'),
+	},
+])
+
 const breadcrumbs = computed(() => {
 	return [
 		{
@@ -173,7 +314,7 @@ const breadcrumbs = computed(() => {
 const chartDetails = createResource({
 	url: 'lms.lms.api.get_chart_details',
 	cache: ['statistics'],
-	auto: true,
+	auto: false,
 })
 
 const signupsChart = createResource({
@@ -181,7 +322,7 @@ const signupsChart = createResource({
 	params: {
 		chart_name: 'New Signups',
 	},
-	auto: true,
+	auto: false,
 })
 
 const enrollmentChart = createResource({
@@ -190,7 +331,7 @@ const enrollmentChart = createResource({
 	params: {
 		chart_name: 'Course Enrollments',
 	},
-	auto: true,
+	auto: false,
 })
 
 const certification = createResource({
@@ -199,14 +340,49 @@ const certification = createResource({
 	params: {
 		chart_name: 'Certification',
 	},
-	auto: true,
+	auto: false,
 })
 
 const courseCompletion = createResource({
 	url: 'lms.lms.utils.get_course_completion_data',
-	auto: true,
+	auto: false,
 	cache: ['courseCompletion'],
 })
+
+const learnerStats = createResource({
+	url: 'lms.lms.api.get_learner_statistics',
+	auto: false,
+})
+
+const globalResources = [
+	chartDetails,
+	signupsChart,
+	enrollmentChart,
+	certification,
+	courseCompletion,
+]
+
+// Each view fetches only what it shows: a learner never loads the site's
+// numbers, and a staff member never loads a learner's own.
+watch(
+	() => showGlobalStatistics.value,
+	(show) => {
+		if (!show) return
+		for (const resource of globalResources) {
+			if (!resource.data && !resource.loading) resource.fetch()
+		}
+	},
+	{ immediate: true }
+)
+
+watch(
+	() => showLearnerStatistics.value,
+	(show) => {
+		if (show && !learnerStats.data && !learnerStats.loading)
+			learnerStats.fetch()
+	},
+	{ immediate: true }
+)
 
 // A flat line at zero says nothing on a new site, so it gives way to a
 // sentence about what will show up there.
@@ -228,14 +404,11 @@ const completionSlices = computed(() =>
 const isPending = (resource) => !resource.data && !resource.error
 
 const loadingAnnouncement = useLoadingAnnouncement(
-	() =>
-		[
-			chartDetails,
-			signupsChart,
-			enrollmentChart,
-			certification,
-			courseCompletion,
-		].some(isPending),
+	() => {
+		if (showLearnerStatistics.value) return isPending(learnerStats)
+		if (showGlobalStatistics.value) return globalResources.some(isPending)
+		return true
+	},
 	() => __('Statistics loaded')
 )
 

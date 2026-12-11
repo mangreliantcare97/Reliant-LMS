@@ -129,8 +129,7 @@ const assessmentRow = (result: LessonResult): SheetAssessment => {
 				: { label: __('Failed'), theme: 'red' },
 		}
 	}
-	const kind =
-		result.type === 'exercise' ? __('Programming exercise') : __('Assignment')
+	const kind = __('Assignment')
 	if (result.status === 'not_attempted') return { ...base, kind }
 	const badge = BADGES[result.status]
 	return { ...base, kind, badge: { label: badge.label(), theme: badge.theme } }

@@ -3,15 +3,14 @@ import frappe
 from lms.lms.test_helpers import BaseTestUtils
 from lms.lms.utils import (
 	get_assignment_details,
-	get_exercise_details,
 	get_lms_path,
 	get_quiz_details,
 )
 
 
 # Guards the assessment URL helpers building paths the SPA route table has.
-# Quiz URLs came in #713, exercise URLs in #1593; both were dead paths.
-# Added on feat/assessment-visual-redesign as its route moves touched all three.
+# Quiz URLs came in #713; they were dead paths.
+# Added on feat/assessment-visual-redesign as its route moves touched every kind.
 class TestAssessmentUrls(BaseTestUtils):
 	def test_quiz_url_addresses_a_submission_by_its_own_name(self):
 		quiz = frappe.get_doc(
@@ -101,53 +100,3 @@ class TestAssessmentUrls(BaseTestUtils):
 		# The two branches differ only in this segment.
 		self.assertFalse(result.url.endswith("/new"))
 		self.assertEqual(result.edit_url, f"/assignments/edit/{assignment.name}")
-
-	def test_exercise_url_addresses_a_new_submission(self):
-		exercise = frappe.get_doc(
-			{
-				"doctype": "LMS Programming Exercise",
-				"title": frappe.generate_hash(length=8),
-				"language": "Python",
-				"problem_statement": "Write a function to return the sum of two numbers.",
-				"test_cases": [
-					{"input": "2", "expected_output": "3"},
-				],
-			}
-		).insert()
-		assessment = frappe._dict(assessment_name=exercise.name)
-
-		result = get_exercise_details(assessment, "Administrator")
-
-		self.assertEqual(
-			result.edit_url,
-			f"/programming-exercise-submission/{exercise.name}/new",
-		)
-
-	def test_exercise_url_addresses_an_existing_submission_by_its_own_name(self):
-		exercise = frappe.get_doc(
-			{
-				"doctype": "LMS Programming Exercise",
-				"title": frappe.generate_hash(length=8),
-				"language": "Python",
-				"problem_statement": "Write a function to return the sum of two numbers.",
-				"test_cases": [
-					{"input": "2", "expected_output": "3"},
-				],
-			}
-		).insert()
-		submission = frappe.get_doc(
-			{
-				"doctype": "LMS Programming Exercise Submission",
-				"exercise": exercise.name,
-				"member": "Administrator",
-				"code": "print(inputs[0] + 1)",
-			}
-		).insert()
-		assessment = frappe._dict(assessment_name=exercise.name)
-
-		result = get_exercise_details(assessment, "Administrator")
-
-		self.assertEqual(
-			result.edit_url,
-			f"/programming-exercise-submission/{exercise.name}/{submission.name}",
-		)

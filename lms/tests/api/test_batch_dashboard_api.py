@@ -5,7 +5,7 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.utils import getdate, now_datetime
+from frappe.utils import now_datetime
 
 from lms.lms.dashboard.batch import (
 	_student_course_assessments,
@@ -13,7 +13,6 @@ from lms.lms.dashboard.batch import (
 	get_batch_analytics_preview,
 	get_batch_analytics_report,
 	get_batch_assessment_stats,
-	get_batch_class_attendance,
 	get_batch_dashboard_stats,
 	get_batch_feedback_list,
 	get_batch_student_detail,
@@ -41,9 +40,6 @@ class TestBatchDashboardAPI(BaseTestUtils):
 		cls.batch = cls._create_batch(
 			course, instructor=cls.author, title=f"Dashboard Batch {hash}", evaluator=None
 		).name
-		cls.live_class = cls._seed(
-			"LMS Live Class", title=f"Class {hash}", batch_name=cls.batch, date=getdate(), duration=60
-		)
 
 		# Ratings stored as stars / 5; 0 is a rating left blank.
 		cls.students = []
@@ -86,7 +82,6 @@ class TestBatchDashboardAPI(BaseTestUtils):
 			"get_batch_feedback_list": lambda: get_batch_feedback_list(self.batch),
 			"get_batch_assessment_stats": lambda: get_batch_assessment_stats(self.batch),
 			"get_batch_students": lambda: get_batch_students(self.batch),
-			"get_batch_class_attendance": lambda: get_batch_class_attendance(self.batch, self.live_class),
 			"get_batch_student_detail": lambda: get_batch_student_detail(self.batch, enrollment),
 			"export_batch_analytics": lambda: export_batch_analytics(self.batch),
 			"get_batch_analytics_report": lambda: get_batch_analytics_report(self.batch),
@@ -111,7 +106,6 @@ class TestBatchDashboardAPI(BaseTestUtils):
 			"get_batch_feedback_list": lambda: get_batch_feedback_list(bad),
 			"get_batch_assessment_stats": lambda: get_batch_assessment_stats(bad),
 			"get_batch_students": lambda: get_batch_students(self.batch, page_length=[20]),
-			"get_batch_class_attendance": lambda: get_batch_class_attendance(self.batch, bad),
 			"get_batch_student_detail": lambda: get_batch_student_detail(self.batch, bad),
 			"export_batch_analytics": lambda: export_batch_analytics(bad),
 			"get_batch_analytics_report": lambda: get_batch_analytics_report(self.batch, to_date=bad),
@@ -133,18 +127,3 @@ class TestBatchDashboardAPI(BaseTestUtils):
 		frappe.set_user(self.author)
 		detail = get_batch_student_detail(self.batch, self._enrollment(self.students[0]))
 		self.assertEqual(detail["feedback"]["rating"], 4.0)
-
-	def test_course_assessments_leave_out_an_exercise_the_batch_assesses(self):
-		context = frappe._dict(
-			quizzes=[], assignments=[], exercises=["EX-1"], courses=[frappe._dict(course="C1")]
-		)
-		lessons = [frappe._dict(lesson="L1", course="C1")]
-		results = {
-			"L1": [
-				{"type": "exercise", "name": "EX-1", "status": "passed"},
-				{"type": "exercise", "name": "EX-2", "status": "failed"},
-			]
-		}
-		with patch("lms.lms.dashboard.batch._lesson_assessment_results", return_value=results):
-			rows = _student_course_assessments(context, lessons, "someone@example.com")
-		self.assertEqual([row["name"] for row in rows], ["EX-2"])

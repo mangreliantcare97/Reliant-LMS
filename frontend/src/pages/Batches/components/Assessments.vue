@@ -57,7 +57,7 @@
 			icon="lucide-clipboard-list"
 			:message="
 				__(
-					'Add quizzes, assignments or programming exercises for students to complete during this batch.'
+					'Add quizzes or assignments for students to complete during this batch.'
 				)
 			"
 		/>
@@ -166,24 +166,6 @@ const getRowRoute = (row) => {
 				},
 			}
 		}
-	} else if (row.assessment_type == 'LMS Programming Exercise') {
-		if (row.submission) {
-			return {
-				name: 'ProgrammingExerciseSubmission',
-				params: {
-					exerciseID: row.assessment_name,
-					submissionID: row.submission.name,
-				},
-			}
-		} else {
-			return {
-				name: 'ProgrammingExerciseSubmission',
-				params: {
-					exerciseID: row.assessment_name,
-					submissionID: 'new',
-				},
-			}
-		}
 	} else {
 		return {
 			name: 'QuizPage',
@@ -244,8 +226,6 @@ const getAssessmentTypeLabel = (type) => {
 		return __('Assignment')
 	} else if (type == 'LMS Quiz') {
 		return __('Quiz')
-	} else if (type == 'LMS Programming Exercise') {
-		return __('Programming Exercise')
 	}
 }
 </script>

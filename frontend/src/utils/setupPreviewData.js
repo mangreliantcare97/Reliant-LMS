@@ -210,7 +210,7 @@ export function samplesFor(usage) {
 			[
 				__('Course Builders Cohort'),
 				__(
-					'Learners take the demo course together, with a live class every week.'
+					'Learners take the demo course together, with a new lesson every week.'
 				),
 			],
 			'Frappe',

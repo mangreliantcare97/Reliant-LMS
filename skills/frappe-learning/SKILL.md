@@ -1,19 +1,18 @@
 ---
 name: frappe-learning
-description: Manage a Frappe Learning (LMS) site from outside the app, through frappectl. Use to create or edit courses, chapters, lessons and programs, write lesson content, quizzes, assignments and programming exercises, read and grade submissions, enroll learners, run batches and live classes, issue certificates, read payments and make coupons, or manage members and their Learning roles, when the site runs the Learning app.
+description: Manage a Frappe Learning (LMS) site from outside the app, through frappectl. Use to create or edit courses, chapters, lessons and programs, write lesson content, quizzes and assignments, read and grade submissions, enroll learners, run batches, issue certificates, read payments and make coupons, or manage members and their Learning roles, when the site runs the Learning app.
 ---
 
 # Frappe Learning
 
-A Learning site is a set of documents. A course (`LMS Course`) has chapters (`Course Chapter`), and each chapter has lessons (`Course Lesson`). A learner joins a course through an `LMS Enrollment`, and each finished lesson adds an `LMS Course Progress` row. A batch (`LMS Batch`) is a cohort with dates, courses, students (`LMS Batch Enrollment`) and live classes (`LMS Live Class`). A program (`LMS Program`) is an ordered set of courses.
+A Learning site is a set of documents. A course (`LMS Course`) has chapters (`Course Chapter`), and each chapter has lessons (`Course Lesson`). A learner joins a course through an `LMS Enrollment`, and each finished lesson adds an `LMS Course Progress` row. A batch (`LMS Batch`) is a cohort with dates, courses, students (`LMS Batch Enrollment`). A program (`LMS Program`) is an ordered set of courses.
 
-A lesson can hold three kinds of assessment, and each attempt saves a submission:
+A lesson can hold two kinds of assessment, and each attempt saves a submission:
 
 | Assessment | Submission |
 |---|---|
 | `LMS Quiz`, made of `LMS Question` rows | `LMS Quiz Submission`, with the score and the result |
 | `LMS Assignment` | `LMS Assignment Submission`, with the answer or file, a status and the evaluator's comments |
-| `LMS Programming Exercise` | `LMS Programming Exercise Submission`, with the code and the test case results |
 
 A learner can ask for an evaluation (`LMS Certificate Request`), and the evaluator records it (`LMS Certificate Evaluation`). A certificate (`LMS Certificate`) is issued for a course or a batch.
 
@@ -32,7 +31,7 @@ The user needs a Learning role:
 - **Moderator** manages everything: all courses, batches, members and roles.
 - **Course Creator** makes courses and edits only the courses where they are an instructor. They cannot make batches.
 - **Batch Evaluator** makes batches, adds students, and records evaluations and certificates for the courses they evaluate.
-- **LMS Student** is the role every new user gets. A student reads published content, enrolls themselves, and takes quizzes, assignments and exercises. Methods that act only for the signed-in user, such as `enroll_in_batch` and `mark_lesson_progress`, work only when the frappectl profile is the student's own.
+- **LMS Student** is the role every new user gets. A student reads published content, enrolls themselves, and takes quizzes and assignments. Methods that act only for the signed-in user, such as `enroll_in_batch` and `mark_lesson_progress`, work only when the frappectl profile is the student's own.
 
 System Manager alone is not enough. The course and batch methods check for the Moderator role or an instructor row, not for System Manager. Administrator counts as a Moderator only when it has the Moderator role, so work as a named user.
 
@@ -68,8 +67,8 @@ Names come from titles. A course or batch name is a slug of its title. A chapter
 | Course progress | `method call lms.lms.api.get_course_progress_distribution -F course=<c>` |
 | New batch | `doc create "LMS Batch"`. See `reference/batches.md`. |
 | Add students to a batch | `method call lms.lms.api.add_students_to_batch -F batch=<b> -F 'members:=["<user>", ...]'`. It also enrolls them in each batch course, and lists the ones it could not add. Pass `payment_details` (`source` and `address` optional), `member_payment_details` for per-student overrides, or `linked_payments` to record payments for a paid batch. |
-| Make a quiz, assignment or exercise | `doc create "LMS Quiz"`, `"LMS Assignment"` or `"LMS Programming Exercise"`, then add its block to a lesson. See `reference/courses.md`. |
-| Read submissions | `doc list "LMS Quiz Submission" -f quiz=<q>`. Also `"LMS Assignment Submission"` (`-f assignment=<a>`) and `"LMS Programming Exercise Submission"` (`-f exercise=<e>`). Add `-f member=<user>` for one learner. |
+| Make a quiz or assignment | `doc create "LMS Quiz"` or `"LMS Assignment"`, then add its block to a lesson. See `reference/courses.md`. |
+| Read submissions | `doc list "LMS Quiz Submission" -f quiz=<q>`. Also `"LMS Assignment Submission"` (`-f assignment=<a>`). Add `-f member=<user>` for one learner. |
 | Grade an assignment | `doc update "LMS Assignment Submission" <name> --set status=Pass --set comments="<feedback>" < /dev/null`. `status` is `Pass`, `Fail`, `Not Graded` or `Not Applicable`. |
 | Read payments | `doc list "LMS Payment" -f payment_for_document=<course or batch> -f payment_received=1`. Each row has the member, amount, currency and any coupon. |
 | Make a coupon | `doc create "LMS Coupon"` with `code`, `discount_type` (`Percentage` or `Fixed Amount`), `percentage_discount` or `fixed_amount_discount`, `applicable_items` `[{"reference_doctype": "LMS Course", "reference_name": "<c>"}]`, and optional `expires_on` and `usage_limit` |
@@ -79,7 +78,7 @@ Names come from titles. A course or batch name is a slug of its title. A chapter
 | Add a member | `method call lms.lms.api.add_member -F email=<e> -F first_name=<n>` |
 | Give or remove a role | `method call lms.lms.api.save_role -F user=<u> -F role="Course Creator" -F value:=1` |
 
-Courses, programs, lesson content, quizzes, assignments and exercises: `reference/courses.md`. Batches, live classes and certificates: `reference/batches.md`. Members and roles: `reference/people.md`.
+Courses, programs, lesson content, quizzes and assignments: `reference/courses.md`. Batches and certificates: `reference/batches.md`. Members and roles: `reference/people.md`.
 
 Open-ended quiz answers cannot be graded over the API: the Learning roles can read `LMS Quiz Submission` but not change it. Ask the human to grade them in the app.
 
@@ -100,5 +99,5 @@ Several methods act only for the signed-in user: `enroll_in_batch`, `enroll_in_p
 ## Reference
 
 - `reference/courses.md`: course structure, lesson content blocks, quizzes, assignments, programming exercises and programs.
-- `reference/batches.md`: batch fields, students, live classes, evaluations and certificates.
+- `reference/batches.md`: batch fields, students, evaluations and certificates.
 - `reference/people.md`: members, Learning roles and what each one can do.

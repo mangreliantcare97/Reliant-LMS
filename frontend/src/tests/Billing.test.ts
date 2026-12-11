@@ -40,17 +40,17 @@ const FIELD_META = {
 	pincode: { reqd: 0 },
 	phone: { reqd: 0 },
 	source: { reqd: 0 },
-	gstin: { reqd: 0 },
+	vat_number: { reqd: 0 },
 	pan: { reqd: 0 },
 }
 
 const SUMMARY = {
 	title: 'Batch',
-	original_amount_formatted: '₹ 2,000',
-	gst_amount_formatted: '₹ 360',
-	total_amount_formatted: '₹ 2,360',
-	total_amount: 2360,
-	gst_applied: 360,
+	original_amount_formatted: '£ 2,000',
+	vat_amount_formatted: '£ 400',
+	total_amount_formatted: '£ 2,400',
+	total_amount: 2400,
+	vat_applied: 400,
 }
 
 type ResourceParams = { address: BillingAddress } & Record<string, unknown>

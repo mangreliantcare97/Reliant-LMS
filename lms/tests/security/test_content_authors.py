@@ -14,25 +14,18 @@ from lms.lms.course_import_export import (
 )
 from lms.lms.test_helpers import BaseTestUtils
 
-# The four doctypes that carry `authors`, each with the smallest payload that
+# The doctypes that carry `authors`, each with the smallest payload that
 # survives its own validate(). Built here rather than through the shared
 # _create_* helpers because those reuse a fixture by title, and a reused row was
 # inserted by whoever made it first — which is the one thing every assertion
 # below is about.
-AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Programming Exercise", "LMS Assignment", "LMS Question")
+AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Assignment", "LMS Question")
 
 
 def minimal_payload(doctype, suffix):
 	"""The smallest payload of each doctype that survives its own validate()."""
 	if doctype == "LMS Quiz":
 		return {"title": f"Authors Quiz {suffix}", "passing_percentage": 70, "total_marks": 0}
-	if doctype == "LMS Programming Exercise":
-		return {
-			"title": f"Authors Exercise {suffix}",
-			"language": "Python",
-			"problem_statement": "<p>Add two numbers.</p>",
-			"test_cases": [{"input": "1 2", "expected_output": "3"}],
-		}
 	if doctype == "LMS Assignment":
 		return {
 			"title": f"Authors Assignment {suffix}",
@@ -239,7 +232,7 @@ class TestImportedContentAuthors(BaseTestUtils):
 
 	def test_the_export_carries_the_authors_it_is_this_suites_job_to_strip(self):
 		"""The control. Every refusal below is vacuous if the field never travelled."""
-		for doctype in ("LMS Quiz", "LMS Assignment", "LMS Programming Exercise", "LMS Question"):
+		for doctype in ("LMS Quiz", "LMS Assignment", "LMS Question"):
 			with self.subTest(doctype=doctype):
 				wire = self._exported(doctype, self.source_author.name)
 				self.assertEqual([row["author"] for row in wire["authors"]], [self.source_author.name])
@@ -252,7 +245,7 @@ class TestImportedContentAuthors(BaseTestUtils):
 		row is what decides whether the importer may edit what they just imported,
 		and whether the stranger who shares the source author's email may.
 		"""
-		for doctype in ("LMS Quiz", "LMS Assignment", "LMS Programming Exercise"):
+		for doctype in ("LMS Quiz", "LMS Assignment"):
 			with self.subTest(doctype=doctype):
 				name = self._import(self._exported(doctype, self.source_author.name))
 
@@ -265,7 +258,7 @@ class TestImportedContentAuthors(BaseTestUtils):
 		`author` is a Link to User, so an author this site has never heard of raises
 		LinkValidationError out of `insert()` and no part of the course arrives.
 		"""
-		for doctype in ("LMS Quiz", "LMS Assignment", "LMS Programming Exercise"):
+		for doctype in ("LMS Quiz", "LMS Assignment"):
 			with self.subTest(doctype=doctype):
 				wire = self._exported(doctype, self.source_author.name)
 				wire["authors"] = [{"doctype": "LMS Content Author", "author": self.absent_author}]

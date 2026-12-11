@@ -86,12 +86,6 @@ class TestResultVisibility(FrappeTestCase):
 		finally:
 			frappe.set_user("Administrator")
 
-	def test_a_closed_job_is_hidden_from_a_student(self):
-		job = row("Job Opportunity", "JOB-0001", status="Closed")
-		self.assertFalse(is_visible(job, "Job Opportunity", ["LMS Student"], {}))
-
-	# The doctypes added for the palette are gated by frappe.get_list, so what
-	# reaches `permitted` is the whole of their visibility rule.
 	def test_a_permission_checked_row_needs_its_name_permitted(self):
 		quiz = row("LMS Quiz", "quiz-1")
 		self.assertFalse(is_visible(quiz, "LMS Quiz", ["LMS Student"], {}))

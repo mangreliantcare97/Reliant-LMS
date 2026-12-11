@@ -24,28 +24,19 @@
 				</span>
 			</template>
 		</FormControl>
-		<Link
-			:modelValue="currency ?? ''"
-			doctype="Currency"
-			query="lms.lms.api.search_currencies"
-			:filters="{ enabled: 1 }"
-			:placeholder="__('Currency')"
-			:aria-label="__('Currency')"
-			variant="outline"
-			trigger="button"
-			class="shrink-0"
-			@update:modelValue="(value: string) => emit('update:currency', value)"
-		/>
+		<!-- One currency platform-wide, so this shows it rather than offering a choice. -->
+		<span class="shrink-0 text-p-base text-ink-gray-6">{{ CURRENCY }}</span>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { FormControl } from 'frappe-ui'
-import Link from '@/components/Controls/Link.vue'
 import { missingRing } from '@/components/InlineEdit/fieldClasses'
 
-/** The amount with its currency symbol, then the currency. Currencies come through the LMS search query. */
+/** The platform bills in GBP only, so a price is an amount in pounds. */
+const CURRENCY = 'GBP'
+
 const props = defineProps<{
 	currency?: string | null
 	amount?: number | null
@@ -58,13 +49,12 @@ const emit = defineEmits<{
 }>()
 
 const symbol = computed<string>(() => {
-	if (!props.currency) return ''
 	try {
 		return (
 			new Intl.NumberFormat(undefined, {
 				style: 'currency',
 				currencyDisplay: 'narrowSymbol',
-				currency: props.currency,
+				currency: props.currency || CURRENCY,
 			})
 				.formatToParts(0)
 				.find((part) => part.type === 'currency')?.value || ''

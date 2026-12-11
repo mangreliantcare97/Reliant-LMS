@@ -169,8 +169,6 @@ describe('the profile edit route', () => {
 			language: 'en',
 			open_to: '',
 			linkedin: null,
-			github: null,
-			twitter: null,
 		}
 		profileResource.reload.mockClear()
 		createResourceMock.mockClear()

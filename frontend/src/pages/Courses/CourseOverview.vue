@@ -110,7 +110,6 @@ import type {
 	CourseDetails,
 	OutlineChapter,
 	Resource,
-	SessionUser,
 } from '@/types'
 import CourseCardOverlay from '@/components/CourseCardOverlay.vue'
 import CourseOutline from '@/components/CourseOutline.vue'
@@ -123,7 +122,6 @@ import CourseEditCard from '@/components/Courses/CourseEditCard.vue'
 import CourseHeading from '@/components/Courses/CourseHeading.vue'
 import DraftCourseOutline from '@/components/Courses/DraftCourseOutline.vue'
 import AboutSection from '@/components/InlineEdit/AboutSection.vue'
-import { isInstructorOf } from '@/utils/instructors'
 import { useCourseFlowChanges } from '@/composables/useFlowChanges'
 
 /** The course page. Instructors edit it in place; learners and previews read it. */
@@ -134,7 +132,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{ enroll: [] }>()
 
-const user = inject<SessionUser>('$user')
 const form = injectCourseForm()
 useCourseFlowChanges(props.course)
 
@@ -145,10 +142,9 @@ const editable = computed<boolean>(
 // In student view the server already answers as a learner in that mode.
 const membership = computed(() => props.course.data?.membership || null)
 
-const isCourseAdmin = computed<boolean>(
-	() =>
-		Boolean(user?.data?.is_moderator) ||
-		isInstructorOf(props.course.data?.instructors, user?.data?.username)
+// The same server answer the authoring tabs are gated on.
+const isCourseAdmin = computed<boolean>(() =>
+	Boolean(props.course.data?.can_author)
 )
 
 function setDescription(value: string): void {

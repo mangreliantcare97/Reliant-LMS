@@ -29,7 +29,7 @@ import frappe
 from lms import hooks
 from lms.lms.test_helpers import BaseTestUtils
 
-AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Programming Exercise", "LMS Assignment", "LMS Question")
+AUTHORED_DOCTYPES = ("LMS Quiz", "LMS Assignment", "LMS Question")
 
 # Every parent whose child rows the gate answers for. LMS Program is not in the tuple
 # above -- it composes the write gate rather than registering on it -- but it carries
@@ -117,18 +117,6 @@ class AuthoredContentChildRowActors(BaseTestUtils):
 			{"doctype": "LMS Quiz", "title": self._title(label), "passing_percentage": 70, "total_marks": 0},
 		)
 
-	def _exercise(self, owner, label):
-		return self._insert_as(
-			owner,
-			{
-				"doctype": "LMS Programming Exercise",
-				"title": self._title(label),
-				"language": "Python",
-				"problem_statement": "<p>Add two numbers.</p>",
-				"test_cases": [{"input": "1 2", "expected_output": "3"}],
-			},
-		)
-
 	def _program(self, owner, label):
 		return self._insert_as(owner, {"doctype": "LMS Program", "title": self._title(label)})
 
@@ -150,7 +138,6 @@ class AuthoredContentChildRowActors(BaseTestUtils):
 		"""One of the gated parents, by doctype, so a control can build its own destination."""
 		builders = {
 			"LMS Quiz": self._quiz,
-			"LMS Programming Exercise": self._exercise,
 			"LMS Program": self._program,
 		}
 		return builders[parenttype](owner, label)
@@ -194,14 +181,6 @@ class AuthoredContentChildRowActors(BaseTestUtils):
 				{"question": self._question(self.author.name, "Moved"), "marks": 1},
 				self._quiz(self.author.name, "Source Quiz"),
 				self._quiz(self.bystander.name, "Destination Quiz"),
-			),
-			(
-				"LMS Test Case",
-				"LMS Programming Exercise",
-				"test_cases",
-				{"input": "3 4", "expected_output": "7"},
-				self._exercise(self.author.name, "Source Exercise"),
-				self._exercise(self.bystander.name, "Destination Exercise"),
 			),
 			(
 				"LMS Content Author",

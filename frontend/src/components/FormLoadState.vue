@@ -29,12 +29,6 @@
 			box="h-[200px]"
 		/>
 		<FormSkeleton
-			v-else-if="kind === 'live-class'"
-			:fields="6"
-			:columns="2"
-			box="h-[72.5px]"
-		/>
-		<FormSkeleton
 			v-else-if="kind === 'certificates'"
 			:fields="5"
 			:switches="1"
@@ -64,7 +58,7 @@ import FormSkeleton from '@/components/Skeletons/FormSkeleton.vue'
 import { useLoadingAnnouncement } from '@/utils/a11y'
 
 const props = defineProps<{
-	kind: 'enrollment' | 'announcement' | 'live-class' | 'certificates'
+	kind: 'enrollment' | 'announcement' | 'certificates'
 	failed?: boolean
 }>()
 

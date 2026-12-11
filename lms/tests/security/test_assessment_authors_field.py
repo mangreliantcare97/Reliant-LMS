@@ -27,9 +27,6 @@ class TestAssessmentAuthorsField(BaseTestUtils):
 		self.assessments = {
 			"LMS Quiz": self._create_quiz(self._create_quiz_questions(), title=f"AAF Quiz {suffix}").name,
 			"LMS Assignment": self._create_assignment(title=f"AAF Assignment {suffix}").name,
-			"LMS Programming Exercise": self._create_programming_exercise(
-				title=f"AAF Exercise {suffix}"
-			).name,
 		}
 		placer_course = self._create_course(f"AAF Placer Course {suffix}", instructor=self.placer.name)
 		for doctype, name in self.assessments.items():

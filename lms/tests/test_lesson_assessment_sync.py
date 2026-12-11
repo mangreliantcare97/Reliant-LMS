@@ -34,14 +34,6 @@ class TestExtractLessonAssessments(BaseTestUtils):
 			[{"assessment_type": "LMS Assignment", "assessment_name": "AS-1"}],
 		)
 
-	def test_reads_a_programming_exercise_block(self):
-		"""The block type is "program" and the key is "exercise" -- they do not match."""
-		content = _editorjs({"type": "program", "data": {"exercise": "PE-1"}})
-		self.assertEqual(
-			extract_lesson_assessments(None, content),
-			[{"assessment_type": "LMS Programming Exercise", "assessment_name": "PE-1"}],
-		)
-
 	def test_reads_quizzes_nested_in_an_upload_block(self):
 		"""In-video quizzes: get_quiz_progress reads these, and nothing ever placed them."""
 		content = _editorjs({"type": "upload", "data": {"quizzes": [{"quiz": "QZ-2"}, {"quiz": "QZ-3"}]}})
@@ -136,12 +128,6 @@ class TestSyncLessonAssessments(BaseTestUtils):
 		content = _editorjs({"type": "assignment", "data": {"assignment": assignment.name}})
 		lesson = self._lesson("Sync lesson assignment", content=content)
 		self.assertEqual(self._placements(lesson), [("LMS Assignment", assignment.name, 0)])
-
-	def test_a_programming_exercise_is_placed(self):
-		exercise = self._create_programming_exercise(title=f"Sync exercise {self.hash}")
-		content = _editorjs({"type": "program", "data": {"exercise": exercise.name}})
-		lesson = self._lesson("Sync lesson exercise", content=content)
-		self.assertEqual(self._placements(lesson), [("LMS Programming Exercise", exercise.name, 0)])
 
 	def test_instructor_content_sets_instructor_only(self):
 		lesson = self._lesson(

@@ -54,7 +54,6 @@ class TestAssessmentPlacementAccess(BaseTestUtils):
 		cls.questions = cls._create_quiz_questions()
 		cls.quiz = cls._create_quiz(cls.questions, title=f"Placement Quiz {suffix}")
 		cls.assignment = cls._create_assignment(title=f"Placement Assignment {suffix}")
-		cls.exercise = cls._create_programming_exercise(title=f"Placement Exercise {suffix}")
 		frappe.db.set_value("LMS Quiz", cls.quiz.name, "owner", cls.author.name)
 		cls._set_authors("LMS Quiz", cls.quiz.name, [cls.author.name])
 		cls._create_enrollment(cls.member.name, cls.course.name)
@@ -170,18 +169,6 @@ class TestAssessmentPlacementAccess(BaseTestUtils):
 		self.assertTrue(can_access_assessment("LMS Assignment", self.assignment.name, user=self.member.name))
 		self.assertFalse(
 			can_access_assessment("LMS Assignment", self.assignment.name, user=self.outsider.name)
-		)
-
-	def test_a_programming_exercise_now_has_a_course_placement(self):
-		"""LMS Programming Exercise has no course field at all, so before the table only
-		a batch could ever grant one. This is the case that made registering its query
-		condition unsafe."""
-		self._place_in_lesson(self.course.name, "LMS Programming Exercise", self.exercise.name)
-		self.assertTrue(
-			can_access_assessment("LMS Programming Exercise", self.exercise.name, user=self.member.name)
-		)
-		self.assertFalse(
-			can_access_assessment("LMS Programming Exercise", self.exercise.name, user=self.outsider.name)
 		)
 
 	def test_an_in_video_quiz_is_reachable(self):
@@ -313,7 +300,6 @@ class TestAssessmentBatchAccess(BaseTestUtils):
 		)
 		cls.questions = cls._create_quiz_questions()
 		cls.quiz = cls._create_quiz(cls.questions, title=f"Batch Quiz {suffix}")
-		cls.exercise = cls._create_programming_exercise(title=f"Batch Exercise {suffix}")
 		cls.course = cls._create_course(title=f"Batch Course {suffix}", instructor=cls.instructor.name)
 		cls._create_evaluator(cls.evaluator.name)
 		cls._create_evaluator(cls.other_evaluator.name)
@@ -328,7 +314,6 @@ class TestAssessmentBatchAccess(BaseTestUtils):
 	def _create_batch(cls, title, evaluator, assessed):
 		assessments = [
 			{"assessment_type": "LMS Quiz", "assessment_name": cls.quiz.name},
-			{"assessment_type": "LMS Programming Exercise", "assessment_name": cls.exercise.name},
 		]
 		batch = frappe.get_doc(
 			{
@@ -364,13 +349,6 @@ class TestAssessmentBatchAccess(BaseTestUtils):
 	def test_a_batch_evaluator_reads_the_quiz_of_a_batch_they_evaluate(self):
 		self.assertTrue(can_access_assessment("LMS Quiz", self.quiz.name, user=self.evaluator.name))
 
-	def test_a_batch_evaluator_reads_the_programming_exercise_of_that_batch(self):
-		"""The branch filtered on assessment_type="LMS Quiz" literally, so every
-		non-quiz assessment fell out of it in the direction that refuses."""
-		self.assertTrue(
-			can_access_assessment("LMS Programming Exercise", self.exercise.name, user=self.evaluator.name)
-		)
-
 	def test_an_evaluator_of_a_batch_that_does_not_run_it_is_refused(self):
 		"""The grant is the batch's assessment list, not the Batch Evaluator role."""
 		self.assertTrue(
@@ -391,15 +369,8 @@ class TestAssessmentBatchAccess(BaseTestUtils):
 	def test_a_batch_evaluator_lists_the_quiz_of_a_batch_they_evaluate(self):
 		self.assertTrue(lists_for("LMS Quiz", self.quiz.name, self.evaluator.name))
 
-	def test_a_batch_evaluator_lists_the_programming_exercise_of_that_batch(self):
-		"""The clause carries the doctype under test rather than the literal "LMS Quiz"
-		the predicate half was written with. Hard-coding it fails in the refusing
-		direction, which is the direction that says nothing when it is wrong."""
-		self.assertTrue(lists_for("LMS Programming Exercise", self.exercise.name, self.evaluator.name))
-
 	def test_an_evaluator_of_a_batch_that_does_not_run_it_lists_nothing(self):
 		self.assertFalse(lists_for("LMS Quiz", self.quiz.name, self.other_evaluator.name))
-		self.assertFalse(lists_for("LMS Programming Exercise", self.exercise.name, self.other_evaluator.name))
 
 	def test_the_batch_instructor_lists_it(self):
 		self.assertTrue(lists_for("LMS Quiz", self.quiz.name, self.instructor.name))
@@ -418,7 +389,7 @@ class TestAssessmentBatchAccess(BaseTestUtils):
 		)
 		self._create_batch_enrollment(student.name, self.batch.name)
 		actors = [self.evaluator.name, self.other_evaluator.name, self.instructor.name, student.name]
-		for doctype, name in (("LMS Quiz", self.quiz.name), ("LMS Programming Exercise", self.exercise.name)):
+		for doctype, name in (("LMS Quiz", self.quiz.name),):
 			for actor in actors:
 				self.assertEqual(
 					can_access_assessment(doctype, name, user=actor),
@@ -453,7 +424,6 @@ class TestAssessmentListScope(BaseTestUtils):
 		cls.questions = cls._create_quiz_questions()
 		cls.quiz = cls._create_quiz(cls.questions, title=f"List Quiz {cls.suffix}")
 		cls.assignment = cls._create_assignment(title=f"List Assignment {cls.suffix}")
-		cls.exercise = cls._create_programming_exercise(title=f"List Exercise {cls.suffix}")
 		frappe.db.set_value("LMS Quiz", cls.quiz.name, "owner", cls.author.name)
 		cls._set_authors("LMS Quiz", cls.quiz.name, [cls.author.name])
 		cls._create_enrollment(cls.member.name, cls.course.name)
@@ -522,13 +492,6 @@ class TestAssessmentListScope(BaseTestUtils):
 		self._place_in_lesson(self.course.name, "LMS Assignment", self.assignment.name)
 		self.assertTrue(lists_for("LMS Assignment", self.assignment.name, self.member.name))
 		self.assertFalse(lists_for("LMS Assignment", self.assignment.name, self.outsider.name))
-
-	def test_a_programming_exercise_lists_from_a_course_placement(self):
-		"""It has neither a course column nor a lesson one, so until the placement table
-		the only clause that could ever list one was the batch's."""
-		self._place_in_lesson(self.course.name, "LMS Programming Exercise", self.exercise.name)
-		self.assertTrue(lists_for("LMS Programming Exercise", self.exercise.name, self.member.name))
-		self.assertFalse(lists_for("LMS Programming Exercise", self.exercise.name, self.outsider.name))
 
 	def test_an_instructor_only_placement_is_hidden_from_the_students_of_its_course(self):
 		lesson = self._place_in_lesson(self.course.name, "LMS Quiz", self.quiz.name, instructor_only=True)
@@ -643,14 +606,12 @@ class TestAssessmentListScope(BaseTestUtils):
 		that was right."""
 		self._place_in_lesson(self.course.name, "LMS Quiz", self.quiz.name)
 		self._place_in_lesson(self.course.name, "LMS Assignment", self.assignment.name)
-		self._place_in_lesson(self.course.name, "LMS Programming Exercise", self.exercise.name)
 		hidden = self._create_quiz(self.questions, title=f"List Hidden {self.suffix}")
 		self._place_in_lesson(self.course.name, "LMS Quiz", hidden.name, instructor_only=True)
 		assessments = (
 			("LMS Quiz", self.quiz.name),
 			("LMS Quiz", hidden.name),
 			("LMS Assignment", self.assignment.name),
-			("LMS Programming Exercise", self.exercise.name),
 		)
 		actors = (
 			self.member.name,

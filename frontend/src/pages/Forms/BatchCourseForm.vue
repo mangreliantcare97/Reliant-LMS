@@ -90,7 +90,7 @@ const batchCourses = createListResource({
 
 // The list this page inserted into lives on the tab behind it. Null when that
 // tab is not mounted (a deep link), which is correct — it fetches on mount
-// anyway. Mirrors LiveClassForm.vue's reloadLiveClassList().
+// anyway. Mirrors the reload other batch form routes do.
 const reloadBatchCourses = () => {
 	getCachedListResource(['batchCourses', props.batchName])?.reload()
 }

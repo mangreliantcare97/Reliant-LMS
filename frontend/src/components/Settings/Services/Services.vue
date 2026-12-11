@@ -9,25 +9,6 @@
 		@save="save"
 	>
 		<div class="divide-y divide-outline-elevation-2">
-			<div class="pb-3">
-				<div class="text-p-base-medium text-ink-gray-7 mb-2">
-					{{ __('Livecode URL') }}
-				</div>
-				<FormControl
-					type="text"
-					class="w-full"
-					:model-value="lmsSource.doc?.livecode_url"
-					:aria-label="__('Livecode URL')"
-					@update:model-value="(value: string) => setLmsField('livecode_url', value)"
-				/>
-				<div class="text-p-sm text-ink-gray-6 mt-1">
-					{{
-						__(
-							"Address of the LiveCode server that runs the code learners write in programming exercises. Leave it blank to use Frappe's hosted server, or see https://docs.frappe.io/learning/falcon-self-hosting-guide to host your own."
-						)
-					}}
-				</div>
-			</div>
 			<div class="py-3">
 				<div class="text-p-base-medium text-ink-gray-7 mb-2">
 					{{ __('Unsplash Access Key') }}

@@ -25,6 +25,17 @@ vi.mock('frappe-ui', () => ({
 	toast: toastMock,
 	createResource: () => ({ fetch: vi.fn() }),
 	LoadingIndicator: { template: '<span />' },
+	Button: {
+		inheritAttrs: false,
+		template: `<button v-bind="$attrs"><slot /></button>`,
+	},
+	Dialog: {
+		props: ['open', 'title', 'actions', 'size'],
+		emits: ['update:open'],
+		template: `<div v-if="open" role="dialog"><h2>{{ title }}</h2><slot />
+			<button v-for="a in actions" :key="a.label" :data-testid="'action-' + a.label" @click="a.onClick({})">{{ a.label }}</button>
+		</div>`,
+	},
 	FormControl: {
 		props: ['modelValue', 'label', 'disabled'],
 		emits: ['update:modelValue'],
@@ -203,6 +214,49 @@ describe('Settings member form', () => {
 		)
 		expect(record.save).not.toHaveBeenCalled()
 		expect(record.reload).toHaveBeenCalled()
+	})
+
+	it('shows the generated password once after creating a member', async () => {
+		record.doc = reactive({ email: 'ada@example.com', first_name: 'Ada' })
+		callMock.mockResolvedValueOnce({
+			name: 'ada@example.com',
+			email: 'ada@example.com',
+			password: 'TempPass123',
+		})
+		const w = mountForm('new')
+		await w.get('[data-testid="save"]').trigger('click')
+		await flushPromises()
+
+		// The form stays open on the credentials so the admin can send them.
+		expect(w.emitted('back')).toBeUndefined()
+		const dialog = w.get('[role="dialog"]')
+		expect(dialog.text()).toContain('ada@example.com')
+		expect(dialog.text()).toContain('TempPass123')
+
+		await w.get('[data-testid="action-Done"]').trigger('click')
+		await flushPromises()
+		expect(w.emitted('back')).toHaveLength(1)
+	})
+
+	it('resets a password through the API and shows the new one', async () => {
+		record.doc = reactive({
+			name: 'ada@example.com',
+			email: 'ada@example.com',
+			first_name: 'Ada',
+		})
+		callMock.mockResolvedValueOnce({
+			name: 'ada@example.com',
+			email: 'ada@example.com',
+			password: 'NewPass456',
+		})
+		const w = mountForm('ada@example.com')
+		await w.get('[data-testid="reset-password"]').trigger('click')
+		await flushPromises()
+
+		expect(callMock).toHaveBeenCalledWith('lms.lms.api.reset_member_password', {
+			user: 'ada@example.com',
+		})
+		expect(w.get('[role="dialog"]').text()).toContain('NewPass456')
 	})
 
 	it('closes an edited member only once the reload has finished', async () => {

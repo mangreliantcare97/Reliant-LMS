@@ -7,16 +7,11 @@ Every check passes the document: frappe.has_permission without one never reaches
 has_permission hook.
 """
 
-import json
-from unittest.mock import patch
-
 import frappe
 from frappe.client import set_value
 from frappe.utils import nowdate
 
 from lms.lms.api import get_announcements
-from lms.lms.doctype.lms_batch import lms_batch
-from lms.lms.doctype.lms_live_class.lms_live_class import LMSLiveClass
 from lms.lms.permissions import can_author_batch, can_instruct_batch
 from lms.lms.test_helpers import BaseTestUtils
 from lms.lms.utils import get_batch_details
@@ -90,42 +85,6 @@ class TestBatchAuthoringScope(BaseTestUtils):
 		cls.other_quiz = cls._create_quiz(cls._create_quiz_questions(), title=f"BAS Other Quiz {hash}")
 		cls._set_authors("LMS Quiz", cls.other_quiz.name, [cls.other_author.name])
 
-		cls.live_class = cls._live_class(cls.batch)
-		cls.zoom_account = cls._zoom_account(f"BAS Zoom {hash}")
-
-	@classmethod
-	def _zoom_account(cls, account_name):
-		frappe.get_doc(
-			{
-				"doctype": "LMS Zoom Settings",
-				"account_name": account_name,
-				"account_id": "acc-id",
-				"client_id": "client-id",
-				"client_secret": "secret",
-				"member": "Administrator",
-				"enabled": 1,
-			}
-		).insert()
-		return account_name
-
-	@classmethod
-	def _live_class(cls, batch):
-		# db_insert: validate() calls out to the conferencing provider.
-		doc = frappe.get_doc(
-			{
-				"doctype": "LMS Live Class",
-				"batch_name": batch,
-				"title": f"BAS Class {frappe.generate_hash(length=6)}",
-				"date": nowdate(),
-				"time": "10:00:00",
-				"duration": 60,
-				"timezone": "Asia/Kolkata",
-				"host": "Administrator",
-			}
-		)
-		doc.set_new_name()
-		doc.db_insert()
-		return doc.name
 
 	def _can(self, user, doctype, name, ptype):
 		return frappe.has_permission(doctype, ptype, doc=frappe.get_doc(doctype, name), user=user)
@@ -169,107 +128,13 @@ class TestBatchAuthoringScope(BaseTestUtils):
 		self.assertTrue(self._can(self.outsider.name, "LMS Batch", self.batch, "read"))
 		frappe.db.set_value("LMS Batch", self.batch, "published", 0)
 		self.assertFalse(self._can(self.outsider.name, "LMS Batch", self.batch, "read"))
-		self.assertTrue(self._can(self.outsider.name, "LMS Live Class", self.live_class, "read"))
 
 	def test_students_and_guests_cannot_author_a_batch(self):
 		for user in (self.student.name, "Guest"):
 			with self.subTest(user=user):
 				self.assertFalse(self._can(user, "LMS Batch", self.batch, "write"))
 
-	def test_an_untagged_evaluator_cannot_author_a_live_class(self):
-		for ptype in AUTHORING:
-			with self.subTest(ptype=ptype):
-				self.assertFalse(self._can(self.outsider.name, "LMS Live Class", self.live_class, ptype))
-
-	def test_instructors_and_moderators_can_author_a_live_class(self):
-		for user in (self.instructor.name, self.moderator.name):
-			with self.subTest(user=user):
-				self.assertTrue(self._can(user, "LMS Live Class", self.live_class, "write"))
-
-	def test_a_tagged_evaluator_reads_but_cannot_author_a_live_class(self):
-		# Only the batch's instructors schedule and change its classes.
-		self.assertTrue(self._can(self.evaluator.name, "LMS Live Class", self.live_class, "read"))
-		for ptype in AUTHORING:
-			with self.subTest(ptype=ptype):
-				self.assertFalse(self._can(self.evaluator.name, "LMS Live Class", self.live_class, ptype))
-
-	def test_a_tagged_evaluator_cannot_schedule_a_zoom_class(self):
-		frappe.db.set_value("LMS Batch", self.batch, "zoom_account", self.zoom_account)
-		frappe.set_user(self.evaluator.name)
-		with self.assertRaisesRegex(frappe.PermissionError, "Only the batch's editors"):
-			self._book_zoom_class(self.batch)
-		self.zoom_requests.request.assert_not_called()
-		self.zoom_requests.post.assert_not_called()
-
-	def test_a_tagged_evaluator_cannot_schedule_a_google_meet_class(self):
-		frappe.set_user(self.evaluator.name)
-		with patch.object(LMSLiveClass, "create_calendar_event") as calendar_call:
-			with self.assertRaisesRegex(frappe.PermissionError, "Only the batch's editors"):
-				lms_batch.create_google_meet_live_class(
-					batch_name=self.batch,
-					google_meet_account="does-not-matter",
-					title="Evaluator Class",
-					duration=30,
-					date=nowdate(),
-					time="10:00:00",
-					timezone="Asia/Kolkata",
-				)
-		calendar_call.assert_not_called()
-
-	def test_a_tagged_evaluator_cannot_create_a_live_class_through_the_document_api(self):
-		frappe.set_user(self.evaluator.name)
-		doc = frappe.get_doc(
-			{
-				"doctype": "LMS Live Class",
-				"batch_name": self.batch,
-				"title": "Evaluator Class",
-				"date": nowdate(),
-				"time": "10:00:00",
-				"duration": 60,
-				"timezone": "Asia/Kolkata",
-				"host": self.evaluator.name,
-			}
-		)
-		with patch.object(LMSLiveClass, "create_calendar_event"):
-			with self.assertRaises(frappe.PermissionError):
-				doc.insert()
-
-	def test_an_instructor_and_a_moderator_can_schedule_a_zoom_class(self):
-		frappe.db.set_value("LMS Batch", self.batch, "zoom_account", self.zoom_account)
-		for user in (self.instructor.name, self.moderator.name):
-			with self.subTest(user=user):
-				frappe.set_user(user)
-				self.assertEqual(self._book_zoom_class(self.batch).batch_name, self.batch)
-
-	def test_an_instructor_without_the_create_permission_cannot_schedule_a_class(self):
-		# Listed on the batch, but no role that may create an LMS Live Class: a row from
-		# before People checked eligibility.
-		batch = self._create_batch(
-			course=self.other_course,
-			instructor=self.instructor.name,
-			title=f"BAS Student Instructor Batch {frappe.generate_hash(length=6)}",
-			evaluator=self.evaluator.name,
-		).name
-		frappe.get_doc(
-			{
-				"doctype": "Course Instructor",
-				"parent": batch,
-				"parenttype": "LMS Batch",
-				"parentfield": "instructors",
-				"instructor": self.student.name,
-			}
-		).db_insert()
-		frappe.db.set_value("LMS Batch", batch, "zoom_account", self.zoom_account)
-		frappe.set_user(self.student.name)
-		self.assertFalse(get_batch_details(batch).get("can_schedule_classes"))
-		with self.assertRaisesRegex(
-			frappe.PermissionError, "You do not have permission to create a live class"
-		):
-			self._book_zoom_class(batch)
-		self.zoom_requests.request.assert_not_called()
-		self.zoom_requests.post.assert_not_called()
-
-	def test_only_an_instructor_is_told_they_can_schedule_classes(self):
+	def test_only_an_instructor_is_told_they_can_manage_the_batch(self):
 		for user, batch, expected in (
 			(self.course_author.name, self.course_creator_batch, True),
 			(self.moderator.name, self.batch, True),
@@ -279,7 +144,6 @@ class TestBatchAuthoringScope(BaseTestUtils):
 				frappe.set_user(user)
 				details = get_batch_details(batch)
 				self.assertTrue(details.get("can_manage"))
-				self.assertEqual(details.get("can_schedule_classes"), expected)
 				self.assertEqual(details.get("can_change_instructors"), expected)
 
 	def test_a_tagged_evaluator_cannot_add_themselves_as_an_instructor(self):
@@ -301,67 +165,10 @@ class TestBatchAuthoringScope(BaseTestUtils):
 
 		self.assertTrue(can_instruct_batch(self.batch, user=self.outsider.name))
 
-	def _book_zoom_class(self, batch):
-		"""create_live_class with Zoom's HTTP calls and the class's calendar stubbed out."""
-		with (
-			patch.object(lms_batch, "requests") as mocked_requests,
-			patch.object(LMSLiveClass, "create_calendar_event"),
-			patch(
-				"lms.lms.doctype.lms_live_class.lms_live_class.get_live_class_calendar",
-				return_value="test-calendar",
-			),
-		):
-			self.zoom_requests = mocked_requests
-			mocked_requests.request.return_value.json.return_value = {"access_token": "test-token"}
-			mocked_requests.post.return_value.status_code = 201
-			mocked_requests.post.return_value.text = json.dumps(
-				{"start_url": "https://zoom.us/s/1", "join_url": "https://zoom.us/j/1", "id": "1"}
-			)
-			return lms_batch.create_live_class(
-				batch_name=batch,
-				zoom_account=self.zoom_account,
-				title="Scheduled Class",
-				duration=30,
-				date=nowdate(),
-				time="10:00:00",
-				timezone="Asia/Kolkata",
-				auto_recording="No Recording",
-			)
-
-	def test_a_live_class_cannot_be_moved_out_of_a_batch_you_do_not_author(self):
-		doc = frappe.get_doc("LMS Live Class", self.live_class)
-		doc.batch_name = self.outsider_batch
-		self.assertFalse(frappe.has_permission("LMS Live Class", "write", doc=doc, user=self.outsider.name))
-
-	def test_a_live_class_cannot_be_moved_into_a_batch_you_do_not_author(self):
-		doc = frappe.get_doc("LMS Live Class", self.live_class)
-		doc.batch_name = self.outsider_batch
-		self.assertFalse(frappe.has_permission("LMS Live Class", "write", doc=doc, user=self.instructor.name))
-
-	def test_a_live_class_can_be_created_in_a_batch_you_author(self):
-		doc = frappe.new_doc("LMS Live Class")
-		doc.batch_name = self.batch
-		self.assertTrue(frappe.has_permission("LMS Live Class", "create", doc=doc, user=self.instructor.name))
-		self.assertFalse(frappe.has_permission("LMS Live Class", "create", doc=doc, user=self.outsider.name))
-
-	def test_a_deleted_batch_does_not_authorise_its_old_instructor(self):
-		gone = self._create_batch(
-			course=frappe.db.get_value("Batch Course", {"parent": self.batch}, "course"),
-			instructor=self.instructor.name,
-			title=f"BAS Gone Batch {frappe.generate_hash(length=6)}",
-			evaluator=self.evaluator.name,
-		)
-		live_class = self._live_class(gone.name)
-		# Leaves the Course Instructor / Batch Course rows behind as orphans.
-		frappe.db.delete("LMS Batch", gone.name)
-
-		self.assertFalse(self._can(self.instructor.name, "LMS Live Class", live_class, "write"))
-
-	def test_a_bare_system_manager_keeps_batch_and_live_class_access(self):
+	def test_a_bare_system_manager_keeps_batch_access(self):
 		for ptype in AUTHORING:
 			with self.subTest(ptype=ptype):
 				self.assertTrue(self._can(self.system_manager.name, "LMS Batch", self.batch, ptype))
-				self.assertTrue(self._can(self.system_manager.name, "LMS Live Class", self.live_class, ptype))
 
 	def test_a_bare_system_manager_keeps_read_on_an_unpublished_batch(self):
 		frappe.db.set_value("LMS Batch", self.outsider_batch, "published", 0)
@@ -380,88 +187,15 @@ class TestBatchAuthoringScope(BaseTestUtils):
 		doc = frappe.new_doc("LMS Batch")
 		self.assertTrue(frappe.has_permission("LMS Batch", "create", doc=doc, user=self.outsider.name))
 
-	def test_an_untagged_evaluator_cannot_create_a_zoom_class_before_the_meeting_is_booked(self):
-		frappe.set_user(self.outsider.name)
-		with patch.object(lms_batch, "requests") as mocked_requests:
-			with self.assertRaises(frappe.PermissionError):
-				lms_batch.create_live_class(
-					batch_name=self.batch,
-					zoom_account="does-not-matter",
-					title="Hijacked Class",
-					duration=30,
-					date=nowdate(),
-					time="10:00:00",
-					timezone="Asia/Kolkata",
-					auto_recording="No Recording",
-				)
-			mocked_requests.post.assert_not_called()
-
-	def test_an_untagged_evaluator_cannot_create_a_google_meet_class(self):
-		frappe.set_user(self.outsider.name)
-		with self.assertRaises(frappe.PermissionError):
-			lms_batch.create_google_meet_live_class(
-				batch_name=self.batch,
-				google_meet_account="does-not-exist",
-				title="Hijacked Class",
-				duration=30,
-				date=nowdate(),
-				time="10:00:00",
-				timezone="Asia/Kolkata",
-			)
-
 	def test_an_untagged_course_creator_cannot_author_a_batch(self):
 		for ptype in AUTHORING:
 			with self.subTest(ptype=ptype):
 				self.assertFalse(self._can(self.course_author.name, "LMS Batch", self.batch, ptype))
 
-	def test_a_tagged_course_creator_can_author_a_batch_and_its_live_class(self):
+	def test_a_tagged_course_creator_can_author_a_batch(self):
 		# Manage, not own: a Moderator or evaluator creates and deletes the batch.
 		self.assertTrue(self._can(self.course_author.name, "LMS Batch", self.course_creator_batch, "write"))
 		self.assertFalse(self._can(self.course_author.name, "LMS Batch", self.course_creator_batch, "delete"))
-		live_class = self._live_class(self.course_creator_batch)
-		self.assertTrue(self._can(self.course_author.name, "LMS Live Class", live_class, "write"))
-
-	def test_a_tagged_course_creator_can_book_a_zoom_meeting(self):
-		# The account is not theirs, so it must be the batch's own.
-		frappe.db.set_value("LMS Batch", self.course_creator_batch, "zoom_account", self.zoom_account)
-		# The gate create_live_class checks: a listed instructor AND the create DocPerm.
-		frappe.set_user(self.course_author.name)
-		self.assertTrue(can_instruct_batch(self.course_creator_batch))
-		self.assertTrue(frappe.has_permission("LMS Live Class", "create"))
-
-		class_details = self._book_zoom_class(self.course_creator_batch)
-
-		self.zoom_requests.request.assert_called_once()
-		self.zoom_requests.post.assert_called_once()
-		self.assertEqual(class_details.batch_name, self.course_creator_batch)
-		self.assertEqual(class_details.zoom_account, self.zoom_account)
-
-	def test_an_untagged_course_creator_cannot_book_a_meeting(self):
-		frappe.set_user(self.course_author.name)
-		with patch.object(lms_batch, "requests") as mocked_requests:
-			with self.assertRaises(frappe.PermissionError):
-				lms_batch.create_live_class(
-					batch_name=self.batch,
-					zoom_account="does-not-matter",
-					title="Hijacked Class",
-					duration=30,
-					date=nowdate(),
-					time="10:00:00",
-					timezone="Asia/Kolkata",
-					auto_recording="No Recording",
-				)
-			mocked_requests.post.assert_not_called()
-
-		with self.assertRaises(frappe.PermissionError):
-			lms_batch.create_google_meet_live_class(
-				batch_name=self.batch,
-				google_meet_account="does-not-exist",
-				title="Hijacked Class",
-				duration=30,
-				date=nowdate(),
-				time="10:00:00",
-				timezone="Asia/Kolkata",
-			)
 
 	def test_a_tagged_course_creator_can_enrol_a_student(self):
 		student = self._create_user(

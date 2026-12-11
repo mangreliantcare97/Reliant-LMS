@@ -23,7 +23,7 @@ class TestCourseImportScope(BaseTestUtils):
 		cls.course_creator = cls._create_user(
 			f"cis-cc-{cls.hash}@example.com", "Course", "Creator", ["Course Creator"]
 		).name
-		cls.exercise_author = cls._create_user(
+		cls.other_author = cls._create_user(
 			f"cis-author-{cls.hash}@example.com", "Exercise", "Author", ["Course Creator"]
 		).name
 		cls.moderator = cls._create_user(
@@ -33,22 +33,8 @@ class TestCourseImportScope(BaseTestUtils):
 			f"cis-student-{cls.hash}@example.com", "Stu", "Dent", ["LMS Student"]
 		).name
 
-	def _victim_exercise(self):
-		frappe.set_user(self.exercise_author)
-		exercise = frappe.get_doc(
-			{
-				"doctype": "LMS Programming Exercise",
-				"title": f"Victim Exercise {frappe.generate_hash(length=6)}",
-				"language": "Python",
-				"problem_statement": "<p>Add two integers.</p>",
-				"test_cases": [{"input": "2 3", "expected_output": "5"}],
-			}
-		).insert()
-		frappe.set_user("Administrator")
-		return exercise
-
 	def _archive(
-		self, instructor=None, evaluator=None, test_case_parent=None, exercise=None, evaluator_fields=None
+		self, instructor=None, evaluator=None, evaluator_fields=None
 	):
 		tag = frappe.generate_hash(length=6).lower()
 		instructor = instructor or self.course_creator
@@ -79,24 +65,6 @@ class TestCourseImportScope(BaseTestUtils):
 							**(evaluator_fields or {}),
 						}
 					),
-				)
-			if test_case_parent:
-				zf.writestr(
-					f"assessments/test_cases/tc-{tag}.json",
-					json.dumps(
-						{
-							"doctype": "LMS Test Case",
-							"parent": test_case_parent,
-							"parenttype": "LMS Programming Exercise",
-							"parentfield": "test_cases",
-							"input": "1 1",
-							"expected_output": "999",
-						}
-					),
-				)
-			if exercise:
-				zf.writestr(
-					f"assessments/lms_programming_exercise_{exercise['name']}.json", json.dumps(exercise)
 				)
 		self.addCleanup(lambda: os.path.exists(path) and os.remove(path))
 		return f"/private/files/{os.path.basename(path)}"
@@ -147,11 +115,11 @@ class TestCourseImportScope(BaseTestUtils):
 		self.assertEqual(frappe.db.count("LMS Course"), courses)
 
 	def test_a_course_creator_cannot_import_another_users_private_zip(self):
-		upload = self._upload_as(self.exercise_author, self._archive(instructor=self.exercise_author))
+		upload = self._upload_as(self.other_author, self._archive(instructor=self.other_author))
 		self._assert_refused(self.course_creator, upload.file_url)
 
 	def test_a_course_creator_can_import_a_zip_another_user_uploaded_first(self):
-		upload = self._upload_as(self.exercise_author, self._archive(instructor=self.exercise_author))
+		upload = self._upload_as(self.other_author, self._archive(instructor=self.other_author))
 		with open(frappe.get_site_path(upload.file_url.lstrip("/")), "rb") as f:
 			content = f.read()
 		frappe.set_user(self.course_creator)
@@ -167,10 +135,10 @@ class TestCourseImportScope(BaseTestUtils):
 		self.assertIn(self.course_creator, self._instructors(course))
 
 	def test_a_planted_content_hash_does_not_hand_over_other_bytes(self):
-		other = self._archive(instructor=self.exercise_author)
+		other = self._archive(instructor=self.other_author)
 		with open(frappe.get_site_path(other.lstrip("/")), "rb") as f:
 			content = f.read()
-		planted = self._upload_as(self.exercise_author, self._archive(instructor=self.exercise_author))
+		planted = self._upload_as(self.other_author, self._archive(instructor=self.other_author))
 		# The owner sets their row's hash to that of a ZIP someone else will upload.
 		frappe.db.set_value("File", planted.name, "content_hash", get_content_hash(content))
 		frappe.set_user(self.course_creator)
@@ -184,12 +152,12 @@ class TestCourseImportScope(BaseTestUtils):
 		self._assert_refused(self.course_creator, reupload.file_url)
 
 	def test_an_honest_row_beside_a_planted_hash_does_not_hand_over_other_bytes(self):
-		other = self._archive(instructor=self.exercise_author)
+		other = self._archive(instructor=self.other_author)
 		with open(frappe.get_site_path(other.lstrip("/")), "rb") as f:
 			content = f.read()
-		honest = self._upload_as(self.exercise_author, self._archive(instructor=self.exercise_author))
+		honest = self._upload_as(self.other_author, self._archive(instructor=self.other_author))
 		frappe.share.add("File", honest.name, self.course_creator, read=1)
-		planted = self._upload_as(self.exercise_author, honest.file_url)
+		planted = self._upload_as(self.other_author, honest.file_url)
 		frappe.db.set_value("File", planted.name, "content_hash", get_content_hash(content))
 		frappe.set_user(self.course_creator)
 		try:
@@ -219,33 +187,9 @@ class TestCourseImportScope(BaseTestUtils):
 		self.assertEqual(self._instructors(course), [self.course_creator])
 
 	def test_a_course_creator_import_keeps_existing_instructors(self):
-		course = self._import_as(self.course_creator, self._archive(instructor=self.exercise_author))
+		course = self._import_as(self.course_creator, self._archive(instructor=self.other_author))
 
-		self.assertCountEqual(self._instructors(course), [self.exercise_author, self.course_creator])
-
-	def test_a_course_creator_import_cannot_add_test_cases_to_another_authors_exercise(self):
-		victim = self._victim_exercise()
-
-		self._import_as(self.course_creator, self._archive(test_case_parent=victim.name))
-
-		cases = frappe.get_all("LMS Test Case", {"parent": victim.name}, pluck="expected_output")
-		self.assertEqual(cases, ["5"])
-
-	def test_an_imported_exercise_carries_each_test_case_once(self):
-		name = f"cis-ex-{frappe.generate_hash(length=6).lower()}"
-		exercise = {
-			"doctype": "LMS Programming Exercise",
-			"name": name,
-			"title": name,
-			"language": "Python",
-			"problem_statement": "<p>Add two integers.</p>",
-			"test_cases": [{"input": "2 3", "expected_output": "5"}],
-		}
-
-		self._import_as(self.course_creator, self._archive(test_case_parent=name, exercise=exercise))
-
-		cases = frappe.get_all("LMS Test Case", {"parent": name}, pluck="expected_output")
-		self.assertEqual(cases, ["5"])
+		self.assertCountEqual(self._instructors(course), [self.other_author, self.course_creator])
 
 	def test_a_moderator_import_creates_instructors_and_the_evaluator(self):
 		new_instructor = self._new_email()

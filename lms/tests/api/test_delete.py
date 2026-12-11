@@ -576,20 +576,6 @@ class TestBatchDeletion(EmptyOrUnknownNameMixin, DeletionTestBase):
 			}
 		).insert(ignore_permissions=True)
 		topic, reply = self._create_discussion("LMS Batch", self.batch.name)
-		with patch("lms.lms.doctype.lms_live_class.lms_live_class.LMSLiveClass.create_calendar_event"):
-			# nosemgrep: lms-unjustified-ignore-permissions - test fixture seeding, not the permission under test
-			live_class = frappe.get_doc(
-				{
-					"doctype": "LMS Live Class",
-					"title": "Kick-off",
-					"date": nowdate(),
-					"time": "10:00:00",
-					"duration": 60,
-					"timezone": "Asia/Kolkata",
-					"host": self.instructor.name,
-					"batch_name": self.batch.name,
-				}
-			).insert(ignore_permissions=True)
 		certificate = self._create_certificate(self.course.name, self.student.name)
 		frappe.db.set_value("LMS Certificate", certificate.name, "batch_name", self.batch.name)
 		return {
@@ -597,7 +583,6 @@ class TestBatchDeletion(EmptyOrUnknownNameMixin, DeletionTestBase):
 			"LMS Batch Feedback": feedback.name,
 			"Discussion Topic": topic.name,
 			"Discussion Reply": reply.name,
-			"LMS Live Class": live_class.name,
 		}, certificate
 
 	def _assert_cascaded(self, dependants, certificate):

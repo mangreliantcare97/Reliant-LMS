@@ -18,11 +18,6 @@ import Coupons from '@/components/Settings/Coupons/Coupons.vue'
 import { transactionsPage } from '@/components/Settings/Transactions/transactions'
 import { badgeAssignmentsSettingsPage } from '@/components/Settings/Badges/badgeAssignments'
 import { badgesSettingsPage } from '@/components/Settings/Badges/badges'
-import { zoomSettingsPage } from '@/components/Settings/Zoom/zoom'
-import {
-	canManageGoogleMeet,
-	googleMeetSettingsPage,
-} from '@/components/Settings/GoogleMeet/googleMeet'
 import { canManageGoogleIntegrations } from '@/components/Settings/GoogleApi/googleApi'
 import Services from '@/components/Settings/Services/Services.vue'
 import LessonEmbeds from '@/components/Settings/LessonEmbeds/LessonEmbeds.vue'
@@ -156,10 +151,6 @@ export const settingsTree: SettingsGroup[] = [
 											label: __('Assignments'),
 											name: 'enforce_assignment_completion',
 										},
-										{
-											label: __('Programming exercises'),
-											name: 'enforce_programming_exercise_completion',
-										},
 									],
 								},
 								{
@@ -190,11 +181,6 @@ export const settingsTree: SettingsGroup[] = [
 											caution: __(
 												'The lesson completes only after an instructor grades it.'
 											),
-										},
-										{
-											label: __('Programming exercises'),
-											name: 'enforce_programming_exercise_passing',
-											requires: 'enforce_programming_exercise_completion',
 										},
 									],
 								},
@@ -350,18 +336,9 @@ export const settingsTree: SettingsGroup[] = [
 					sections: [
 						{
 							label: __('Configuration'),
+							// The currency is not a setting: the platform bills in GBP only,
+							// so there is nothing here to choose.
 							fields: [
-								{
-									label: __('Primary currency'),
-									name: 'default_currency',
-									type: 'link',
-									doctype: 'Currency',
-									query: 'lms.lms.api.search_currencies',
-									description: __('New courses and batches are priced in it.'),
-									// Shown, never written by being shown: the server reads a
-									// blank one as USD too (get_primary_currency).
-									displayFallback: 'USD',
-								},
 								{
 									label: __('Payment Gateway'),
 									name: 'payment_gateway',
@@ -372,11 +349,11 @@ export const settingsTree: SettingsGroup[] = [
 									),
 								},
 								{
-									label: __('Apply GST for India'),
-									name: 'apply_gst',
+									label: __('Apply VAT'),
+									name: 'apply_vat',
 									type: 'checkbox',
 									description: __(
-										'If enabled, GST will be applied to the price for students from India.'
+										'If enabled, UK VAT at 20% will be applied to the price for students billed in the United Kingdom.'
 									),
 								},
 							],
@@ -429,8 +406,7 @@ export const settingsTree: SettingsGroup[] = [
 		],
 	},
 	{
-		// Conferencing folded in here. Google Meet, Calendar and Zoom are
-		// conferencing providers, no different from the rest of Integrations.
+		// Conferencing folded in here. Calendar is an integration like the rest.
 		label: __('Integrations'),
 		items: [
 			{
@@ -453,21 +429,6 @@ export const settingsTree: SettingsGroup[] = [
 				records: true,
 				condition: canManageGoogleIntegrations,
 				page: googleCalendarSettingsPage,
-			},
-			{
-				label: __('Google Meet'),
-				slug: 'google-meet',
-				icon: 'lucide-presentation',
-				records: true,
-				condition: canManageGoogleMeet,
-				page: googleMeetSettingsPage,
-			},
-			{
-				label: __('Zoom'),
-				slug: 'zoom',
-				icon: 'lucide-video',
-				records: true,
-				page: zoomSettingsPage,
 			},
 			{
 				label: __('Raven'),
