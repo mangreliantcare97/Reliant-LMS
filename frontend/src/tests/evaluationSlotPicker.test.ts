@@ -59,7 +59,7 @@ vi.mock('@/utils', () => ({
 const COURSE = 'course-1'
 
 /**
- * A Monday 09:00 Asia/Kolkata slot is Sunday 20:30 in America/Los_Angeles, so
+ * A Monday 06:00 Europe/London slot is Sunday 22:00 in America/Los_Angeles, so
  * the group is Sunday and holds slots stored on two different dates.
  */
 const SCHEDULE = [
@@ -74,17 +74,17 @@ const SCHEDULE = [
 				day: 'Sunday',
 				start_time: '23:00:00',
 				end_time: '23:30:00',
-				display_start_time: '10:30:00',
-				display_end_time: '11:00:00',
+				display_start_time: '15:00:00',
+				display_end_time: '15:30:00',
 				display_end_date: '2026-08-02',
 			},
 			{
 				date: '2026-08-03',
 				day: 'Monday',
-				start_time: '09:00:00',
-				end_time: '10:00:00',
-				display_start_time: '20:30:00',
-				display_end_time: '21:30:00',
+				start_time: '06:00:00',
+				end_time: '07:00:00',
+				display_start_time: '22:00:00',
+				display_end_time: '23:00:00',
 				display_end_date: '2026-08-02',
 			},
 		],
@@ -145,9 +145,9 @@ describe('evaluation slot picker', () => {
 		const wrapper = await mountPicker()
 		const labels = wrapper.findAll('.grid button').map((b) => b.text())
 
-		expect(labels).toEqual(['10:30 - 11:00', '20:30 - 21:30'])
-		expect(wrapper.text()).not.toContain('09:00')
-		expect(wrapper.text()).not.toContain('23:00')
+		expect(labels).toEqual(['15:00 - 15:30', '22:00 - 23:00'])
+		expect(wrapper.text()).not.toContain('06:00')
+		expect(wrapper.text()).not.toContain('23:30')
 	})
 
 	it('labels the range with the display timezone', async () => {
@@ -175,8 +175,8 @@ describe('evaluation slot picker', () => {
 			course: COURSE,
 			date: '2026-08-03',
 			day: 'Monday',
-			start_time: '09:00:00',
-			end_time: '10:00:00',
+			start_time: '06:00:00',
+			end_time: '07:00:00',
 		})
 	})
 
@@ -191,8 +191,8 @@ describe('evaluation slot picker', () => {
 	})
 
 	it('marks a slot whose converted end falls on the next day', async () => {
-		// 17:00-19:00 Asia/Kolkata is 23:30-01:30 in Pacific/Auckland: one system
-		// day, two display days. "23:30 - 01:30" alone would not say which.
+		// 12:00-13:30 Europe/London is 23:00-00:30 in Pacific/Auckland: one system
+		// day, two display days. "23:00 - 00:30" alone would not say which.
 		const wrapper = await mountPicker([
 			{
 				...SCHEDULE[0],
@@ -200,11 +200,11 @@ describe('evaluation slot picker', () => {
 					{
 						date: '2026-08-03',
 						day: 'Monday',
-						start_time: '17:00:00',
-						end_time: '19:00:00',
-						display_start_time: '23:30:00',
-						display_end_time: '01:30:00',
-						display_end_date: '2026-08-03',
+						start_time: '12:00:00',
+						end_time: '13:30:00',
+						display_start_time: '23:00:00',
+						display_end_time: '00:30:00',
+						display_end_date: '2026-08-04',
 					},
 				],
 			},
@@ -212,7 +212,7 @@ describe('evaluation slot picker', () => {
 
 		const button = wrapper.find('.grid button')
 		expect(button.find('sup').exists()).toBe(true)
-		expect(button.attributes('aria-label')).toContain('2026-08-03')
+		expect(button.attributes('aria-label')).toContain('2026-08-04')
 	})
 
 	it('does not mark a slot that ends on the day it is rendered under', async () => {
@@ -220,7 +220,7 @@ describe('evaluation slot picker', () => {
 		const buttons = wrapper.findAll('.grid button')
 
 		expect(buttons.every((b) => !b.find('sup').exists())).toBe(true)
-		expect(buttons[0].attributes('aria-label')).toBe('10:30 - 11:00')
+		expect(buttons[0].attributes('aria-label')).toBe('15:00 - 15:30')
 	})
 
 	it('repeats the zone on days whose offset differs from the header', async () => {

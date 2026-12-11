@@ -1,7 +1,7 @@
-/** Billing.vue: India state validation and checkout error surfacing. */
-// A case-sensitive state whitelist that also omitted every union territory
-// rejected "GUJARAT", and the rejection reached the user as an empty toast
-// (toast.error was handed the raw Error), so the button looked dead.
+/** Billing.vue: UK county validation and checkout error surfacing. */
+// A case-sensitive county whitelist rejected "GREATER LONDON", and the
+// rejection reached the user as an empty toast (toast.error was handed the raw
+// Error), so the button looked dead.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { reactive } from 'vue'
@@ -36,12 +36,11 @@ const FIELD_META = {
 	address_line1: { reqd: 1 },
 	city: { reqd: 1 },
 	state: { reqd: 0 },
-	country: { reqd: 1, default: 'India' },
+	country: { reqd: 1, default: 'United Kingdom' },
 	pincode: { reqd: 0 },
 	phone: { reqd: 0 },
 	source: { reqd: 0 },
 	vat_number: { reqd: 0 },
-	pan: { reqd: 0 },
 }
 
 const SUMMARY = {
@@ -190,14 +189,14 @@ vi.mock('@/utils/basePath', () => ({ getLmsRoute: (r: string) => `/lms/${r}` }))
 vi.stubGlobal('__', (s: string) => s)
 
 const address = (over: Record<string, unknown> = {}) => ({
-	billing_name: 'Channeltech Systems Pvt Ltd',
-	address_line1: 'Best Paper Mill Compound',
+	billing_name: 'Channeltech Systems Ltd',
+	address_line1: '1 Best Paper Mill Road',
 	address_line2: '',
-	city: 'Vapi',
-	state: 'Gujarat',
-	country: 'India',
-	pincode: '396195',
-	phone: '9974447180',
+	city: 'London',
+	state: 'Greater London',
+	country: 'United Kingdom',
+	pincode: 'SW1A 1AA',
+	phone: '020 7946 0958',
 	...over,
 })
 
@@ -243,44 +242,41 @@ const checkoutAddress = () => {
 	return call.params.address
 }
 
-describe('Billing: India state field', () => {
+describe('Billing: UK county field', () => {
 	beforeEach(() => {
 		submitted.length = 0
 		unhandled.length = 0
 		vi.clearAllMocks()
 	})
 
-	it('offers the canonical states as options instead of free text', async () => {
+	it('offers the canonical counties as options instead of free text', async () => {
 		const wrapper = await mountBilling()
-		const select = wrapper.find('[data-testid="combobox-State/Province"]')
+		const select = wrapper.find('[data-testid="combobox-County"]')
 		expect(select.exists()).toBe(true)
-		expect(wrapper.find('[data-testid="fc-State/Province"]').exists()).toBe(
-			false
-		)
+		expect(wrapper.find('[data-testid="fc-County"]').exists()).toBe(false)
 
 		const options = select.findAll('option').map((o) => o.text())
-		expect(options).toContain('Gujarat')
-		// Union territories were missing from the original list, so anyone in one
-		// of them could not check out at all.
+		expect(options).toContain('Greater London')
+		// Every part of the UK is represented, so no address is left without an
+		// option that matches it.
 		expect(options).toEqual(
 			expect.arrayContaining([
-				'Chandigarh',
-				'Puducherry',
-				'Ladakh',
-				'Lakshadweep',
-				'Andaman and Nicobar Islands',
-				'Dadra and Nagar Haveli and Daman and Diu',
+				'Kent',
+				'Greater Manchester',
+				'Gwynedd',
+				'Glasgow City',
+				'Belfast',
 			])
 		)
 	})
 
 	it.each([
-		// All-caps saved state.
-		{ stored: 'GUJARAT', sent: 'Gujarat' },
+		// All-caps saved county.
+		{ stored: 'GREATER LONDON', sent: 'Greater London' },
 		// Stray case and whitespace typed elsewhere.
-		{ stored: '  tamil nadu ', sent: 'Tamil Nadu' },
-		// A union territory.
-		{ stored: 'Chandigarh', sent: 'Chandigarh' },
+		{ stored: '  kent ', sent: 'Kent' },
+		// A county in another part of the UK.
+		{ stored: 'Belfast', sent: 'Belfast' },
 	])('checks out with $stored saved as $sent', async ({ stored, sent }) => {
 		const wrapper = await mountBilling({ state: stored })
 		await consent(wrapper)
@@ -291,8 +287,8 @@ describe('Billing: India state field', () => {
 		expect(checkoutAddress().state).toBe(sent)
 	})
 
-	it('still blocks a state that is not a real one', async () => {
-		const wrapper = await mountBilling({ state: 'Gujrat' })
+	it('still blocks a county that is not a real one', async () => {
+		const wrapper = await mountBilling({ state: 'Greater Lndon' })
 		await consent(wrapper)
 		await proceed(wrapper)
 
@@ -300,7 +296,7 @@ describe('Billing: India state field', () => {
 		expect(toastMock.error).toHaveBeenCalled()
 	})
 
-	it('keeps the state as free text outside India', async () => {
+	it('keeps the state as free text outside the UK', async () => {
 		const wrapper = await mountBilling({ country: 'Germany', state: 'Bayern' })
 		await consent(wrapper)
 		await proceed(wrapper)
@@ -370,13 +366,13 @@ describe('Billing: checkout validation errors reach the user', () => {
 		).toBe(false)
 	})
 
-	it('toasts readable text for an invalid state', async () => {
-		const wrapper = await mountBilling({ state: 'Gujrat' })
+	it('toasts readable text for an invalid county', async () => {
+		const wrapper = await mountBilling({ state: 'Greater Lndon' })
 		await consent(wrapper)
 		await proceed(wrapper)
 
 		expect(toastMock.error).toHaveBeenCalledWith(
-			expect.stringContaining('state')
+			expect.stringContaining('county')
 		)
 	})
 })

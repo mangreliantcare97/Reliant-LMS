@@ -25,7 +25,7 @@ class TestEnrollmentIdentityFields(BaseTestUtils):
 		frappe.db.set_value(
 			"LMS Course",
 			cls.paid_course.name,
-			{"paid_course": 1, "course_price": 100, "currency": "INR"},
+			{"paid_course": 1, "course_price": 100, "currency": "GBP"},
 		)
 		cls.free_batch = cls._create_batch(
 			cls.free_course.name, cls.moderator.email, f"Free Batch {suffix}", cls.evaluator.email
@@ -36,7 +36,7 @@ class TestEnrollmentIdentityFields(BaseTestUtils):
 		frappe.db.set_value(
 			"LMS Batch",
 			cls.paid_batch.name,
-			{"paid_batch": 1, "amount": 100, "currency": "INR", "allow_self_enrollment": 1},
+			{"paid_batch": 1, "amount": 100, "currency": "GBP", "allow_self_enrollment": 1},
 		)
 
 	def setUp(self):

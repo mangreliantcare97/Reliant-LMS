@@ -20,7 +20,7 @@ class BatchFixtures(BaseTestUtils):
 				"end_date": add_days(nowdate(), 10),
 				"start_time": "09:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"published": published,
 				"description": f"A batch for {title}",
 				"batch_details": f"Details of {title}",

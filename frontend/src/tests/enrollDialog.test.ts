@@ -223,7 +223,7 @@ const paidCourse: EnrollTarget = {
 	doctype: 'LMS Course',
 	name: 'C1',
 	paidKind: 'course',
-	priceLabel: '₹100',
+	priceLabel: '£100',
 }
 
 beforeEach(() => {
@@ -254,7 +254,7 @@ beforeEach(() => {
 		})),
 		seats_left: null,
 		amount: 100,
-		currency: 'INR',
+		currency: 'GBP',
 	})
 	api[COURSE] = (params) => {
 		submitted.push(params)
@@ -399,12 +399,12 @@ const enroll = async (wrapper: Wrapper) => {
 const json = (params: Record<string, unknown>, key: string) =>
 	params[key] === undefined ? undefined : JSON.parse(String(params[key]))
 
-const inr = (amount: number) => formatMoney(amount, 'INR')
+const gbp = (amount: number) => formatMoney(amount, 'GBP')
 
 /** Opens the details for all and gives the common details a full address. */
 const commonAddress = async (
 	wrapper: Wrapper,
-	address: [string, string, string] = ['1 Main St', 'Pune', 'India']
+	address: [string, string, string] = ['1 Main St', 'Manchester', 'United Kingdom']
 ) => {
 	await press(wrapper, 'enroll-details')
 	await fillAddress(wrapper, address)
@@ -420,7 +420,7 @@ const editGroup = async (wrapper: Wrapper, ...members: string[]) => {
 describe('Enroll Students dialog, end to end', () => {
 	it('starts on the details for all until everyone has an address, then enrolls the common details', async () => {
 		const wrapper = await openDialog(['a@x.com', 'b@x.com'])
-		expect(column(wrapper, 'a@x.com', 'payment')).toBe(inr(100))
+		expect(column(wrapper, 'a@x.com', 'payment')).toBe(gbp(100))
 		expect(rowEl(wrapper, 'a@x.com').find('[data-col="billing"]').text()).toBe(
 			'Requires address'
 		)
@@ -431,19 +431,19 @@ describe('Enroll Students dialog, end to end', () => {
 		expect(tickedRows(wrapper)).toEqual(['a@x.com', 'b@x.com'])
 		expect(hasField(wrapper, 'Billing name')).toBe(false)
 		expect(missingNote(wrapper)).toBe('Missing: Billing address')
-		await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+		await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 		expect(missingNote(wrapper)).toBe('')
 		await closePanel(wrapper)
 		expect(tickedRows(wrapper)).toEqual([])
-		expect(column(wrapper, 'b@x.com', 'billing')).toBe('1 Main St, Pune, India')
+		expect(column(wrapper, 'b@x.com', 'billing')).toBe('1 Main St, Manchester, United Kingdom')
 		const params = await enroll(wrapper)
 		expect(json(params, 'payment_details')).toEqual({
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			address: {
 				address_line1: '1 Main St',
-				city: 'Pune',
-				country: 'India',
+				city: 'Manchester',
+				country: 'United Kingdom',
 			},
 		})
 		expect(params.member_payment_details).toBeUndefined()
@@ -476,7 +476,7 @@ describe('Enroll Students dialog, end to end', () => {
 	it('clearing every common address field leaves them empty and asks for an address', async () => {
 		const wrapper = await openDialog(['a@x.com', 'b@x.com'])
 		await press(wrapper, 'enroll-details')
-		await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+		await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 		for (const name of ADDRESS) await backspace(wrapper, name)
 		expect(addressValues(wrapper)).toEqual(['', '', ''])
 		expect(missingNote(wrapper)).toBe('Missing: Billing address')
@@ -488,18 +488,18 @@ describe('Enroll Students dialog, end to end', () => {
 		await editGroup(wrapper, 'a@x.com')
 		expect(panelTitle(wrapper)).toBe('Ann')
 		expect(shown(wrapper, 'Amount').value).toBe('100')
-		expect(shown(wrapper, 'Currency').value).toBe('INR')
+		expect(shown(wrapper, 'Currency').value).toBe('GBP')
 		expect(shown(wrapper, 'Billing name')).toEqual({
 			value: '',
 			placeholder: 'Ann',
 		})
-		expect(addressValues(wrapper)).toEqual(['1 Main St', 'Pune', 'India'])
+		expect(addressValues(wrapper)).toEqual(['1 Main St', 'Manchester', 'United Kingdom'])
 		await type(wrapper, 'Amount', '40')
 		await type(wrapper, 'Billing name', 'Acme')
-		expect(column(wrapper, 'a@x.com', 'payment')).toContain(inr(40))
+		expect(column(wrapper, 'a@x.com', 'payment')).toContain(gbp(40))
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'payment')).toBe(inr(40))
-		expect(column(wrapper, 'b@x.com', 'payment')).toBe(inr(100))
+		expect(column(wrapper, 'a@x.com', 'payment')).toBe(gbp(40))
+		expect(column(wrapper, 'b@x.com', 'payment')).toBe(gbp(100))
 		const params = await enroll(wrapper)
 		expect(json(params, 'member_payment_details')).toEqual({
 			'a@x.com': { amount: 40, billing_name: 'Acme' },
@@ -512,19 +512,19 @@ describe('Enroll Students dialog, end to end', () => {
 			const wrapper = await openDialog(['a@x.com', 'b@x.com', 'c@x.com'])
 			await press(wrapper, 'enroll-details')
 			await type(wrapper, 'Source', 'Web')
-			await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+			await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 			await closePanel(wrapper)
 			await editGroup(wrapper, 'a@x.com', 'b@x.com')
 			await type(wrapper, name, name === 'Amount' ? '55' : 'Own')
 			await backspace(wrapper, name)
 			const placeholder = {
 				Amount: '100',
-				Currency: 'INR',
+				Currency: 'GBP',
 				Source: 'Web',
 				'Billing name': "Each student's name",
 			}[name]
 			expect(shown(wrapper, name)).toEqual({ value: '', placeholder })
-			await type(wrapper, 'City', 'Mumbai')
+			await type(wrapper, 'City', 'London')
 			expect(shown(wrapper, name).value).toBe('')
 			await closePanel(wrapper)
 			const params = await enroll(wrapper)
@@ -542,7 +542,7 @@ describe('Enroll Students dialog, end to end', () => {
 		const wrapper = await openDialog(['a@x.com', 'b@x.com'])
 		await press(wrapper, 'enroll-details')
 		await type(wrapper, 'Source', 'Web')
-		await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+		await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 		await closePanel(wrapper)
 		await editGroup(wrapper, 'a@x.com')
 		await type(wrapper, 'Source', 'Referral')
@@ -572,7 +572,7 @@ describe('Enroll Students dialog, end to end', () => {
 		await type(wrapper, 'Amount', '1000')
 		expect(valueOf(wrapper, 'Amount')).toBe('1000')
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'payment')).toBe(inr(1000))
+		expect(column(wrapper, 'a@x.com', 'payment')).toBe(gbp(1000))
 		const params = await enroll(wrapper)
 		expect(json(params, 'payment_details').amount).toBe(100)
 	})
@@ -603,9 +603,9 @@ describe('Enroll Students dialog, end to end', () => {
 		})
 		await type(wrapper, 'Amount', '60')
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'payment')).toBe(inr(60))
-		expect(column(wrapper, 'b@x.com', 'payment')).toBe(inr(60))
-		expect(column(wrapper, 'c@x.com', 'payment')).toBe(inr(100))
+		expect(column(wrapper, 'a@x.com', 'payment')).toBe(gbp(60))
+		expect(column(wrapper, 'b@x.com', 'payment')).toBe(gbp(60))
+		expect(column(wrapper, 'c@x.com', 'payment')).toBe(gbp(100))
 	})
 
 	it('editing an inherited address for ticked students copies the common one', async () => {
@@ -613,11 +613,11 @@ describe('Enroll Students dialog, end to end', () => {
 		await commonAddress(wrapper)
 		await editGroup(wrapper, 'a@x.com', 'b@x.com')
 		await backspace(wrapper, 'City')
-		await type(wrapper, 'City', 'Goa')
-		expect(addressValues(wrapper)).toEqual(['1 Main St', 'Goa', 'India'])
+		await type(wrapper, 'City', 'Kent')
+		expect(addressValues(wrapper)).toEqual(['1 Main St', 'Kent', 'United Kingdom'])
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'billing')).toBe('1 Main St, Goa, India')
-		expect(column(wrapper, 'c@x.com', 'billing')).toBe('1 Main St, Pune, India')
+		expect(column(wrapper, 'a@x.com', 'billing')).toBe('1 Main St, Kent, United Kingdom')
+		expect(column(wrapper, 'c@x.com', 'billing')).toBe('1 Main St, Manchester, United Kingdom')
 	})
 
 	it('clearing every address field for ticked students leaves them empty, not refilled with the common one', async () => {
@@ -649,7 +649,7 @@ describe('Enroll Students dialog, end to end', () => {
 		await commonAddress(wrapper)
 		await editGroup(wrapper, 'a@x.com')
 		await backspace(wrapper, 'City')
-		await type(wrapper, 'City', 'Goa')
+		await type(wrapper, 'City', 'Kent')
 		await closePanel(wrapper)
 		return wrapper
 	}
@@ -680,39 +680,39 @@ describe('Enroll Students dialog, end to end', () => {
 		await backspace(wrapper, 'City')
 		expect(addressValues(wrapper)).toEqual(['', '', ''])
 		expect(has(wrapper, 'address-differs')).toBe(false)
-		await fillAddress(wrapper, ['2 Hill Rd', 'Delhi', 'India'])
+		await fillAddress(wrapper, ['2 Hill Rd', 'Leeds', 'United Kingdom'])
 		await closePanel(wrapper)
 		expect(column(wrapper, 'a@x.com', 'billing')).toBe(
-			'2 Hill Rd, Delhi, India'
+			'2 Hill Rd, Leeds, United Kingdom'
 		)
 		expect(column(wrapper, 'b@x.com', 'billing')).toBe(
-			'2 Hill Rd, Delhi, India'
+			'2 Hill Rd, Leeds, United Kingdom'
 		)
-		expect(column(wrapper, 'c@x.com', 'billing')).toBe('1 Main St, Pune, India')
+		expect(column(wrapper, 'c@x.com', 'billing')).toBe('1 Main St, Manchester, United Kingdom')
 	})
 
 	it('Overwrite then Cancel puts every address back', async () => {
 		const wrapper = await differing()
 		await editGroup(wrapper, 'a@x.com', 'b@x.com')
 		await press(wrapper, 'address-overwrite')
-		await fillAddress(wrapper, ['2 Hill Rd', 'Delhi', 'India'])
+		await fillAddress(wrapper, ['2 Hill Rd', 'Leeds', 'United Kingdom'])
 		await press(wrapper, 'address-cancel')
 		expect(has(wrapper, 'address-differs')).toBe(true)
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'billing')).toBe('1 Main St, Goa, India')
-		expect(column(wrapper, 'b@x.com', 'billing')).toBe('1 Main St, Pune, India')
+		expect(column(wrapper, 'a@x.com', 'billing')).toBe('1 Main St, Kent, United Kingdom')
+		expect(column(wrapper, 'b@x.com', 'billing')).toBe('1 Main St, Manchester, United Kingdom')
 	})
 
 	it('Reset after Overwrite leaves nothing for Cancel to undo', async () => {
 		const wrapper = await differing()
 		await editGroup(wrapper, 'a@x.com', 'b@x.com')
 		await press(wrapper, 'address-overwrite')
-		await fillAddress(wrapper, ['2 Hill Rd', 'Delhi', 'India'])
+		await fillAddress(wrapper, ['2 Hill Rd', 'Leeds', 'United Kingdom'])
 		await press(wrapper, 'selection-reset')
 		expect(has(wrapper, 'address-cancel')).toBe(false)
-		expect(addressValues(wrapper)).toEqual(['1 Main St', 'Pune', 'India'])
+		expect(addressValues(wrapper)).toEqual(['1 Main St', 'Manchester', 'United Kingdom'])
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'billing')).toBe('1 Main St, Pune, India')
+		expect(column(wrapper, 'a@x.com', 'billing')).toBe('1 Main St, Manchester, United Kingdom')
 	})
 
 	it('Reset brings back the inherited values in fields that were emptied', async () => {
@@ -748,7 +748,7 @@ describe('Enroll Students dialog, end to end', () => {
 
 	it('a student linking a payment is left out of group edits', async () => {
 		linkableOf['a@x.com'] = [
-			{ name: 'PAY-1', amount: 100, currency: 'INR', creation: '2026-01-01' },
+			{ name: 'PAY-1', amount: 100, currency: 'GBP', creation: '2026-01-01' },
 		]
 		const wrapper = await openDialog(['a@x.com', 'b@x.com', 'c@x.com'])
 		await commonAddress(wrapper)
@@ -776,12 +776,12 @@ describe('Enroll Students dialog, end to end', () => {
 	it('names the students still missing details and ticks just them', async () => {
 		const wrapper = await openDialog(['a@x.com', 'b@x.com', 'c@x.com'])
 		await editGroup(wrapper, 'a@x.com')
-		await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+		await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 		await closePanel(wrapper)
 		expect(detailsLabel(wrapper)).toBe('Enter details for 2 students')
 		await press(wrapper, 'enroll-details')
 		expect(tickedRows(wrapper)).toEqual(['b@x.com', 'c@x.com'])
-		await fillAddress(wrapper, ['2 Hill Rd', 'Delhi', 'India'])
+		await fillAddress(wrapper, ['2 Hill Rd', 'Leeds', 'United Kingdom'])
 		await closePanel(wrapper)
 		expect(detailsLabel(wrapper)).toBe('Enter details for all')
 		expect(submitButton(wrapper).attributes('disabled')).toBeUndefined()
@@ -812,10 +812,10 @@ describe('Enroll Students dialog, end to end', () => {
 		expect(panelTitle(wrapper)).toBe('Details for all 2 students')
 		await closePanel(wrapper)
 		await editGroup(wrapper, 'a@x.com')
-		await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+		await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 		await closePanel(wrapper)
 		await editGroup(wrapper, 'b@x.com')
-		await fillAddress(wrapper, ['2 Hill Rd', 'Delhi', 'India'])
+		await fillAddress(wrapper, ['2 Hill Rd', 'Leeds', 'United Kingdom'])
 		await closePanel(wrapper)
 		expect(submitButton(wrapper).attributes('disabled')).toBeUndefined()
 		await press(wrapper, 'enroll-details')
@@ -831,7 +831,7 @@ describe('Enroll Students dialog, end to end', () => {
 		expect(hasField(wrapper, 'Billing name')).toBe(true)
 		await backspace(wrapper, 'Currency')
 		await type(wrapper, 'Currency', 'USD')
-		await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+		await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 		await type(wrapper, 'Billing name', 'Acme')
 		await closePanel(wrapper)
 		const params = await enroll(wrapper)
@@ -848,7 +848,7 @@ describe('Enroll Students dialog, end to end', () => {
 		expect(panelTitle(wrapper)).toBe('Ann')
 		await type(wrapper, 'Amount', '80')
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'payment')).toBe(inr(80))
+		expect(column(wrapper, 'a@x.com', 'payment')).toBe(gbp(80))
 		await press(wrapper, 'enroll-details')
 		expect(valueOf(wrapper, 'Amount')).toBe('80')
 	})
@@ -856,7 +856,7 @@ describe('Enroll Students dialog, end to end', () => {
 	it('a one-student list with their own billing name still reaches a missing common amount', async () => {
 		const wrapper = await openDialog(['a@x.com'])
 		await press(wrapper, 'enroll-details')
-		await fillAddress(wrapper, ['1 Main St', 'Pune', 'India'])
+		await fillAddress(wrapper, ['1 Main St', 'Manchester', 'United Kingdom'])
 		await type(wrapper, 'Billing name', 'Acme')
 		await backspace(wrapper, 'Amount')
 		await closePanel(wrapper)
@@ -876,14 +876,14 @@ describe('Enroll Students dialog, end to end', () => {
 		expect(panelTitle(wrapper)).toBe('Details for 2 students')
 		await type(wrapper, 'Amount', '20')
 		await closePanel(wrapper)
-		expect(column(wrapper, 'c@x.com', 'payment')).toBe(inr(100))
+		expect(column(wrapper, 'c@x.com', 'payment')).toBe(gbp(100))
 	})
 
 	it('a group can link one existing address, shown in Billing and sent by name', async () => {
 		callMock.mockResolvedValue({
 			address_line1: '9 Bay Rd',
-			city: 'Kochi',
-			country: 'India',
+			city: 'Bristol',
+			country: 'United Kingdom',
 		})
 		const wrapper = await openDialog(['a@x.com', 'b@x.com', 'c@x.com'])
 		await commonAddress(wrapper)
@@ -895,10 +895,10 @@ describe('Enroll Students dialog, end to end', () => {
 			)
 		).toEqual({ address_type: 'Billing' })
 		await type(wrapper, 'Existing address', 'ADDR-7')
-		expect(textOf(wrapper, 'saved-address')).toContain('9 Bay Rd, Kochi, India')
+		expect(textOf(wrapper, 'saved-address')).toContain('9 Bay Rd, Bristol, United Kingdom')
 		expect(hasField(wrapper, 'Phone')).toBe(false)
 		await closePanel(wrapper)
-		expect(column(wrapper, 'b@x.com', 'billing')).toBe('9 Bay Rd, Kochi, India')
+		expect(column(wrapper, 'b@x.com', 'billing')).toBe('9 Bay Rd, Bristol, United Kingdom')
 		const params = await enroll(wrapper)
 		expect(json(params, 'member_payment_details')).toEqual({
 			'a@x.com': { address: 'ADDR-7' },
@@ -912,7 +912,7 @@ describe('Enroll Students dialog, end to end', () => {
 				{
 					name: `PAY-${member}`,
 					amount: 100,
-					currency: 'INR',
+					currency: 'GBP',
 					creation: '2026-01-01',
 				},
 			]
@@ -955,8 +955,8 @@ describe('Enroll Students dialog, end to end', () => {
 		await closePanel(wrapper)
 		await press(wrapper, 'payments-switch')
 		await press(wrapper, 'payments-switch')
-		expect(column(wrapper, 'a@x.com', 'payment')).toBe(inr(5))
-		expect(column(wrapper, 'b@x.com', 'billing')).toBe('1 Main St, Pune, India')
+		expect(column(wrapper, 'a@x.com', 'payment')).toBe(gbp(5))
+		expect(column(wrapper, 'b@x.com', 'billing')).toBe('1 Main St, Manchester, United Kingdom')
 	})
 
 	it('banner Remove drops the ticked students and their details', async () => {
@@ -969,7 +969,7 @@ describe('Enroll Students dialog, end to end', () => {
 		expect(panelTitle(wrapper)).toBe('Cat')
 		await paste(wrapper, ['a@x.com'])
 		await closePanel(wrapper)
-		expect(column(wrapper, 'a@x.com', 'payment')).toBe(inr(100))
+		expect(column(wrapper, 'a@x.com', 'payment')).toBe(gbp(100))
 	})
 
 	it('banner Select all and x tick everyone and nobody', async () => {
@@ -1058,7 +1058,7 @@ describe('Enroll Students dialog, end to end', () => {
 				.findAll('[data-testid="student-row"]')
 				.map((row) => row.attributes('data-member'))
 		).toEqual(['b@x.com'])
-		expect(column(wrapper, 'b@x.com', 'payment')).toBe(inr(5))
+		expect(column(wrapper, 'b@x.com', 'payment')).toBe(gbp(5))
 		const params = await enroll(wrapper)
 		expect(json(params, 'members')).toEqual(['b@x.com'])
 		expect(json(params, 'member_payment_details')).toEqual({

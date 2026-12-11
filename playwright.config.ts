@@ -15,6 +15,8 @@ export default defineConfig({
 	retries: process.env.CI ? 2 : 0,
 	reporter: process.env.CI ? [["line"], ["html", { open: "never" }]] : "list",
 	use: {
+		// The by-name origin the browser can resolve; APIRequestContexts use
+		// apiBaseURL from e2e/config.ts instead (see the note there).
 		baseURL,
 		trace: "retain-on-failure",
 		screenshot: "only-on-failure",

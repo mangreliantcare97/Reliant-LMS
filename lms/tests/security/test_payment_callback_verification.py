@@ -29,7 +29,7 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 		cls.course = cls._create_course(f"PCV Course {suffix}", instructor.email)
 		cls.cheap_course = cls._create_course(f"PCV Cheap Course {suffix}", instructor.email)
 		for course, price in ((cls.course, PRICE), (cls.cheap_course, 10)):
-			course.db_set({"paid_course": 1, "course_price": price, "currency": "INR"})
+			course.db_set({"paid_course": 1, "course_price": price, "currency": "GBP"})
 
 	def setUp(self):
 		super().setUp()
@@ -38,7 +38,7 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 		self.addCleanup(patcher.__exit__, None, None, None)
 		frappe.set_user(self.buyer.email)
 
-	def _payment(self, member=None, course=None, amount=PRICE, currency="INR"):
+	def _payment(self, member=None, course=None, amount=PRICE, currency="GBP"):
 		payment = frappe.new_doc("LMS Payment")
 		payment.update(
 			{
@@ -253,7 +253,7 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 			title=f"PCV Batch {frappe.generate_hash(length=6)}",
 			evaluator=self.instructor.email,
 		)
-		batch.db_set({"paid_batch": 1, "amount": PRICE, "currency": "INR"})
+		batch.db_set({"paid_batch": 1, "amount": PRICE, "currency": "GBP"})
 		payment = self._payment()
 		payment.db_set({"payment_for_document_type": "LMS Batch", "payment_for_document": batch.name})
 		self.razorpay.add_payment("pay_x", receipt=payment.name, amount=PRICE * 100)

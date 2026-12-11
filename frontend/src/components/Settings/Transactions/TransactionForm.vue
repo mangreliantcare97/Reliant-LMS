@@ -287,24 +287,14 @@
 
 			<div class="h-px border-t border-outline-elevation-2" />
 
-			<div class="grid grid-cols-2 gap-4">
-				<FormControl
-					v-model="doc.vat_number"
-					data-testid="vat-number"
-					:label="__('VAT Number')"
-					type="text"
-					:required="required('vat_number')"
-					autocomplete="off"
-				/>
-				<FormControl
-					v-model="doc.pan"
-					data-testid="pan"
-					:label="__('PAN')"
-					type="text"
-					:required="required('pan')"
-					autocomplete="off"
-				/>
-			</div>
+			<FormControl
+				v-model="doc.vat_number"
+				data-testid="vat-number"
+				:label="__('VAT Number')"
+				type="text"
+				:required="required('vat_number')"
+				autocomplete="off"
+			/>
 
 			<ErrorMessage v-if="error" class="ms-1" :message="error" />
 		</div>

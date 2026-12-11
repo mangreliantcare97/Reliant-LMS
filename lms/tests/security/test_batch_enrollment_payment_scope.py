@@ -23,7 +23,7 @@ class TestBatchEnrollmentPaymentScope(BaseTestUtils):
 			title=f"BEP Paid Batch {suffix}",
 			evaluator=cls.tagged_evaluator.email,
 		).name
-		frappe.db.set_value("LMS Batch", cls.batch, {"paid_batch": 1, "amount": 100, "currency": "INR"})
+		frappe.db.set_value("LMS Batch", cls.batch, {"paid_batch": 1, "amount": 100, "currency": "GBP"})
 
 	@classmethod
 	def _create_users(cls, suffix):
@@ -60,7 +60,7 @@ class TestBatchEnrollmentPaymentScope(BaseTestUtils):
 				"member": member,
 				"billing_name": member,
 				"amount": 100,
-				"currency": "INR",
+				"currency": "GBP",
 				"payment_for_document_type": "LMS Batch",
 				"payment_for_document": self.batch,
 				"payment_received": 1,

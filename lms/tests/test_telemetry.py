@@ -92,7 +92,7 @@ class TestTelemetry(BaseTestUtils):
 				"end_date": frappe.utils.add_days(frappe.utils.today(), 37),
 				"start_time": "10:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"published": 1,
 				"description": "A batch for telemetry tests",
 				"batch_details": "A batch for telemetry tests",
@@ -236,7 +236,7 @@ class TestTelemetry(BaseTestUtils):
 				"end_date": frappe.utils.add_days(frappe.utils.nowdate(), 10),
 				"start_time": "09:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"description": "A batch for telemetry tests",
 				"batch_details": "A batch for telemetry tests",
 				"published": 1,
@@ -259,7 +259,7 @@ class TestTelemetry(BaseTestUtils):
 				"payment_for_document_type": "LMS Course",
 				"payment_for_document": self._course().name,
 				"amount": 100,
-				"currency": "INR",
+				"currency": "GBP",
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True)
 

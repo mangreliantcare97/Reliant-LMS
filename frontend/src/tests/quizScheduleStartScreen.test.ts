@@ -117,13 +117,13 @@ String.prototype.format = function (...args: unknown[]) {
 	)
 }
 
-// The site runs on Asia/Kolkata (+05:30) while the learner's browser runs on
-// UTC, so a naive site time read as browser time lands 5.5 hours off.
-const SITE_ZONE_OFFSET = '+05:30'
-const PAST_NAIVE = '2020-01-15 12:00:00'
-const FUTURE_NAIVE = '2099-12-31 18:00:00'
-const PAST_ISO = `2020-01-15T12:00:00${SITE_ZONE_OFFSET}`
-const FUTURE_ISO = `2099-12-31T18:00:00${SITE_ZONE_OFFSET}`
+// The site runs on Europe/London (BST, +01:00) while the learner's browser runs
+// on UTC, so a naive site time read as browser time lands an hour off.
+const SITE_ZONE_OFFSET = '+01:00'
+const PAST_NAIVE = '2020-07-15 12:00:00'
+const FUTURE_NAIVE = '2099-07-31 18:00:00'
+const PAST_ISO = `2020-07-15T12:00:00${SITE_ZONE_OFFSET}`
+const FUTURE_ISO = `2099-07-31T18:00:00${SITE_ZONE_OFFSET}`
 
 const scheduledQuizResponse = (window: Record<string, string | null>) => ({
 	quiz: {
@@ -212,8 +212,8 @@ describe('Scheduled quiz start screen', () => {
 
 		const notice = wrapper.find('[data-testid="quiz-schedule-notice"]')
 		expect(notice.attributes('data-state')).toBe('not_started')
-		// 18:00 at +05:30 is 12:30 in the learner's UTC browser, not 6:00 PM.
-		expect(notice.text()).toContain('Opens on Thursday, 31 December 2099 at 12:30 PM')
+		// 18:00 at +01:00 is 17:00 in the learner's UTC browser, not 6:00 PM.
+		expect(notice.text()).toContain('Opens on Friday, 31 July 2099 at 5:00 PM')
 		expect(wrapper.find('[data-testid="quiz-stats"]').exists()).toBe(false)
 		expect(wrapper.text()).not.toContain('attempts left')
 		expect(wrapper.text()).not.toContain('Before you start')
@@ -228,7 +228,7 @@ describe('Scheduled quiz start screen', () => {
 		const notice = wrapper.find('[data-testid="quiz-schedule-notice"]')
 		expect(notice.attributes('data-state')).toBe('open')
 		expect(notice.text()).toContain(
-			'Open until Thursday, 31 December 2099 at 12:30 PM'
+			'Open until Friday, 31 July 2099 at 5:00 PM'
 		)
 		expect(wrapper.find('[data-testid="quiz-stats"]').exists()).toBe(true)
 		expect(wrapper.text()).toContain('Before you start')
@@ -331,7 +331,7 @@ describe('Scheduled quiz start screen', () => {
 		const notice = wrapper.find('[data-testid="quiz-schedule-notice"]')
 		expect(notice.attributes('data-state')).toBe('ended')
 		expect(notice.text()).toContain(
-			'This quiz closed on Wednesday, 15 January 2020 at 6:30 AM'
+			'This quiz closed on Wednesday, 15 July 2020 at 11:00 AM'
 		)
 		expect(wrapper.find('[data-testid="quiz-stats"]').exists()).toBe(false)
 		expect(startButton(wrapper)).toBeUndefined()

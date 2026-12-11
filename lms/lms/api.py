@@ -323,7 +323,6 @@ def get_payment_field_meta():
 			"coupon_code",
 			"address",
 			"vat_number",
-			"pan",
 			"payment_id",
 			"order_id",
 			"member_consent",

@@ -88,8 +88,8 @@ class TestPaymentLink(BaseTestUtils):
 				"billing_name": "Test Buyer",
 				"address_line1": "1 Test Street",
 				"city": "Test City",
-				"country": "India",
-				"pincode": "560001",
+				"country": "United Kingdom",
+				"pincode": "SW1A 1AA",
 				"source": "Website",
 				"member_consent": 1,
 			},
@@ -244,7 +244,7 @@ class TestRecordPaymentAddress(BaseTestUtils):
 		frappe.db.set_value(
 			"LMS Course",
 			cls.course,
-			{"paid_course": 1, "course_price": 100, "currency": "INR"},
+			{"paid_course": 1, "course_price": 100, "currency": "GBP"},
 		)
 		cls.source = (
 			frappe.get_doc({"doctype": "LMS Source", "source": f"Test Source {cls.hash}"}).insert().name
@@ -258,9 +258,9 @@ class TestRecordPaymentAddress(BaseTestUtils):
 		return {
 			"billing_name": "Bulk Student",
 			"address_line1": "1 Main St",
-			"city": "Pune",
-			"country": "India",
-			"phone": "9999999999",
+			"city": "Manchester",
+			"country": "United Kingdom",
+			"phone": "07700900123",
 			"source": self.source,
 		}
 
@@ -274,7 +274,7 @@ class TestRecordPaymentAddress(BaseTestUtils):
 				"member": self.student,
 				"billing_name": "Bulk Student",
 				"amount": 100,
-				"currency": "INR",
+				"currency": "GBP",
 				"source": self.source,
 				"payment_for_document_type": "LMS Course",
 				"payment_for_document": self.course,
@@ -285,7 +285,7 @@ class TestRecordPaymentAddress(BaseTestUtils):
 
 	def test_checkout_still_saves_and_links_the_address(self):
 		self._as(self.student)
-		payment = record_payment(self._address(), "LMS Course", self.course, 100, 100, "INR")
+		payment = record_payment(self._address(), "LMS Course", self.course, 100, 100, "GBP")
 		self.assertTrue(payment.address)
 		self.assertEqual(frappe.db.get_value("Address", payment.address, "email_id"), self.student)
 
@@ -294,7 +294,7 @@ class TestRecordPaymentAddress(BaseTestUtils):
 	def test_checkout_refuses_a_blank_address(self):
 		self._as(self.student)
 		with self.assertRaises(frappe.MandatoryError):
-			record_payment({"billing_name": "Student"}, "LMS Course", self.course, 100, 100, "INR")
+			record_payment({"billing_name": "Student"}, "LMS Course", self.course, 100, 100, "GBP")
 		self.assertFalse(
 			frappe.db.exists("LMS Payment", {"member": self.student, "payment_for_document": self.course})
 		)

@@ -32,7 +32,7 @@ class TestLateEnrollment(BaseTestUtils):
 				"end_date": add_days(nowdate(), 30),
 				"start_time": "00:00:01",
 				"end_time": "23:59:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"description": "Late",
 				"batch_details": "Late",
 				"published": 1,

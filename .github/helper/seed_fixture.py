@@ -139,7 +139,7 @@ def batch(title, course_name, instructor, students):
 			"end_date": "2025-03-06",
 			"start_time": "10:00:00",
 			"end_time": "12:00:00",
-			"timezone": "Asia/Kolkata",
+			"timezone": "Europe/London",
 			"published": 1,
 			"instructors": [{"instructor": instructor}],
 			"courses": [{"course": course_name}],

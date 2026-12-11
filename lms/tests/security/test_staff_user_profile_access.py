@@ -17,7 +17,7 @@ class TestStaffUserProfileAccess(BaseTestUtils):
 		super().setUpClass()
 		hash = frappe.generate_hash(length=6)
 		cls.student = cls._create_user(f"supa-stud-{hash}@example.com", "Supa", "Student", ["LMS Student"])
-		frappe.db.set_value("User", cls.student.name, {"mobile_no": "+911234567890", "location": "Pune"})
+		frappe.db.set_value("User", cls.student.name, {"mobile_no": "+447700900123", "location": "Manchester"})
 		cls.staff = {
 			role: cls._create_user(
 				f"supa-{role[:6].lower().strip()}-{hash}@example.com", "Supa", role, [role]
@@ -79,4 +79,4 @@ class TestStaffUserProfileAccess(BaseTestUtils):
 	def test_a_moderator_still_reads_profiles(self):
 		frappe.set_user(self.moderator.name)
 		row = get_value("User", "mobile_no", self.student.name)
-		self.assertEqual(row["mobile_no"], "+911234567890")
+		self.assertEqual(row["mobile_no"], "+447700900123")

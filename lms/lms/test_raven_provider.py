@@ -79,7 +79,7 @@ class TestAllEnrolledIncludesBatchOnlyStudents(FrappeTestCase):
 				"batch_details": "Batch with no Batch Course rows",
 				"start_time": "09:00:00",
 				"end_time": "10:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"instructors": [{"instructor": "Administrator"}],
 			}
 		).insert()
@@ -152,7 +152,7 @@ class TestStudentsOfBatchesRule(FrappeTestCase):
 				"batch_details": "Test batch details",
 				"start_time": "09:00:00",
 				"end_time": "10:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"instructors": [{"instructor": "Administrator"}],
 			}
 		).insert()
@@ -327,7 +327,7 @@ class TestPaymentFilter(FrappeTestCase):
 				"batch_details": "Payment filter test batch details",
 				"start_time": "09:00:00",
 				"end_time": "10:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"instructors": [{"instructor": "Administrator"}],
 			}
 		).insert()
@@ -446,7 +446,7 @@ class TestStudentScope(FrappeTestCase):
 				"batch_details": "Student scope batch fixture",
 				"start_time": "09:00:00",
 				"end_time": "10:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"instructors": [{"instructor": "Administrator"}],
 				"courses": [{"course": cls.course}],
 			}
@@ -822,7 +822,7 @@ class TestStaffScopedToABatch(FrappeTestCase):
 				"batch_details": "Batch scope fixture",
 				"start_time": "09:00:00",
 				"end_time": "10:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"instructors": [{"instructor": "Administrator"}],
 				"courses": [{"course": cls.course}],
 			}
@@ -841,7 +841,7 @@ class TestStaffScopedToABatch(FrappeTestCase):
 				"batch_details": "Batch scope fixture",
 				"start_time": "09:00:00",
 				"end_time": "10:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"instructors": [{"instructor": "Administrator"}],
 			}
 		).insert()

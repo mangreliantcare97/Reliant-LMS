@@ -24,6 +24,14 @@ const fillMemberField = async (page: Page, label: string, value: string) => {
 	await page.locator(`[id="${forId}"]`).fill(value);
 };
 
+// Creating a member opens a one-time "Login credentials" dialog that the member
+// form behind it waits on: the modal only closes once it is dismissed.
+const dismissCredentials = async (page: Page) => {
+	const done = page.getByRole("button", { name: "Done", exact: true });
+	await done.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+	if (await done.isVisible().catch(() => false)) await done.click();
+};
+
 const openUsersSettings = async (page: Page) => {
 	// The header's title is the site's app name when one is set, so locate
 	// it by frappe-ui's slot marker instead.
@@ -94,6 +102,7 @@ test.describe("Batch Creation", () => {
 		await page.getByTestId("member-save").click();
 		await memberAdd;
 		await saveRole;
+		await dismissCredentials(page);
 
 		// Modal closes on success
 		await expect(page.getByText("New Member", { exact: true })).toHaveCount(0);
@@ -137,6 +146,7 @@ test.describe("Batch Creation", () => {
 		);
 		await page.getByTestId("member-save").click();
 		await studentAdd;
+		await dismissCredentials(page);
 		await expect(page.getByText("New Member", { exact: true })).toHaveCount(0);
 
 		// Back to the batch list to create the batch.
@@ -188,8 +198,8 @@ test.describe("Batch Creation", () => {
 		await endTime.press("Enter");
 
 		const timezone = main.getByRole("combobox", { name: "Timezone" });
-		await timezone.fill("Asia/Kol");
-		await page.getByRole("option", { name: "Asia/Kolkata" }).click();
+		await timezone.fill("Europe/Lon");
+		await page.getByRole("option", { name: "Europe/London" }).click();
 
 		await main.getByRole("spinbutton", { name: "Seat count" }).fill("10");
 
@@ -239,7 +249,7 @@ test.describe("Batch Creation", () => {
 			batchCard.getByText("01 Oct 2030 - 31 Oct 2030")
 		).toBeVisible();
 		await expect(batchCard.getByText("10:00 AM – 11:00 AM")).toBeVisible();
-		await expect(batchCard.getByText("Asia/Kolkata")).toBeVisible();
+		await expect(batchCard.getByText("Europe/London")).toBeVisible();
 		// The instructors show as one avatar group named after them.
 		await expect(
 			batchCard.getByRole("img", { name: "By Evaluator" })

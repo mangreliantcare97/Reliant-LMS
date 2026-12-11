@@ -60,7 +60,7 @@ export function samplesFor(usage) {
 					__(
 						'Matter, energy and the living world, one experiment at a time.'
 					),
-					'₹999',
+					'£999',
 				],
 				[
 					__('Young Scientists Lab'),
@@ -81,7 +81,7 @@ export function samplesFor(usage) {
 					__(
 						'Arrays to graphs, with weekly problem sets and a project.'
 					),
-					'₹2,499',
+					'£2,499',
 				],
 				[
 					__('Algorithms Bootcamp'),
@@ -102,7 +102,7 @@ export function samplesFor(usage) {
 					__(
 						'Mechanics to modern physics in 8 weeks, with 10 mock tests.'
 					),
-					'₹4,999',
+					'£4,999',
 				],
 				[
 					__('JEE 2027 Achievers'),
@@ -121,7 +121,7 @@ export function samplesFor(usage) {
 					36,
 					4.8,
 					__('Your first week: tools, people and how we work.'),
-					'₹0',
+					'£0',
 				],
 				[
 					__('First 90 Days Program'),
@@ -163,7 +163,7 @@ export function samplesFor(usage) {
 					__(
 						'Layered washes, fine detail and a finished botanical study.'
 					),
-					'₹1,299',
+					'£1,299',
 				],
 				[
 					__('Botanical Art Circle'),
@@ -184,7 +184,7 @@ export function samplesFor(usage) {
 					__(
 						'Who we are, how we work and what to expect in the field.'
 					),
-					'₹0',
+					'£0',
 				],
 				[
 					__('Community Champions'),

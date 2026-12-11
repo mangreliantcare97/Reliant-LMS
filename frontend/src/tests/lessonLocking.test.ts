@@ -15,6 +15,7 @@ const replaceMock = vi.hoisted(() => vi.fn())
 const socketOnMock = vi.hoisted(() => vi.fn())
 const socketOffMock = vi.hoisted(() => vi.fn())
 const created = vi.hoisted(() => ({ list: [] as any[] }))
+const settingsData = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
 const stub = vi.hoisted(() => (name: string) => ({
 	name,
 	template: `<div><slot /></div>`,
@@ -96,7 +97,7 @@ vi.mock('@/stores/sidebar', () => ({
 }))
 vi.mock('@/stores/settings', () => ({
 	useSettings: () => ({
-		settings: { data: {}, promise: Promise.resolve() },
+		settings: { data: settingsData.current, promise: Promise.resolve() },
 	}),
 }))
 
@@ -183,6 +184,9 @@ async function mountLesson(
 	return wrapper
 }
 
+const hintText = (mounted: VueWrapper) =>
+	mounted.get('[data-testid="completion-hint"]').text()
+
 const baseLesson = {
 	name: 'L1',
 	title: 'Lesson 1',
@@ -197,6 +201,7 @@ let wrapper: VueWrapper
 
 beforeEach(() => {
 	created.list.length = 0
+	settingsData.current = {}
 	pushMock.mockReset()
 	replaceMock.mockReset()
 	socketOnMock.mockReset()
@@ -503,6 +508,237 @@ describe('Lesson.vue unlocks the next lesson without a reload', () => {
 		progressHandler()({ course: 'COURSE-1', lesson: 'L1', progress: 40 })
 
 		expect(outline.reload).not.toHaveBeenCalled()
+	})
+})
+
+describe('Lesson.vue completion hint', () => {
+	it('counts the dwell time down, then says the lesson is complete', async () => {
+		vi.useFakeTimers()
+		try {
+			settingsData.current = { lesson_dwell_time: 5 }
+			wrapper = await mountLesson()
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				membership: { progress: 0 },
+			}
+			await flushPromises()
+			expect(hintText(wrapper)).toBe('Completes automatically in 5s')
+
+			vi.advanceTimersByTime(2000)
+			await flushPromises()
+			expect(hintText(wrapper)).toBe('Completes automatically in 3s')
+
+			// The same page hears the completion through markProgress.
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				membership: { progress: 25 },
+				progress: 'Complete',
+			}
+			await flushPromises()
+			expect(hintText(wrapper)).toBe('Lesson complete')
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('holds Next and turns the hint red until the completion time passes', async () => {
+		vi.useFakeTimers()
+		try {
+			settingsData.current = { lesson_dwell_time: 5 }
+			wrapper = await mountLesson()
+			findResource('lms.lms.utils.get_course_outline').data = [
+				{
+					name: 'CH-1',
+					lessons: [
+						{ name: 'L1', number: '1-1', locked: 0 },
+						{ name: 'L2', number: '1-2', locked: 0 },
+					],
+				},
+			]
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				membership: { progress: 0 },
+			}
+			await flushPromises()
+
+			;(wrapper.vm as any).switchLesson('next')
+			expect(pushMock).not.toHaveBeenCalled()
+			await flushPromises()
+			const hint = wrapper.get('[data-testid="completion-hint"]')
+			expect(hint.text()).toBe('Wait 5s to complete this lesson')
+			expect(hint.classes()).toContain('bg-surface-red-2')
+			expect(hint.attributes('role')).toBe('alert')
+
+			// The mobile pager and the AI header take the same path.
+			;(wrapper.vm as any).goNext()
+			expect(pushMock).not.toHaveBeenCalled()
+
+			// Once the clock has run out the click goes through.
+			vi.advanceTimersByTime(5000)
+			await flushPromises()
+			;(wrapper.vm as any).switchLesson('next')
+			expect(pushMock).toHaveBeenCalledTimes(1)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('names the video an enforced lesson is still waiting for', async () => {
+		settingsData.current = {
+			lesson_dwell_time: 5,
+			enforce_video_completion: 1,
+		}
+		// The page only knows the lesson has a video once one is on it.
+		document.body.append(document.createElement('video'))
+		wrapper = await mountLesson()
+		findResource('lms.lms.utils.get_lesson').data = {
+			...baseLesson,
+			membership: { progress: 0 },
+		}
+		await flushPromises()
+
+		expect(hintText(wrapper)).toBe(
+			'Watch the video to the end to complete this lesson.'
+		)
+	})
+
+	it('names the quiz a declined save is waiting for', async () => {
+		vi.useFakeTimers()
+		try {
+			settingsData.current = {
+				lesson_dwell_time: 2,
+				enforce_quiz_completion: 1,
+			}
+			wrapper = await mountLesson()
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				membership: { progress: 0 },
+				content: JSON.stringify({
+					blocks: [
+						{ type: 'paragraph', data: { text: 'Read this.' } },
+						{ type: 'quiz', data: { quiz: 'Q1' } },
+					],
+				}),
+			}
+			await flushPromises()
+			expect(hintText(wrapper)).toBe('Completes automatically in 2s')
+
+			vi.advanceTimersByTime(2000)
+			await flushPromises()
+
+			expect(hintText(wrapper)).toBe(
+				'Finish the quiz to complete this lesson.'
+			)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('names the assignment a declined save is waiting for', async () => {
+		vi.useFakeTimers()
+		try {
+			settingsData.current = {
+				lesson_dwell_time: 2,
+				enforce_assignment_completion: 1,
+			}
+			wrapper = await mountLesson()
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				membership: { progress: 0 },
+				content: JSON.stringify({
+					blocks: [{ type: 'assignment', data: { assignment: 'A1' } }],
+				}),
+			}
+			await flushPromises()
+
+			vi.advanceTimersByTime(2000)
+			await flushPromises()
+
+			expect(hintText(wrapper)).toBe(
+				'Submit the assignment to complete this lesson.'
+			)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('shows nothing to a preview or a guest, who have no enrolment to complete', async () => {
+		wrapper = await mountLesson()
+		findResource('lms.lms.utils.get_lesson').data = { ...baseLesson }
+		await flushPromises()
+
+		expect(wrapper.find('[data-testid="completion-hint"]').exists()).toBe(false)
+	})
+
+	it('hides the countdown once the timer runs out without a completion', async () => {
+		// A quiz or an assignment still holds the lesson back: the save was
+		// declined, so claiming a completion here would be a lie.
+		vi.useFakeTimers()
+		try {
+			settingsData.current = { lesson_dwell_time: 2 }
+			wrapper = await mountLesson()
+			findResource('lms.lms.utils.get_lesson').data = {
+				...baseLesson,
+				membership: { progress: 0 },
+			}
+			await flushPromises()
+			vi.advanceTimersByTime(2000)
+			await flushPromises()
+
+			expect(wrapper.find('[data-testid="completion-hint"]').exists()).toBe(false)
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+})
+
+describe('Lesson.vue ticks the lesson its own save completed', () => {
+	it('keeps the tick on the lesson the save was for when Next was pressed meanwhile', async () => {
+		// Pressing Next while save_progress is in flight replaces lesson.data with
+		// the next lesson before the answer lands. Naming the completed lesson at
+		// response time then ticks the lesson the learner just opened instead of
+		// the one they finished, and the finished one shows no tick until reload.
+		wrapper = await mountLesson()
+		findResource('lms.lms.utils.get_course_outline').data = [
+			{
+				name: 'CH-1',
+				lessons: [
+					{ name: 'L1', number: '1-1', locked: 0 },
+					{ name: 'L2', number: '1-2', locked: 0 },
+				],
+			},
+		]
+		findResource('lms.lms.utils.get_lesson').data = {
+			...baseLesson,
+			membership: { progress: 0 },
+		}
+		await flushPromises()
+
+		const progress = findResource(
+			'lms.lms.doctype.course_lesson.course_lesson.save_progress'
+		)
+		let reply: (courseProgress: number) => void = () => {}
+		progress.submit.mockImplementationOnce((_params: any, handlers: any) => {
+			reply = (courseProgress: number) => {
+				progress.data = courseProgress
+				progress._config.onSuccess?.(courseProgress)
+				handlers?.onSuccess?.(courseProgress)
+			}
+			return Promise.resolve()
+		})
+		;(wrapper.vm as any).markProgress()
+
+		// The answer has not arrived yet, and the learner has moved on to L2.
+		findResource('lms.lms.utils.get_lesson').data = {
+			...baseLesson,
+			name: 'L2',
+			membership: { progress: 0 },
+		}
+		await flushPromises()
+		reply(50)
+		await flushPromises()
+
+		expect((wrapper.vm as any).completedLesson).toBe('L1')
 	})
 })
 

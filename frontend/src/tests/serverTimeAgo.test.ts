@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-process.env.TZ = 'Asia/Kolkata'
+process.env.TZ = 'Europe/London'
 
 import dayjs, { serverTime } from '@/utils/dayjs'
 import { timeAgo } from '@/utils/format'
 
-// 12:00 in Riyadh (UTC+3) is 14:30 in Kolkata (UTC+5:30).
+// 12:00 in Riyadh (UTC+3) is 10:00 in London (BST, UTC+1).
 const NOW = '2026-10-16T09:00:00Z'
 const MINUTE_AGO_IN_RIYADH = '2026-10-16 11:58:50.123456'
 
@@ -26,9 +26,9 @@ describe('relative times of naive server datetimes', () => {
 	})
 
 	it('falls back to browser-local when boot has no timezone', () => {
-		expect(serverTime('2026-10-16 14:29:00').fromNow()).toBe(
-			dayjs('2026-10-16 14:29:00').fromNow()
+		expect(serverTime('2026-10-16 09:59:00').fromNow()).toBe(
+			dayjs('2026-10-16 09:59:00').fromNow()
 		)
-		expect(timeAgo('2026-10-16 14:29:00')).toBe('a minute ago')
+		expect(timeAgo('2026-10-16 09:59:00')).toBe('a minute ago')
 	})
 })

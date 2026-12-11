@@ -658,7 +658,7 @@ class TestBatchDeletion(EmptyOrUnknownNameMixin, DeletionTestBase):
 				"member": self.student.name,
 				"billing_name": "Batch Payer",
 				"amount": 100,
-				"currency": "INR",
+				"currency": "GBP",
 				"payment_for_document_type": "LMS Batch",
 				"payment_for_document": self.batch.name,
 			}

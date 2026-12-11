@@ -23,8 +23,8 @@ THREAD_TIMEOUT = 30
 BILLING_ADDRESS = {
 	"billing_name": "Coupon Tester",
 	"address_line1": "1 Test Street",
-	"city": "Mumbai",
-	"country": "India",
+	"city": "London",
+	"country": "United Kingdom",
 	"source": "Website",
 	"member_consent": 1,
 }
@@ -69,7 +69,7 @@ class _CouponRedemptionFixtures:
 		course = self._create_course(
 			title=f"Coupon Redemption Course {frappe.generate_hash(length=6)}", instructor=instructor.email
 		)
-		course.db_set({"paid_course": 1, "course_price": 1000, "currency": "INR"})
+		course.db_set({"paid_course": 1, "course_price": 1000, "currency": "GBP"})
 		return course
 
 	def _delete_course_records(self):
@@ -108,8 +108,8 @@ class _CouponRedemptionFixtures:
 				"address_title": f"Coupon Tester {frappe.generate_hash(length=8)}",
 				"address_type": "Billing",
 				"address_line1": "1 Test Street",
-				"city": "Mumbai",
-				"country": "India",
+				"city": "London",
+				"country": "United Kingdom",
 				"email_id": get_email_address(),
 			}
 		)
@@ -131,7 +131,7 @@ class _CouponRedemptionFixtures:
 				"address": self._create_address().name,
 				"source": self._create_source(),
 				"amount": amount,
-				"currency": "INR",
+				"currency": "GBP",
 				"payment_for_document_type": "LMS Course",
 				"payment_for_document": course or self.course.name,
 				"payment_for_certificate": payment_for_certificate,

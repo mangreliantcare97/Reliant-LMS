@@ -38,7 +38,7 @@ class TestStudentView(BaseTestUtils):
 		cls.batch = cls._create_batch(
 			cls.course, cls.instructor.name, f"SV batch {suffix}", cls.instructor.name
 		).name
-		frappe.db.set_value("LMS Batch", cls.batch, {"paid_batch": 1, "amount": 100, "currency": "INR"})
+		frappe.db.set_value("LMS Batch", cls.batch, {"paid_batch": 1, "amount": 100, "currency": "GBP"})
 		cls._create_enrollment(cls.learner.name, cls.course)
 
 	def add_progress(self, member):

@@ -56,7 +56,7 @@ export function formatTime(timeString) {
 }
 
 export function formatNumber(number) {
-	return number.toLocaleString('en-IN', {
+	return number.toLocaleString('en-GB', {
 		maximumFractionDigits: 0,
 	})
 }

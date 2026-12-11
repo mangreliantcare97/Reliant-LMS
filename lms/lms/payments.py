@@ -182,7 +182,6 @@ def record_payment(
 			"discount_amount": discount_amount,
 			"amount_with_vat": amount_with_vat,
 			"vat_number": address.get("vat_number"),
-			"pan": address.pan,
 			"source": address.source,
 			"payment_for_document_type": doctype,
 			"payment_for_document": docname,

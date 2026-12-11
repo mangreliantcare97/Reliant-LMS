@@ -14,7 +14,7 @@ class FakeRazorpayClient:
 		self.payment = SimpleNamespace(fetch=lambda payment_id: self.payments[payment_id])
 		self.order = SimpleNamespace(fetch=lambda order_id: self.orders[order_id])
 
-	def add_payment(self, payment_id, receipt, amount, currency="INR", status="captured"):
+	def add_payment(self, payment_id, receipt, amount, currency="GBP", status="captured"):
 		"""`amount` is in the currency's minor unit, as Razorpay reports it."""
 		if payment_id in self.payments:
 			return

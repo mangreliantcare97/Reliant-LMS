@@ -145,3 +145,4 @@ lms.patches.v2_0.unbundle_course_certificate
 lms.patches.v2_0.remove_live_class_and_job_doctypes #08-12-2026
 lms.patches.v2_0.use_gbp_currency #10-12-2026
 lms.patches.v2_0.rename_gst_fields_to_vat #11-12-2026
+lms.patches.v2_0.drop_pan_from_lms_payment #11-12-2026

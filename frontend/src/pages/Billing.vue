@@ -139,12 +139,12 @@
 								:required="!!fieldMeta.city?.reqd"
 							/>
 							<Combobox
-								v-if="billingDetails.country == 'India'"
-								:label="__('State/Province')"
+								v-if="billingDetails.country == 'United Kingdom'"
+								:label="__('County')"
 								v-model="billingDetails.state"
 								autocomplete="address-level1"
-								:options="INDIAN_STATE_OPTIONS"
-								:placeholder="__('Select a state')"
+								:options="UK_COUNTY_OPTIONS"
+								:placeholder="__('Select a county')"
 								:required="!!fieldMeta.state?.reqd"
 							/>
 							<FormControl
@@ -188,12 +188,6 @@
 								:label="__('VAT Number')"
 								v-model="billingDetails.vat_number"
 								:required="!!fieldMeta.vat_number?.reqd"
-							/>
-							<FormControl
-								v-if="billingDetails.country == 'India'"
-								:label="__('PAN Number')"
-								v-model="billingDetails.pan"
-								:required="!!fieldMeta.pan?.reqd"
 							/>
 						</div>
 					</div>
@@ -272,10 +266,7 @@ import SkeletonLoader from '@/components/SkeletonLoader.vue'
 import { useLoadingAnnouncement } from '@/utils/a11y'
 import { useTelemetry } from '@framework/ui/telemetry/index'
 import { getLmsRoute } from '@/utils/basePath'
-import {
-	INDIAN_STATE_OPTIONS,
-	canonicalIndianState,
-} from '@/utils/indianStates'
+import { UK_COUNTY_OPTIONS, canonicalUkCounty } from '@/utils/ukCounties'
 
 const breadcrumbs = [
 	{ label: __('Billing Details'), route: { name: 'Billing' } },
@@ -357,16 +348,15 @@ const setBillingDetails = (data) => {
 	billingDetails.phone = data?.phone || getDefault('phone')
 	billingDetails.source = data?.source || getDefault('source')
 	billingDetails.vat_number = data?.vat_number || getDefault('vat_number')
-	billingDetails.pan = data?.pan || getDefault('pan')
 	normalizeState()
 }
 
-// Addresses saved before the dropdown existed hold free text ("GUJARAT"), which
-// matches no option and would look unselected. Anything unrecognised is left
-// alone so validation can report it.
+// Addresses saved before the dropdown existed hold free text ("GREATER LONDON"),
+// which matches no option and would look unselected. Anything unrecognised is
+// left alone so validation can report it.
 const normalizeState = () => {
-	if (billingDetails.country != 'India') return
-	const canonical = canonicalIndianState(billingDetails.state)
+	if (billingDetails.country != 'United Kingdom') return
+	const canonical = canonicalUkCounty(billingDetails.state)
 	if (canonical) billingDetails.state = canonical
 }
 
@@ -462,7 +452,6 @@ const validateAddress = () => {
 		'country',
 		'phone',
 		'vat_number',
-		'pan',
 	]
 	let mandatoryFields = billingFields.filter((f) => fieldMeta[f]?.reqd)
 	for (let field of mandatoryFields) {
@@ -476,14 +465,14 @@ const validateAddress = () => {
 			)
 	}
 
-	if (billingDetails.country != 'India') return
+	if (billingDetails.country != 'United Kingdom') return
 
-	if (!billingDetails.state) return __('Please select your state.')
+	if (!billingDetails.state) return __('Please select your county.')
 
 	// The dropdown only ever yields canonical names; this catches an older
 	// free-text address that no spelling of ours can resolve.
-	const canonical = canonicalIndianState(billingDetails.state)
-	if (!canonical) return __('Please select your state from the list.')
+	const canonical = canonicalUkCounty(billingDetails.state)
+	if (!canonical) return __('Please select your county from the list.')
 	billingDetails.state = canonical
 }
 

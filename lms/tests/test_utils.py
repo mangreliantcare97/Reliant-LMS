@@ -724,7 +724,7 @@ class TestListEndpointPaging(BaseTestUtils):
 				"end_date": on_date,
 				"start_time": start_time,
 				"end_time": end_time,
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"published": 1,
 				"description": "Paging fixture",
 				"batch_details": "Paging fixture",
@@ -746,7 +746,7 @@ class TestListEndpointPaging(BaseTestUtils):
 
 class TestFormatTimezone(UnitTestCase):
 	def test_iana_zone_gains_its_offset(self):
-		self.assertEqual(format_timezone("Asia/Kolkata", "2026-08-03"), "Asia/Kolkata (GMT+5:30)")
+		self.assertEqual(format_timezone("Europe/London", "2026-08-03"), "Europe/London (GMT+1:00)")
 
 	def test_offset_is_read_at_the_given_instant(self):
 		# America/Santiago is GMT-4 through winter and flips to GMT-3 in September.
@@ -754,7 +754,7 @@ class TestFormatTimezone(UnitTestCase):
 		self.assertEqual(format_timezone("America/Santiago", "2026-10-03"), "America/Santiago (GMT-3:00)")
 
 	def test_legacy_free_text_is_echoed(self):
-		self.assertEqual(format_timezone("IST (GMT+5:30)", "2026-08-03"), "IST (GMT+5:30)")
+		self.assertEqual(format_timezone("BST (GMT+1:00)", "2026-08-03"), "BST (GMT+1:00)")
 
 	def test_hostile_value_is_echoed(self):
 		# ZoneInfo resolves keys against the filesystem, so a traversal attempt has
@@ -766,34 +766,36 @@ class TestFormatTimezone(UnitTestCase):
 		self.assertEqual(format_timezone(""), "")
 
 
-@patch("lms.lms.utils.get_system_timezone", return_value="Asia/Kolkata")
+@patch("lms.lms.utils.get_system_timezone", return_value="Europe/London")
 class TestConvertFromSystemTimezone(UnitTestCase):
 	def test_converts_the_wall_clock(self, _system_timezone):
 		date, time = convert_from_system_timezone("2026-08-03", "10:00:00", "Europe/Berlin")
 		self.assertEqual(date, getdate("2026-08-03"))
-		self.assertEqual(time.strftime("%H:%M"), "06:30")
+		self.assertEqual(time.strftime("%H:%M"), "11:00")
 
 	def test_rolls_back_into_the_previous_day(self, _system_timezone):
-		date, time = convert_from_system_timezone("2026-08-03", "09:00:00", "America/Los_Angeles")
+		# London is UTC+1 in August, so 06:00 there is still the evening before in
+		# Los Angeles; 09:00 would no longer cross midnight.
+		date, time = convert_from_system_timezone("2026-08-03", "06:00:00", "America/Los_Angeles")
 		self.assertEqual(date, getdate("2026-08-02"))
-		self.assertEqual(time.strftime("%H:%M"), "20:30")
+		self.assertEqual(time.strftime("%H:%M"), "22:00")
 
 	def test_accepts_a_timedelta(self, _system_timezone):
 		# Time fields come back from the DB as timedelta, not str.
 		date, time = convert_from_system_timezone(
 			getdate("2026-08-03"), to_timedelta("09:00:00"), "America/New_York"
 		)
-		self.assertEqual(date, getdate("2026-08-02"))
-		self.assertEqual(time.strftime("%H:%M"), "23:30")
+		self.assertEqual(date, getdate("2026-08-03"))
+		self.assertEqual(time.strftime("%H:%M"), "04:00")
 
 	def test_same_zone_is_untouched(self, _system_timezone):
-		date, time = convert_from_system_timezone("2026-08-03", "10:00:00", "Asia/Kolkata")
+		date, time = convert_from_system_timezone("2026-08-03", "10:00:00", "Europe/London")
 		self.assertEqual(date, getdate("2026-08-03"))
 		self.assertEqual(time.strftime("%H:%M"), "10:00")
 
 	def test_legacy_free_text_is_not_converted(self, _system_timezone):
 		# There is no offset to convert against, so the clock is labelled, not moved.
-		date, time = convert_from_system_timezone("2026-08-03", "10:00:00", "IST (GMT+5:30)")
+		date, time = convert_from_system_timezone("2026-08-03", "10:00:00", "BST (GMT+1:00)")
 		self.assertEqual(date, getdate("2026-08-03"))
 		self.assertEqual(time.strftime("%H:%M"), "10:00")
 

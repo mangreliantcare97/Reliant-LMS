@@ -225,7 +225,7 @@ class TestTodaysSlots(BaseTestUtils):
 			request.insert()
 
 
-@patch("lms.lms.utils.get_system_timezone", return_value="Asia/Kolkata")
+@patch("lms.lms.utils.get_system_timezone", return_value="Europe/London")
 class TestSlotGrouping(UnitTestCase):
 	"""Grouping runs after conversion, so a schedule row's day is not the day the
 	learner sees it on."""
@@ -242,7 +242,7 @@ class TestSlotGrouping(UnitTestCase):
 
 	def test_slots_stay_put_within_the_same_zone(self, _system_timezone):
 		groups = group_slots_by_display_date(
-			[self._slot("2026-08-03", "10:00:00", "12:00:00", "Monday")], "Asia/Kolkata"
+			[self._slot("2026-08-03", "10:00:00", "12:00:00", "Monday")], "Europe/London"
 		)
 		self.assertEqual(len(groups), 1)
 		self.assertEqual(groups[0]["display_date"], "2026-08-03")
@@ -250,15 +250,17 @@ class TestSlotGrouping(UnitTestCase):
 		self.assertEqual(groups[0]["slots"][0]["display_start_time"], "10:00:00")
 
 	def test_monday_slots_land_on_sunday_for_us_west(self, _system_timezone):
+		# London is UTC+1 in August, so an early-morning slot there is still the
+		# evening before in Los Angeles; a 09:00 slot would land on the same day.
 		groups = group_slots_by_display_date(
-			[self._slot("2026-08-03", "09:00:00", "10:00:00", "Monday")], "America/Los_Angeles"
+			[self._slot("2026-08-03", "06:00:00", "07:00:00", "Monday")], "America/Los_Angeles"
 		)
 		self.assertEqual(groups[0]["display_date"], "2026-08-02")
 		self.assertEqual(groups[0]["display_day"], "Sunday")
 		self.assertEqual(groups[0]["display_timezone_label"], "America/Los_Angeles (GMT-7:00)")
 
 		slot = groups[0]["slots"][0]
-		self.assertEqual(slot["display_start_time"], "20:30:00")
+		self.assertEqual(slot["display_start_time"], "22:00:00")
 		# Untouched: this is what the booking submits.
 		self.assertEqual(slot["date"], "2026-08-03")
 		self.assertEqual(slot["day"], "Monday")
@@ -266,7 +268,7 @@ class TestSlotGrouping(UnitTestCase):
 	def test_one_display_day_can_hold_two_system_dates(self, _system_timezone):
 		groups = group_slots_by_display_date(
 			[
-				self._slot("2026-08-03", "09:00:00", "10:00:00", "Monday"),
+				self._slot("2026-08-03", "06:00:00", "07:00:00", "Monday"),
 				self._slot("2026-08-02", "23:00:00", "23:30:00", "Sunday"),
 			],
 			"America/Los_Angeles",
@@ -277,7 +279,7 @@ class TestSlotGrouping(UnitTestCase):
 		# Sorted by what is rendered, not by what is stored.
 		self.assertEqual(
 			[slot["display_start_time"] for slot in groups[0]["slots"]],
-			["10:30:00", "20:30:00"],
+			["15:00:00", "22:00:00"],
 		)
 
 	def test_label_follows_dst_across_the_range(self, _system_timezone):
@@ -293,17 +295,17 @@ class TestSlotGrouping(UnitTestCase):
 		self.assertEqual(labels, ["America/Santiago (GMT-4:00)", "America/Santiago (GMT-3:00)"])
 
 	def test_end_carries_its_own_display_date_when_it_crosses_midnight(self, _system_timezone):
-		# 17:00-19:00 Asia/Kolkata is 23:30-01:30 in Pacific/Auckland: the slot sits
+		# 12:00-13:30 Europe/London is 23:00-00:30 in Pacific/Auckland: the slot sits
 		# inside one system day but straddles midnight once converted, so the end
 		# needs its own date or the picker cannot say which day it finishes on.
 		groups = group_slots_by_display_date(
-			[self._slot("2026-08-03", "17:00:00", "19:00:00", "Monday")], "Pacific/Auckland"
+			[self._slot("2026-08-03", "12:00:00", "13:30:00", "Monday")], "Pacific/Auckland"
 		)
 		self.assertEqual(groups[0]["display_date"], "2026-08-03")
 
 		slot = groups[0]["slots"][0]
-		self.assertEqual(slot["display_start_time"], "23:30:00")
-		self.assertEqual(slot["display_end_time"], "01:30:00")
+		self.assertEqual(slot["display_start_time"], "23:00:00")
+		self.assertEqual(slot["display_end_time"], "00:30:00")
 		self.assertEqual(slot["display_end_date"], "2026-08-04")
 
 	def test_end_date_matches_the_group_when_it_does_not_cross_midnight(self, _system_timezone):
@@ -315,10 +317,10 @@ class TestSlotGrouping(UnitTestCase):
 
 	def test_legacy_free_text_zone_labels_without_converting(self, _system_timezone):
 		groups = group_slots_by_display_date(
-			[self._slot("2026-08-03", "10:00:00", "12:00:00", "Monday")], "IST (GMT+5:30)"
+			[self._slot("2026-08-03", "10:00:00", "12:00:00", "Monday")], "BST (GMT+1:00)"
 		)
 		self.assertEqual(groups[0]["display_date"], "2026-08-03")
-		self.assertEqual(groups[0]["display_timezone_label"], "IST (GMT+5:30)")
+		self.assertEqual(groups[0]["display_timezone_label"], "BST (GMT+1:00)")
 		self.assertEqual(groups[0]["slots"][0]["display_start_time"], "10:00:00")
 
 

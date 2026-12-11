@@ -30,7 +30,7 @@ class TestEnrollmentStaffExemption(BaseTestUtils):
 		frappe.db.set_value(
 			"LMS Course",
 			cls.courses["paid_course"],
-			{"paid_course": 1, "course_price": 100, "currency": "INR"},
+			{"paid_course": 1, "course_price": 100, "currency": "GBP"},
 		)
 		frappe.db.set_value("LMS Course", cls.courses["unpublished"], "published", 0)
 		frappe.db.set_value("LMS Course", cls.courses["disable_self_learning"], "disable_self_learning", 1)

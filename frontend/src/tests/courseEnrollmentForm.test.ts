@@ -187,7 +187,7 @@ describe('CourseEnrollmentForm as a route', () => {
 	})
 
 	it('hands the form a course target with its paid kind and price', async () => {
-		courseResource.data = course({ paid_certificate: 1, price: '₹999' })
+		courseResource.data = course({ paid_certificate: 1, price: '£999' })
 		const router = makeRouter()
 		await openForm(router)
 		const wrapper = await mountForm(router)
@@ -196,7 +196,7 @@ describe('CourseEnrollmentForm as a route', () => {
 			doctype: 'LMS Course',
 			name: 'COURSE-1',
 			paidKind: 'certificate',
-			priceLabel: '₹999',
+			priceLabel: '£999',
 		})
 	})
 

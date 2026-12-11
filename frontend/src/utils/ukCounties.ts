@@ -1,0 +1,142 @@
+/** Counties and council areas of the United Kingdom, spelled canonically. */
+// Checkout stores the spelling from this list rather than whatever casing the
+// learner typed, so an address reads the same however it was entered.
+export const UK_COUNTIES = [
+	// England: ceremonial counties.
+	'Bedfordshire',
+	'Berkshire',
+	'Bristol',
+	'Buckinghamshire',
+	'Cambridgeshire',
+	'Cheshire',
+	'City of London',
+	'Cornwall',
+	'Cumbria',
+	'Derbyshire',
+	'Devon',
+	'Dorset',
+	'Durham',
+	'East Riding of Yorkshire',
+	'East Sussex',
+	'Essex',
+	'Gloucestershire',
+	'Greater London',
+	'Greater Manchester',
+	'Hampshire',
+	'Herefordshire',
+	'Hertfordshire',
+	'Isle of Wight',
+	'Kent',
+	'Lancashire',
+	'Leicestershire',
+	'Lincolnshire',
+	'Merseyside',
+	'Norfolk',
+	'North Yorkshire',
+	'Northamptonshire',
+	'Northumberland',
+	'Nottinghamshire',
+	'Oxfordshire',
+	'Rutland',
+	'Shropshire',
+	'Somerset',
+	'South Yorkshire',
+	'Staffordshire',
+	'Suffolk',
+	'Surrey',
+	'Tyne and Wear',
+	'Warwickshire',
+	'West Midlands',
+	'West Sussex',
+	'West Yorkshire',
+	'Wiltshire',
+	'Worcestershire',
+	// Wales: principal areas.
+	'Blaenau Gwent',
+	'Bridgend',
+	'Caerphilly',
+	'Cardiff',
+	'Carmarthenshire',
+	'Ceredigion',
+	'Conwy',
+	'Denbighshire',
+	'Flintshire',
+	'Gwynedd',
+	'Isle of Anglesey',
+	'Merthyr Tydfil',
+	'Monmouthshire',
+	'Neath Port Talbot',
+	'Newport',
+	'Pembrokeshire',
+	'Powys',
+	'Rhondda Cynon Taf',
+	'Swansea',
+	'Torfaen',
+	'Vale of Glamorgan',
+	'Wrexham',
+	// Scotland: council areas.
+	'Aberdeen City',
+	'Aberdeenshire',
+	'Angus',
+	'Argyll and Bute',
+	'Clackmannanshire',
+	'Dumfries and Galloway',
+	'Dundee City',
+	'East Ayrshire',
+	'East Dunbartonshire',
+	'East Lothian',
+	'East Renfrewshire',
+	'Edinburgh',
+	'Falkirk',
+	'Fife',
+	'Glasgow City',
+	'Highland',
+	'Inverclyde',
+	'Midlothian',
+	'Moray',
+	'Na h-Eileanan Siar',
+	'North Ayrshire',
+	'North Lanarkshire',
+	'Orkney Islands',
+	'Perth and Kinross',
+	'Renfrewshire',
+	'Scottish Borders',
+	'Shetland Islands',
+	'South Ayrshire',
+	'South Lanarkshire',
+	'Stirling',
+	'West Dunbartonshire',
+	'West Lothian',
+	// Northern Ireland: districts.
+	'Antrim and Newtownabbey',
+	'Ards and North Down',
+	'Armagh City, Banbridge and Craigavon',
+	'Belfast',
+	'Causeway Coast and Glens',
+	'Derry City and Strabane',
+	'Fermanagh and Omagh',
+	'Lisburn and Castlereagh',
+	'Mid and East Antrim',
+	'Mid Ulster',
+	'Newry, Mourne and Down',
+] as const
+
+export const UK_COUNTY_OPTIONS = UK_COUNTIES.map((county) => ({
+	label: county,
+	value: county,
+}))
+
+const BY_COMPARABLE = new Map(
+	UK_COUNTIES.map((county) => [comparable(county), county])
+)
+
+function comparable(value: string): string {
+	return value.trim().toLowerCase().replace(/\s+/g, ' ')
+}
+
+/** The canonical spelling of a UK county, or null when the value is not one. */
+// Case and stray whitespace are ignored: "GREATER LONDON" and " kent " resolve.
+export function canonicalUkCounty(value: unknown): string | null {
+	if (typeof value !== 'string') return null
+	return BY_COMPARABLE.get(comparable(value)) ?? null
+}

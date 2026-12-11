@@ -51,7 +51,7 @@ const row = (member: string, status: EnrollStatus): EnrollPreviewRow => ({
 
 const defaults: PaymentDefaults = {
 	amount: 100,
-	currency: 'INR',
+	currency: 'GBP',
 	source: 'Offline',
 	address: null,
 }
@@ -63,8 +63,8 @@ const address = (fields: Partial<BillingAddress> = {}): BillingAddress => ({
 
 const fullAddress = address({
 	address_line1: '1 Main St',
-	city: 'Pune',
-	country: 'India',
+	city: 'Manchester',
+	country: 'United Kingdom',
 })
 
 const override = (
@@ -281,7 +281,7 @@ describe('enrollment helpers', () => {
 		expect(params.purchased_certificate).toBe(true)
 		expect(JSON.parse(params.payment_details as string)).toEqual({
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: 'Offline',
 		})
 		expect(JSON.parse(params.linked_payments as string)).toEqual({
@@ -404,7 +404,7 @@ describe('per-student payment details', () => {
 			)
 		).toEqual({
 			amount: 50,
-			currency: 'INR',
+			currency: 'GBP',
 			source: 'Referral',
 			address: fullAddress,
 		})
@@ -431,7 +431,7 @@ describe('per-student payment details', () => {
 		expect(missingPaymentDetails(defaults, override({}, fullAddress))).toEqual(
 			[]
 		)
-		const partial = { ...defaults, address: address({ city: 'Pune' }) }
+		const partial = { ...defaults, address: address({ city: 'Manchester' }) }
 		expect(missingPaymentDetails(partial, null)).toEqual([
 			'Address line 1',
 			'Country',
@@ -482,7 +482,7 @@ describe('per-student payment details', () => {
 			{
 				'a@x.com': override(
 					{ amount: 0, billing_name: 'Acme Ltd' },
-					{ city: 'Delhi' }
+					{ city: 'Leeds' }
 				),
 				'b@x.com': emptyOverride(),
 				'c@x.com': override({ amount: 5 }),
@@ -490,21 +490,21 @@ describe('per-student payment details', () => {
 		)
 		expect(JSON.parse(params.payment_details as string)).toEqual({
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: 'Offline',
-			address: { address_line1: '1 Main St', city: 'Pune', country: 'India' },
+			address: { address_line1: '1 Main St', city: 'Manchester', country: 'United Kingdom' },
 		})
 		expect(JSON.parse(params.member_payment_details as string)).toEqual({
 			'a@x.com': {
 				amount: 0,
 				billing_name: 'Acme Ltd',
-				address: { city: 'Delhi' },
+				address: { city: 'Leeds' },
 			},
 		})
 	})
 
 	it('buildSubmitParams sends a saved address by its name', () => {
-		const saved = { name: 'ADDR-1', summary: '1 Main St, Pune' }
+		const saved = { name: 'ADDR-1', summary: '1 Main St, Manchester' }
 		const params = buildSubmitParams(
 			courseTarget,
 			['a@x.com', 'b@x.com'],
@@ -536,7 +536,7 @@ describe('per-student payment details', () => {
 		expect('member_payment_details' in params).toBe(false)
 		expect(JSON.parse(params.payment_details as string)).toEqual({
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: 'Offline',
 		})
 	})
@@ -564,13 +564,13 @@ describe('per-student payment details', () => {
 		},
 		{
 			label: 'partial common address',
-			d: { ...defaults, address: address({ city: 'Pune' }) },
+			d: { ...defaults, address: address({ city: 'Manchester' }) },
 			o: {},
 			ok: false,
 		},
 		{
 			label: 'student own address beside a partial common one',
-			d: { ...defaults, address: address({ city: 'Pune' }) },
+			d: { ...defaults, address: address({ city: 'Manchester' }) },
 			o: { 'a@x.com': override({}, fullAddress) },
 			ok: false,
 		},
@@ -641,10 +641,10 @@ describe('per-student payment details', () => {
 	it('addressSummary is one line, or empty for no address', () => {
 		expect(addressSummary(null)).toBe('')
 		expect(addressSummary(emptyAddress())).toBe('')
-		expect(addressSummary({ name: 'ADDR-1', summary: 'Pune' })).toBe('Pune')
+		expect(addressSummary({ name: 'ADDR-1', summary: 'Manchester' })).toBe('Manchester')
 		expect(addressSummary({ name: 'ADDR-1', summary: '' })).toBe('ADDR-1')
-		expect(addressSummary(address({ ...fullAddress, state: 'MH' }))).toBe(
-			'1 Main St, Pune, MH, India'
+		expect(addressSummary(address({ ...fullAddress, state: 'Greater Manchester' }))).toBe(
+			'1 Main St, Manchester, Greater Manchester, United Kingdom'
 		)
 	})
 
@@ -657,14 +657,14 @@ describe('per-student payment details', () => {
 		expect(paymentTotal([])).toBe('')
 		expect(
 			paymentTotal([
-				{ amount: 100, currency: 'INR' },
-				{ amount: 50, currency: 'INR' },
-				{ amount: null, currency: 'INR' },
+				{ amount: 100, currency: 'GBP' },
+				{ amount: 50, currency: 'GBP' },
+				{ amount: null, currency: 'GBP' },
 			])
 		).toMatch(/^[^+]*150[^+]*$/)
 		expect(
 			paymentTotal([
-				{ amount: 10, currency: 'INR' },
+				{ amount: 10, currency: 'GBP' },
 				{ amount: 5, currency: 'USD' },
 			])
 		).toMatch(/10.* \+ .*5/)
@@ -694,7 +694,7 @@ describe('group field state', () => {
 		...emptyAddress(),
 		address_line1: '1 Main St',
 		city,
-		country: 'India',
+		country: 'United Kingdom',
 	})
 	const saved = (name: string) => ({ name, summary: name })
 
@@ -704,8 +704,8 @@ describe('group field state', () => {
 			address: null,
 			differs: false,
 		})
-		expect(sharedAddress([typed('Pune'), typed('Pune')])).toEqual({
-			address: typed('Pune'),
+		expect(sharedAddress([typed('Manchester'), typed('Manchester')])).toEqual({
+			address: typed('Manchester'),
 			differs: false,
 		})
 		expect(sharedAddress([saved('A'), saved('A')])).toEqual({
@@ -719,11 +719,11 @@ describe('group field state', () => {
 	})
 
 	it.each([
-		['typed fields', [typed('Pune'), typed('Goa')]],
-		['only the phone', [typed('Pune'), { ...typed('Pune'), phone: '9' }]],
-		['an address against none', [typed('Pune'), null]],
+		['typed fields', [typed('Manchester'), typed('Kent')]],
+		['only the phone', [typed('Manchester'), { ...typed('Manchester'), phone: '9' }]],
+		['an address against none', [typed('Manchester'), null]],
 		['two linked addresses', [saved('A'), saved('B')]],
-		['a linked address against a typed one', [saved('A'), typed('Pune')]],
+		['a linked address against a typed one', [saved('A'), typed('Manchester')]],
 		['a linked address against none', [saved('A'), null]],
 	])('sharedAddress tells apart %s', (_, addresses) => {
 		expect(sharedAddress(addresses)).toEqual({ address: null, differs: true })

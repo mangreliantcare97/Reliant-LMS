@@ -1,6 +1,6 @@
 import { expect, request as playwrightRequest } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { authFile, baseURL } from "./config";
+import { apiBaseURL, authFile, benchHeaders } from "./config";
 
 export function button(page: Page, name: string | RegExp) {
 	return page.getByRole("button", { name });
@@ -55,7 +55,9 @@ type Leftover =
 // cleanup that fails would bury the failure that made it run.
 export async function deleteLeftovers(leftovers: Leftover[]) {
 	const api = await playwrightRequest.newContext({
-		baseURL,
+		// Node reaches the bench on loopback and names the site in the header.
+		baseURL: apiBaseURL,
+		extraHTTPHeaders: benchHeaders,
 		storageState: authFile,
 	});
 	try {

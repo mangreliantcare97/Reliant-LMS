@@ -4,8 +4,8 @@ import { formatTimezone, nextOccurrence } from '@/utils/timezone'
 
 describe('formatTimezone', () => {
 	it('appends the offset to an IANA zone name', () => {
-		expect(formatTimezone('Asia/Kolkata', '2026-07-29')).toBe(
-			'Asia/Kolkata (GMT+5:30)'
+		expect(formatTimezone('Europe/London', '2026-07-29')).toBe(
+			'Europe/London (GMT+1:00)'
 		)
 		expect(formatTimezone('Europe/Berlin', '2026-07-29')).toBe(
 			'Europe/Berlin (GMT+2:00)'
@@ -24,8 +24,8 @@ describe('formatTimezone', () => {
 	})
 
 	it('echoes legacy free-text values unchanged', () => {
-		expect(formatTimezone('IST (GMT+5:30)', '2026-07-29')).toBe(
-			'IST (GMT+5:30)'
+		expect(formatTimezone('BST (GMT+1:00)', '2026-07-29')).toBe(
+			'BST (GMT+1:00)'
 		)
 		expect(formatTimezone('Pacific Time', '2026-07-29')).toBe('Pacific Time')
 	})

@@ -152,14 +152,14 @@ const courseTarget: EnrollTarget = {
 const paidCourse: EnrollTarget = {
 	...courseTarget,
 	paidKind: 'course',
-	priceLabel: '₹100',
+	priceLabel: '£100',
 }
 
 const paidBatch: EnrollTarget = {
 	doctype: 'LMS Batch',
 	name: 'B1',
 	paidKind: 'batch',
-	priceLabel: '₹100',
+	priceLabel: '£100',
 }
 
 const row = (
@@ -182,7 +182,7 @@ const preview = (
 	rows,
 	seats_left: null,
 	amount: 100,
-	currency: 'INR',
+	currency: 'GBP',
 	...extra,
 })
 
@@ -264,7 +264,7 @@ const submitParams = async (wrapper: Wrapper) => {
 
 const openForAll = (wrapper: Wrapper) => click(wrapper, 'enroll-details')
 
-const SAVED = { name: 'ADDR-1', summary: 'Pune' }
+const SAVED = { name: 'ADDR-1', summary: 'Manchester' }
 
 const addressForAll = async (wrapper: Wrapper) => {
 	await openForAll(wrapper)
@@ -360,7 +360,7 @@ describe('EnrollStudentsForm', () => {
 			part(mountForm({ target: paidBatch }), 'EnrollSelectStep').props('paid'),
 		).toBe(true)
 		const certificate = mountForm({
-			target: { ...courseTarget, paidKind: 'certificate', priceLabel: '₹9' },
+			target: { ...courseTarget, paidKind: 'certificate', priceLabel: '£9' },
 		})
 		expect(part(certificate, 'EnrollSelectStep').props('paid')).toBe(false)
 		const late = mountForm({ target: null, loading: true })
@@ -400,14 +400,14 @@ describe('EnrollStudentsForm', () => {
 
 		await panelEmit(wrapper, 'update:defaults', {
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: null,
 			address: emptyAddress(),
 		})
 		expect(byId(wrapper, 'enroll-submit').attributes('disabled')).toBeDefined()
 		await panelEmit(wrapper, 'update:defaults', {
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: null,
 			address: SAVED,
 		})
@@ -457,7 +457,7 @@ describe('EnrollStudentsForm', () => {
 			'a@x.com': { ...emptyOverride(), address: SAVED },
 			'b@x.com': {
 				...emptyOverride(),
-				address: { ...emptyAddress(), state: 'MH' },
+				address: { ...emptyAddress(), state: 'Greater Manchester' },
 			},
 		})
 		expect(reason()).toBe(
@@ -482,7 +482,7 @@ describe('EnrollStudentsForm', () => {
 		expect(reason()).toBe('Fill in Amount and Currency in the details for all')
 		await panelEmit(wrapper, 'update:defaults', {
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: null,
 			address: SAVED,
 		})
@@ -493,7 +493,7 @@ describe('EnrollStudentsForm', () => {
 	it('names a link without a payment as the reason', async () => {
 		const linkable = row('a@x.com', 'ready', {
 			linkable_payments: [
-				{ name: 'P1', amount: 100, currency: 'INR', creation: '2026-01-01' },
+				{ name: 'P1', amount: 100, currency: 'GBP', creation: '2026-01-01' },
 			],
 		})
 		const wrapper = mountForm({ target: paidCourse })
@@ -744,7 +744,7 @@ describe('EnrollStudentsForm', () => {
 		const ABC = [...AB, 'c@x.com']
 		await selectPaid(wrapper, ABC, preview(ABC.map((m) => row(m))))
 		await addressForAll(wrapper)
-		const partial = { ...emptyAddress(), state: 'MH' }
+		const partial = { ...emptyAddress(), state: 'Greater Manchester' }
 		await tick(wrapper, ['c@x.com'])
 		await click(wrapper, 'enroll-details')
 		await panelEmit(wrapper, 'update:overrides', {
@@ -802,7 +802,7 @@ describe('EnrollStudentsForm', () => {
 		await click(wrapper, 'enroll-details')
 		await panelEmit(wrapper, 'update:defaults', {
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: 'Web',
 			address: SAVED,
 		})
@@ -815,7 +815,7 @@ describe('EnrollStudentsForm', () => {
 		})
 		expect(JSON.parse(params.payment_details as string)).toEqual({
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: 'Web',
 			address: 'ADDR-1',
 		})
@@ -837,7 +837,7 @@ describe('EnrollStudentsForm', () => {
 		const params = await submitParams(wrapper)
 		expect(JSON.parse(params.payment_details as string)).toEqual({
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			address: 'ADDR-1',
 		})
 		expect(JSON.parse(params.member_payment_details as string)).toEqual({
@@ -852,13 +852,13 @@ describe('EnrollStudentsForm', () => {
 		await click(wrapper, 'enroll-details')
 		const common = {
 			...emptyAddress(),
-			address_line1: 'Andheri',
-			city: 'Mumbai',
-			country: 'India',
+			address_line1: 'Salford',
+			city: 'London',
+			country: 'United Kingdom',
 		}
 		await panelEmit(wrapper, 'update:defaults', {
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: null,
 			address: common,
 		})
@@ -873,13 +873,13 @@ describe('EnrollStudentsForm', () => {
 				},
 			},
 		})
-		expect(tableRows(wrapper)[0].billing).toBe('Andheri, Mumbai, India')
+		expect(tableRows(wrapper)[0].billing).toBe('Salford, London, United Kingdom')
 		expect(tableRows(wrapper)[0].needsAddress).toBe(false)
 		const params = await submitParams(wrapper)
 		expect(JSON.parse(params.payment_details as string)).toEqual({
 			amount: 100,
-			currency: 'INR',
-			address: { address_line1: 'Andheri', city: 'Mumbai', country: 'India' },
+			currency: 'GBP',
+			address: { address_line1: 'Salford', city: 'London', country: 'United Kingdom' },
 		})
 		expect(JSON.parse(params.member_payment_details as string)).toEqual({
 			'b@x.com': {
@@ -894,9 +894,9 @@ describe('EnrollStudentsForm', () => {
 		await openForAll(wrapper)
 		await panelEmit(wrapper, 'update:defaults', {
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 			source: null,
-			address: { name: 'ADDR-1', summary: 'Andheri, Mumbai' },
+			address: { name: 'ADDR-1', summary: 'Salford, London' },
 		})
 		await panelEmit(wrapper, 'update:overrides', {
 			'b@x.com': {
@@ -905,7 +905,7 @@ describe('EnrollStudentsForm', () => {
 			},
 		})
 		expect(tableRows(wrapper).map((item) => item.billing)).toEqual([
-			'Andheri, Mumbai',
+			'Salford, London',
 			'ADDR-2',
 		])
 		const params = await submitParams(wrapper)
@@ -919,7 +919,7 @@ describe('EnrollStudentsForm', () => {
 		const linkable = (name: string) =>
 			row('a@x.com', 'ready', {
 				linkable_payments: [
-					{ name, amount: 100, currency: 'INR', creation: '2026-01-01' },
+					{ name, amount: 100, currency: 'GBP', creation: '2026-01-01' },
 				],
 			})
 		const wrapper = mountForm({ target: paidCourse })
@@ -950,7 +950,7 @@ describe('EnrollStudentsForm', () => {
 		})
 		expect(JSON.parse(params.payment_details as string)).toEqual({
 			amount: 100,
-			currency: 'INR',
+			currency: 'GBP',
 		})
 
 		const again = mountForm({ target: paidCourse })
@@ -1017,7 +1017,7 @@ describe('EnrollStudentsForm', () => {
 
 	it('badges certificate rows New or Upgrade while the certificate is on', async () => {
 		const wrapper = mountForm({
-			target: { ...courseTarget, paidKind: 'certificate', priceLabel: '₹9' },
+			target: { ...courseTarget, paidKind: 'certificate', priceLabel: '£9' },
 		})
 		part(wrapper, 'EnrollSelectStep').vm.$emit('update:paid', true)
 		await flushPromises()

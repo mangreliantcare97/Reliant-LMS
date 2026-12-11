@@ -22,7 +22,7 @@ class TestRevokeStaffUserReadPatch(BaseTestUtils):
 		cls.addClassCleanup(cls._restore_rows)
 		hash = frappe.generate_hash(length=6)
 		cls.student = cls._create_user(f"rsur-stud-{hash}@example.com", "Rsur", "Student", ["LMS Student"])
-		cls.location = f"Pune {hash}"
+		cls.location = f"Manchester {hash}"
 		frappe.db.set_value("User", cls.student.name, "location", cls.location)
 		cls.staff = {
 			role: cls._create_user(f"rsur-{role.split()[0].lower()}-{hash}@example.com", "Rsur", role, [role])

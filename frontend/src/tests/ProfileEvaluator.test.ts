@@ -191,7 +191,7 @@ async function mountPanel(options: MountOptions = {}) {
 		can_configure_google: canConfigureGoogle,
 		evaluation_invites: invites,
 		can_configure_invites: canConfigureInvites,
-		timezone: 'Asia/Kolkata (GMT+5:30)',
+		timezone: 'Europe/London (GMT+1:00)',
 	}
 	await flushPromises()
 	return wrapper
@@ -271,7 +271,7 @@ describe('ProfileEvaluator week', () => {
 		expect(starts).toEqual(['09:00', '14:00'])
 		expect(isOff(wrapper, 'Tuesday')).toBe(true)
 		expect(wrapper.find('[data-testid="hours"]').text()).toContain(
-			'Times are in Asia/Kolkata (GMT+5:30).'
+			'Times are in Europe/London (GMT+1:00).'
 		)
 	})
 

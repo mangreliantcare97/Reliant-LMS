@@ -187,7 +187,7 @@ describe('EnrollSelectStep', () => {
 	it('shows the certificate switch and searches enrolled students while on', async () => {
 		const wrapper = mount(EnrollSelectStep, {
 			props: {
-				target: target({ paidKind: 'certificate', priceLabel: '₹999' }),
+				target: target({ paidKind: 'certificate', priceLabel: '£999' }),
 				members: [],
 				paid: false,
 				'onUpdate:paid': (value: boolean) => wrapper.setProps({ paid: value }),
@@ -196,7 +196,7 @@ describe('EnrollSelectStep', () => {
 		const text = wrapper.text()
 		expect(text).toContain('Include paid certificate')
 		expect(text).toContain(
-			'Students get the certificate and a payment is recorded for each. Certificate price ₹999.'
+			'Students get the certificate and a payment is recorded for each. Certificate price £999.'
 		)
 		expect(
 			wrapper.get('[data-testid="picker"]').attributes('data-include-enrolled')
@@ -241,7 +241,7 @@ const studentRow = (
 	member,
 	name: member,
 	image: null,
-	payment: '₹100.00 · Website',
+	payment: '£100.00 · Website',
 	billing: '—',
 	needsAddress: false,
 	incomplete: false,
@@ -294,7 +294,7 @@ describe('EnrollStudentTable', () => {
 		expect(headers(wrapper)).toEqual(['Student', 'Status'])
 		const [first, second] = wrapper.findAll('[data-testid="student-row"]')
 		expect(first.get('[data-testid="student-sub"]').text()).toBe(
-			'₹100.00 · Website'
+			'£100.00 · Website'
 		)
 		const badge = first.get('[data-testid="incomplete-badge"]')
 		expect(badge.text()).toBe('Incomplete')
@@ -440,7 +440,7 @@ describe('EnrollSelectionBanner', () => {
 describe('EnrollPaymentPanel', () => {
 	const defaults = (): PaymentDefaults => ({
 		amount: 999,
-		currency: 'INR',
+		currency: 'GBP',
 		source: null,
 		address: null,
 	})
@@ -448,7 +448,7 @@ describe('EnrollPaymentPanel', () => {
 		{
 			name: 'P1',
 			amount: 999,
-			currency: 'INR',
+			currency: 'GBP',
 			creation: '2026-01-02 10:00:00',
 		},
 	]
@@ -505,7 +505,7 @@ describe('EnrollPaymentPanel', () => {
 			'999'
 		)
 		expect((input(wrapper, 'Currency').element as HTMLInputElement).value).toBe(
-			'INR'
+			'GBP'
 		)
 		expect(wrapper.find('[data-field="Billing name"]').exists()).toBe(false)
 		await input(wrapper, 'Amount').setValue('50')
@@ -565,11 +565,11 @@ describe('EnrollPaymentPanel', () => {
 		const heading = wrapper.get(`#${group.attributes('aria-labelledby')}`)
 		expect(heading.text()).toMatch(/^Billing address/)
 		expect(group.find('[data-testid="address-fields"]').exists()).toBe(true)
-		await named(wrapper, 'City').setValue('Pune')
+		await named(wrapper, 'City').setValue('Manchester')
 		const events = wrapper.emitted('update:defaults') as PaymentDefaults[][]
 		expect(events.at(-1)?.[0].address).toEqual({
 			...emptyAddress(),
-			city: 'Pune',
+			city: 'Manchester',
 		})
 		expect(requiredNames()).toEqual(['Address line 1', 'City', 'Country'])
 		expect(text(wrapper, 'missing-details')).toContain(
@@ -578,7 +578,7 @@ describe('EnrollPaymentPanel', () => {
 		await input(wrapper, 'Phone').setValue('99')
 		expect(events.at(-1)?.[0].address).toEqual({
 			...emptyAddress(),
-			city: 'Pune',
+			city: 'Manchester',
 			phone: '99',
 		})
 		await input(wrapper, 'Phone').setValue('')
@@ -607,10 +607,10 @@ describe('EnrollPaymentPanel', () => {
 		expect(invalid()).toEqual(['Amount', 'Address line 1', 'City', 'Country'])
 		await input(wrapper, 'Amount').setValue('5')
 		expect(invalid()).toEqual(['Address line 1', 'City', 'Country'])
-		await named(wrapper, 'City').setValue('Pune')
+		await named(wrapper, 'City').setValue('Manchester')
 		expect(invalid()).toEqual(['Address line 1', 'Country'])
 		await named(wrapper, 'Address line 1').setValue('1 Main St')
-		await named(wrapper, 'Country').setValue('India')
+		await named(wrapper, 'Country').setValue('United Kingdom')
 		expect(invalid()).toEqual([])
 		await named(wrapper, 'City').setValue('')
 		expect(invalid()).toEqual(['City'])
@@ -687,7 +687,7 @@ describe('EnrollPaymentPanel', () => {
 			(input(wrapper, label).element as HTMLInputElement).value
 		expect([value('Amount'), value('Currency'), value('Source')]).toEqual([
 			'999',
-			'INR',
+			'GBP',
 			'Web',
 		])
 		await input(wrapper, 'Source').setValue('Referral')
@@ -702,7 +702,7 @@ describe('EnrollPaymentPanel', () => {
 		expect(lastOverrides(wrapper)?.['a@x.com'].amount).toBeNull()
 		await input(wrapper, 'Currency').setValue('USD')
 		expect(lastOverrides(wrapper)?.['a@x.com'].currency).toBe('USD')
-		await input(wrapper, 'Currency').setValue('INR')
+		await input(wrapper, 'Currency').setValue('GBP')
 		expect(lastOverrides(wrapper)?.['a@x.com'].currency).toBeNull()
 	})
 
@@ -784,13 +784,13 @@ describe('EnrollPaymentPanel', () => {
 		).toEqual({ mode: 'link', payment: 'P1' })
 	})
 
-	const SAVED_ADDRESS = { name: 'ADDR-1', summary: 'Pune' }
+	const SAVED_ADDRESS = { name: 'ADDR-1', summary: 'Manchester' }
 
 	const common = {
 		...emptyAddress(),
-		address_line1: 'Andheri',
-		city: 'Mumbai',
-		country: 'India',
+		address_line1: 'Salford',
+		city: 'London',
+		country: 'United Kingdom',
 	}
 
 	const fieldValue = (wrapper: Wrapper, name: string) =>
@@ -809,11 +809,11 @@ describe('EnrollPaymentPanel', () => {
 				['Address line 1', 'City', 'Country'].map((name) =>
 					fieldValue(wrapper, name)
 				)
-			).toEqual(['Andheri', 'Mumbai', 'India'])
+			).toEqual(['Salford', 'London', 'United Kingdom'])
 			expect((input(wrapper, 'Phone').element as HTMLInputElement).value).toBe(
 				'123'
 			)
-			expect(wrapper.text()).not.toContain('Andheri, Mumbai, India')
+			expect(wrapper.text()).not.toContain('Salford, London, United Kingdom')
 			await wrapper.setProps({ flagMissing: true })
 			expect(named(wrapper, 'City').attributes('aria-invalid')).toBeUndefined()
 			expect(has(wrapper, 'missing-details')).toBe(false)
@@ -825,7 +825,7 @@ describe('EnrollPaymentPanel', () => {
 		overrides: {
 			'a@x.com': {
 				...emptyOverride(),
-				address: { ...common, city: 'Pune' },
+				address: { ...common, city: 'Manchester' },
 			},
 		},
 	})
@@ -885,14 +885,14 @@ describe('EnrollPaymentPanel', () => {
 		expect(has(wrapper, 'address-use-existing')).toBe(true)
 		expect(wrapper.find('[data-field="Phone"]').exists()).toBe(true)
 
-		await named(wrapper, 'City').setValue('Delhi')
+		await named(wrapper, 'City').setValue('Leeds')
 		for (const member of ['a@x.com', 'b@x.com']) {
 			expect(lastOverrides(wrapper)?.[member].address).toEqual({
 				...emptyAddress(),
-				city: 'Delhi',
+				city: 'Leeds',
 			})
 		}
-		expect(fieldValue(wrapper, 'City')).toBe('Delhi')
+		expect(fieldValue(wrapper, 'City')).toBe('Leeds')
 		expect(has(wrapper, 'address-differs')).toBe(false)
 	})
 
@@ -912,7 +912,7 @@ describe('EnrollPaymentPanel', () => {
 		})
 		expect(has(wrapper, 'address-cancel')).toBe(false)
 		await press(wrapper, 'address-overwrite')
-		await named(wrapper, 'City').setValue('Delhi')
+		await named(wrapper, 'City').setValue('Leeds')
 		await named(wrapper, 'Address line 1').setValue('MG Road')
 		expect(has(wrapper, 'address-differs')).toBe(false)
 		await press(wrapper, 'address-use-existing')
@@ -943,7 +943,7 @@ describe('EnrollPaymentPanel', () => {
 		const wrapper = mountPanel([row('a@x.com'), row('b@x.com')], {
 			defaults: { ...defaults(), address: SAVED_ADDRESS },
 		})
-		expect(text(wrapper, 'saved-address')).toContain('Pune')
+		expect(text(wrapper, 'saved-address')).toContain('Manchester')
 		expect(has(wrapper, 'address-fields')).toBe(false)
 	})
 
@@ -962,7 +962,7 @@ describe('EnrollPaymentPanel', () => {
 			['Address line 1', 'City', 'Country'].map((name) =>
 				fieldValue(wrapper, name)
 			)
-		).toEqual(['Andheri', 'London', 'India'])
+		).toEqual(['Salford', 'London', 'United Kingdom'])
 		expect(has(wrapper, 'missing-details')).toBe(false)
 	})
 
@@ -973,8 +973,8 @@ describe('EnrollPaymentPanel', () => {
 		callMock.mockResolvedValue({
 			address_line1: '1 Main St',
 			address_line2: null,
-			city: 'Pune',
-			country: 'India',
+			city: 'Manchester',
+			country: 'United Kingdom',
 		})
 		const wrapper = mountPanel([row('a@x.com', 'ready', { full_name: 'Jane' })])
 		await press(wrapper, 'address-use-existing')
@@ -994,9 +994,9 @@ describe('EnrollPaymentPanel', () => {
 		})
 		expect(lastOverrides(wrapper)?.['a@x.com'].address).toEqual({
 			name: 'ADDR-1',
-			summary: '1 Main St, Pune, India',
+			summary: '1 Main St, Manchester, United Kingdom',
 		})
-		expect(text(wrapper, 'saved-address')).toContain('1 Main St, Pune, India')
+		expect(text(wrapper, 'saved-address')).toContain('1 Main St, Manchester, United Kingdom')
 		expect(wrapper.find('[data-testid="link-Address"]').exists()).toBe(false)
 		expect(wrapper.find('input[aria-label="City"]').exists()).toBe(false)
 		expect(wrapper.find('[data-field="Phone"]').exists()).toBe(false)
@@ -1043,8 +1043,8 @@ describe('EnrollPaymentPanel', () => {
 		await input(wrapper, 'Amount').setValue('5')
 		expect(text(wrapper, 'missing-details')).toBe('Missing: Billing address')
 		await named(wrapper, 'Address line 1').setValue('1 Main St')
-		await named(wrapper, 'City').setValue('Pune')
-		await named(wrapper, 'Country').setValue('India')
+		await named(wrapper, 'City').setValue('Manchester')
+		await named(wrapper, 'Country').setValue('United Kingdom')
 		expect(wrapper.find('[data-testid="missing-details"]').exists()).toBe(false)
 	})
 })

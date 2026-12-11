@@ -27,6 +27,14 @@ const KNOWN_CONSOLE = [/Missing required param "chapterNumber"/];
 const THIRD_PARTY = /^https:\/\/www\.youtube\.com\//;
 const HEADLESS_GPU = /Failed to create WebGPU Context Provider/;
 
+// socket.io opens one upgrade probe per page load. A full-page navigation soon
+// after — the specs do several — closes it mid-handshake, and Chromium's
+// network stack reports that as this warning. It is the browser talking about a
+// connection the app's next page makes again, not an app console call: the
+// socket reconnects on load.
+const WS_TEARDOWN =
+	/WebSocket connection to .* failed: WebSocket is closed before the connection is established/;
+
 export const test = base.extend({
 	page: async ({ page }, use, testInfo) => {
 		const errors: Error[] = [];
@@ -47,7 +55,12 @@ export const test = base.extend({
 			if (IGNORED.test(text) || KNOWN_CONSOLE.some((re) => re.test(text))) {
 				return;
 			}
-			if (THIRD_PARTY.test(source) || HEADLESS_GPU.test(text)) return;
+			if (
+				THIRD_PARTY.test(source) ||
+				HEADLESS_GPU.test(text) ||
+				WS_TEARDOWN.test(text)
+			)
+				return;
 			consoleMessages.push(`[${msg.type()}] ${text} (${source})`);
 		});
 

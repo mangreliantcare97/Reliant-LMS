@@ -242,6 +242,35 @@
 									:total="lessonTotal"
 								/>
 
+								<!-- Announced when it turns green or red: a countdown read out
+								     every second would be noise. -->
+								<div
+									v-if="completionHint"
+									class="mt-2 flex w-fit items-center gap-1.5 text-p-sm"
+									:class="nextHeld ? 'rounded-4 bg-surface-red-2 px-2 py-1' : ''"
+									:role="
+										nextHeld ? 'alert' : lessonIsComplete ? 'status' : undefined
+									"
+									data-testid="completion-hint"
+								>
+									<span
+										class="size-4 shrink-0"
+										:class="completionIcon"
+										aria-hidden="true"
+									/>
+									<span
+										:class="
+											nextHeld
+												? 'text-ink-red-7'
+												: lessonIsComplete
+												? 'text-ink-green-8'
+												: 'text-ink-gray-6'
+										"
+									>
+										{{ completionHint }}
+									</span>
+								</div>
+
 								<div
 									v-if="zenModeEnabled"
 									tabindex="0"
@@ -619,6 +648,12 @@ interface LessonPayload {
 	membership?: { progress?: number } | null
 	content?: string | null
 	instructor_content?: string | null
+	// "Complete" once the learner has a completed progress row for this lesson.
+	progress?: string | null
+	// The legacy markdown body and quiz link, which carry assessments a lesson's
+	// block content does not.
+	body?: string | null
+	quiz_id?: string | null
 }
 
 interface OutlineChapter {
@@ -713,6 +748,15 @@ const zenModeEnabled = ref(false)
 const hasQuiz = ref(false)
 const discussionsContainer = ref<HTMLElement | null>(null)
 const timer = ref(0)
+// Seconds this page has to keep the learner on the lesson before it marks it
+// complete; null when this lesson is not on the dwell clock at all.
+const dwellSeconds = ref<number | null>(null)
+// An enforced video is still unwatched, so this page will not save a completion.
+const completionHeld = ref(false)
+// The last save was declined: something the completion rules enforce is undone.
+const completionDeclined = ref(false)
+// Next was pressed before the completion time: hold the lesson and say why.
+const nextRefused = ref(false)
 const { brand } = sessionStore()
 const sidebarStore = useSidebar()
 const plyrSources = ref<LessonPlayer[]>([])
@@ -944,6 +988,9 @@ const renderEditor = (holder: string, content: string): EditorJS | null => {
 let progressSubmitting = false
 const markProgress = () => {
 	releaseLessonCompletion()
+	completionHeld.value = false
+	// The clock has run out, so Next is no longer refused.
+	nextRefused.value = false
 	if (progressSubmitting) return
 	// Only enrolled students record progress; a moderator previewing has no
 	// membership row so save_progress would no-op server-side but still
@@ -960,6 +1007,10 @@ const markProgress = () => {
 	// Taken before sending: the realtime event of this very save can land first
 	// and raise lessonProgress before the response is compared with it.
 	const progressBefore = lessonProgress.value
+	// Also taken before sending: pressing Next while this save is in flight
+	// loads the next lesson into `lesson.data`, and naming the completed lesson
+	// at response time would then tick the lesson the learner just opened.
+	const lessonName = lesson.data.name
 	progress.submit(
 		{},
 		{
@@ -970,7 +1021,13 @@ const markProgress = () => {
 				// runs out first. Only a completion raises the course progress, and
 				// counting a declined save as one would drop the event that later
 				// reports the real one.
-				if (data > progressBefore) completedLesson.value = lesson.data?.name
+				if (data > progressBefore) {
+					completedLesson.value = lessonName
+					completionDeclined.value = false
+				} else {
+					// Nothing was written, so the hint can name what is still due.
+					completionDeclined.value = true
+				}
 			},
 			onError(err: unknown) {
 				progressSubmitting = false
@@ -1113,6 +1170,80 @@ const narrowColumn = computed(
 const progressLabel = computed(() =>
 	__('{0}% completed').format(Math.ceil(lesson.data?.membership?.progress ?? 0))
 )
+// The learner can see when the dwell time runs out and the lesson is recorded
+// complete, instead of having to guess whether pressing Next will tick it.
+const dwellLeft = computed(() =>
+	dwellSeconds.value ? Math.max(dwellSeconds.value - timer.value, 0) : 0
+)
+const lessonIsComplete = computed(
+	() =>
+		Boolean(lesson.data?.progress) ||
+		(!!completedLesson.value && completedLesson.value === lesson.data?.name)
+)
+// The hold lasts only while the clock is still running: once it is done the
+// learner has waited long enough, whether or not the save has answered yet.
+const nextHeld = computed(
+	() => nextRefused.value && !lessonIsComplete.value && dwellLeft.value > 0
+)
+const settings = computed(() => settingsStore.settings?.data ?? {})
+// The assessments this lesson's own content carries. A rule can only hold a
+// lesson back through one of these, so naming one that is not here would be a lie.
+const lessonAssessments = computed(() => {
+	const kinds = new Set<'quiz' | 'assignment'>()
+	const content = lesson.data?.content
+	if (content) {
+		try {
+			for (const block of JSON.parse(content).blocks ?? []) {
+				if (block.type === 'quiz') kinds.add('quiz')
+				if (block.type === 'assignment') kinds.add('assignment')
+			}
+		} catch {
+			// legacy markdown lessons
+		}
+	}
+	const body = lesson.data?.body ?? ''
+	if (lesson.data?.quiz_id || /\{\{ *Quiz\(/.test(body)) kinds.add('quiz')
+	if (/\{\{ *Assignment\(/.test(body)) kinds.add('assignment')
+	return kinds
+})
+const quizDue = computed(
+	() =>
+		Boolean(settings.value.enforce_quiz_completion) &&
+		lessonAssessments.value.has('quiz')
+)
+const assignmentDue = computed(
+	() =>
+		Boolean(settings.value.enforce_assignment_completion) &&
+		lessonAssessments.value.has('assignment')
+)
+const completionBlocker = computed(() => {
+	if (!completionDeclined.value) return ''
+	if (quizDue.value && assignmentDue.value)
+		return __('Finish the quiz and submit the assignment to complete this lesson.')
+	if (quizDue.value) return __('Finish the quiz to complete this lesson.')
+	if (assignmentDue.value) return __('Submit the assignment to complete this lesson.')
+	return ''
+})
+// Blank for a preview or a guest (no membership), and once the timer has run
+// out without a completion that this page cannot name.
+const completionHint = computed(() => {
+	if (!lesson.data?.membership) return ''
+	if (lessonIsComplete.value) return __('Lesson complete')
+	if (nextHeld.value)
+		return __('Wait {0}s to complete this lesson').format(dwellLeft.value)
+	if (completionHeld.value)
+		return __('Watch the video to the end to complete this lesson.')
+	if (completionBlocker.value) return completionBlocker.value
+	if (!dwellSeconds.value || dwellLeft.value <= 0) return ''
+	return __('Completes automatically in {0}s').format(dwellLeft.value)
+})
+const completionIcon = computed(() => {
+	if (lessonIsComplete.value) return 'lucide-circle-check text-ink-green-8'
+	if (nextHeld.value) return 'lucide-circle-alert text-ink-red-7'
+	if (completionHeld.value) return 'lucide-monitor-play text-ink-gray-6'
+	if (completionBlocker.value) return 'lucide-circle-help text-ink-gray-6'
+	return 'lucide-clock text-ink-gray-6'
+})
 const lessonIndex = computed(() =>
 	currentIndex.value >= 0 ? currentIndex.value + 1 : 0
 )
@@ -1246,14 +1377,26 @@ onBeforeUnmount(() => {
 	lessonNav.offered = false
 })
 
+// Pressing Next before the lesson's completion time keeps the learner here and
+// turns the hint red, so the wait is not a mystery. Answers false when the click
+// should go through.
+const refuseNextBeforeCompletion = (): boolean => {
+	if (!hasNext.value || lessonIsComplete.value) return false
+	if (!dwellSeconds.value || dwellLeft.value <= 0) return false
+	nextRefused.value = true
+	return true
+}
+
 const goNext = () => {
 	// The mobile pager is driven by the outline, so it needs the outline-derived
 	// index too — canGoNext alone can be true before the outline resolves.
+	if (refuseNextBeforeCompletion()) return
 	if (canGoNext.value && hasNext.value)
 		goToLessonNumber(lessonNumbers.value[currentIndex.value + 1])
 }
 
 const switchLesson = (direction: 'prev' | 'next'): void => {
+	if (direction === 'next' && refuseNextBeforeCompletion()) return
 	if (direction === 'next' && !canGoNext.value) return
 	trackVideoWatchDuration()
 	let target =
@@ -1302,6 +1445,9 @@ const resetLessonState = (
 	})
 	videoFallbackArmed = false
 	releaseLessonCompletion()
+	completionHeld.value = false
+	completionDeclined.value = false
+	nextRefused.value = false
 	fallbackGeneration++
 	clearInterval(timerInterval)
 	timer.value = 0
@@ -1381,8 +1527,10 @@ watch(
 		if (!shouldStartDwellTimer({ hasVideo: hasVideoListener, enforceVideo })) {
 			clearInterval(timerInterval)
 			holdLessonCompletion()
+			completionHeld.value = true
 		} else {
 			releaseLessonCompletion()
+			completionHeld.value = false
 		}
 		// After the hold, so a video resumed at its end can release it.
 		updateVideoWatchDuration()
@@ -1549,6 +1697,7 @@ const fallbackToDwellTimer = (reason: string): void => {
 	if (videoFallbackArmed) return
 	videoFallbackArmed = true
 	releaseLessonCompletion()
+	completionHeld.value = false
 	console.warn('[Lesson] video fallback engaged:', reason)
 	toast.warning(
 		__(
@@ -1564,12 +1713,15 @@ const startTimer = () => {
 	// A second lesson load before the first clears its timer would orphan it,
 	// and the orphan ignores the video hold.
 	clearInterval(timerInterval)
+	// A lesson the clock does not run on must not inherit the last one's countdown.
+	dwellSeconds.value = null
 	if (!lesson.data?.membership) return
 	if (completesByItsWork(lesson.data?.icon)) return
 	const dwell = resolveDwellSeconds(
 		settingsStore.settings?.data?.lesson_dwell_time
 	)
 	if (dwell === null) return
+	dwellSeconds.value = dwell
 	timerInterval = setInterval(() => {
 		timer.value++
 		if (timer.value >= dwell) {

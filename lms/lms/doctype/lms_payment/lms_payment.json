@@ -31,8 +31,7 @@
   "payment_id",
   "order_id",
   "column_break_monu",
-  "vat_number",
-  "pan"
+  "vat_number"
  ],
  "fields": [
   {
@@ -81,11 +80,6 @@
    "fieldname": "vat_number",
    "fieldtype": "Data",
    "label": "VAT Number"
-  },
-  {
-   "fieldname": "pan",
-   "fieldtype": "Data",
-   "label": "PAN"
   },
   {
    "fieldname": "address",

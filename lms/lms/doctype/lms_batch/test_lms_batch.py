@@ -16,7 +16,7 @@ def _new_batch(instructors):
 			"end_date": add_days(nowdate(), 10),
 			"start_time": "09:00:00",
 			"end_time": "11:00:00",
-			"timezone": "Asia/Kolkata",
+			"timezone": "Europe/London",
 			"description": "Batch for duplicate instructor tests",
 			"batch_details": "Batch for duplicate instructor tests",
 			"instructors": [{"instructor": instructor} for instructor in instructors],

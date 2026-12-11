@@ -303,7 +303,7 @@ class BaseTestUtils(IntegrationTestCase):
 				"end_date": add_days(nowdate(), 10),
 				"start_time": "09:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"published": 1,
 				"description": "Batch for Utility Course Training",
 				"batch_details": "This batch is created to test utility functions.",

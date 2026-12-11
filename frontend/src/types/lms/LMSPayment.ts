@@ -23,8 +23,6 @@ export interface LMSPayment {
 	currency: string
 	/**	VAT Number : Data	*/
 	vat_number?: string
-	/**	PAN : Data	*/
-	pan?: string
 	/**	Address : Link - Address	*/
 	address?: string
 	/**	Payment Received : Check	*/

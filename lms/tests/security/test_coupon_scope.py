@@ -32,7 +32,7 @@ class TestCouponScope(BaseTestUtils):
 		cls.learner = cls._create_user(f"cpsl-{hash}@example.com", "Lee", "Learner", ["LMS Student"])
 
 		cls.course = cls._create_course(title=f"Coupon Scope Course {hash}", instructor=cls.author.name)
-		cls.course.db_set({"paid_course": 1, "course_price": COURSE_PRICE, "currency": "INR"}, notify=False)
+		cls.course.db_set({"paid_course": 1, "course_price": COURSE_PRICE, "currency": "GBP"}, notify=False)
 		cls.other_course = cls._create_course(
 			title=f"Coupon Scope Other {hash}", instructor=cls.outsider.name
 		)

@@ -21,7 +21,7 @@ class TestPublishedNotificationTemplates(BaseTestUtils):
 				"end_date": "2026-10-05",
 				"start_time": "10:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 			},
 		)
 

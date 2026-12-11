@@ -181,7 +181,7 @@ describe('BatchStudentForm as a route', () => {
 			name: 'B1',
 			can_manage: true,
 			paid_batch: 1,
-			price: '₹500',
+			price: '£500',
 		}
 		const router = makeRouter()
 		await openForm(router)
@@ -191,7 +191,7 @@ describe('BatchStudentForm as a route', () => {
 			doctype: 'LMS Batch',
 			name: 'B1',
 			paidKind: 'batch',
-			priceLabel: '₹500',
+			priceLabel: '£500',
 		})
 	})
 
@@ -200,7 +200,7 @@ describe('BatchStudentForm as a route', () => {
 			name: 'B1',
 			can_manage: false,
 			paid_batch: 1,
-			price: '₹500',
+			price: '£500',
 		}
 		const router = makeRouter()
 		await openForm(router)

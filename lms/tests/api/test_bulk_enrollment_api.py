@@ -43,7 +43,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 			title=f"Bulk Batch {cls.hash}",
 			evaluator=cls.instructor,
 		).name
-		frappe.db.set_value("LMS Batch", cls.batch, {"paid_batch": 1, "amount": 500, "currency": "INR"})
+		frappe.db.set_value("LMS Batch", cls.batch, {"paid_batch": 1, "amount": 500, "currency": "GBP"})
 		cls.source = cls._create_source()
 
 	def _create_free_batch(self, title):
@@ -60,7 +60,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def _details(self):
-		return {"amount": 500, "currency": "INR", "source": self.source}
+		return {"amount": 500, "currency": "GBP", "source": self.source}
 
 	def _payment_count(self, member):
 		return frappe.db.count("LMS Payment", {"member": member})
@@ -72,7 +72,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 				"member": member,
 				"billing_name": member,
 				"amount": 500,
-				"currency": "INR",
+				"currency": "GBP",
 				"source": self.source,
 				"payment_for_document_type": "LMS Batch",
 				"payment_for_document": document or self.batch,
@@ -142,7 +142,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 					pay.payment_for_certificate,
 					pay.address,
 				),
-				(s, 500, "INR", 1, "LMS Batch", self.batch, 0, None),
+				(s, 500, "GBP", 1, "LMS Batch", self.batch, 0, None),
 			)
 			self.assertEqual(pay.source, self.source)
 			self.assertEqual(pay.billing_name, frappe.db.get_value("User", s, "full_name"))
@@ -282,7 +282,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 				self.assertFalse(self._enrolled(self.students[0]))
 
 	def _address(self, **extra):
-		return {"address_line1": "1 Main St", "city": "Pune", "country": "India", **extra}
+		return {"address_line1": "1 Main St", "city": "Manchester", "country": "United Kingdom", **extra}
 
 	def _enroll_with(self, members, details=None, per_member=None):
 		self._as(self.instructor)
@@ -327,15 +327,15 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 			addr = frappe.get_doc("Address", pay.address)
 			self.assertEqual(
 				(addr.address_type, addr.email_id, addr.address_title, addr.address_line1, addr.city),
-				("Billing", s, pay.billing_name, "1 Main St", "Pune"),
+				("Billing", s, pay.billing_name, "1 Main St", "Manchester"),
 			)
-			self.assertEqual(addr.country, "India")
+			self.assertEqual(addr.country, "United Kingdom")
 			self.assertEqual([(d.link_doctype, d.link_name) for d in addr.links], [("User", s)])
 		self.assertEqual(len(names), 2)
 
 	def test_a_member_address_replaces_the_common_one_entirely(self):
 		a, b = self.students[:2]
-		common = self._address(address_line2="Andheri", state="MH", pincode="400053", phone="+91 1")
+		common = self._address(address_line2="Salford", state="Greater Manchester", pincode="M1 1AE", phone="+44 20 7946 0000")
 		own = {"address_line1": "10 Downing St", "city": "London", "country": "United Kingdom"}
 		self._enroll_with(
 			[a, b], details={**self._details(), "address": common}, per_member={a: {"address": own}}
@@ -347,7 +347,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 		self.assertEqual(
 			[addr.get(k) for k in ("address_line2", "state", "pincode", "phone")], [None, None, None, None]
 		)
-		self.assertEqual(frappe.db.get_value("Address", self._payment_of(b).address, "pincode"), "400053")
+		self.assertEqual(frappe.db.get_value("Address", self._payment_of(b).address, "pincode"), "M1 1AE")
 
 	def test_an_empty_member_address_opts_that_student_out_of_the_common_one(self):
 		a, b = self.students[:2]
@@ -370,7 +370,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 		self._as(self.instructor)
 		for kwargs, message in (
 			(
-				{"payment_details": {**self._details(), "address": {"city": "Pune"}}},
+				{"payment_details": {**self._details(), "address": {"city": "Manchester"}}},
 				"The common address is missing Address Line 1, Country",
 			),
 			(
@@ -527,7 +527,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 			{a: {"billing_name": ""}},
 			{a: {"address": {"nope": "x"}}},
 			{a: {"address": {"city": 5}}},
-			{a: {"address": "Pune"}},
+			{a: {"address": "Manchester"}},
 			{a: {"address": ["x"]}},
 			{a: {"address": 5}},
 			{a: "x"},
@@ -553,7 +553,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 	def test_malformed_common_address_fails_the_whole_call(self):
 		a = self.students[0]
 		self._as(self.instructor)
-		for address in ({"nope": "x"}, {"city": 5}, "Pune", ["x"], 5, None):
+		for address in ({"nope": "x"}, {"city": 5}, "Manchester", ["x"], 5, None):
 			with self.subTest(address):
 				with self.assertRaises(frappe.ValidationError):
 					add_students_to_batch.__wrapped__(
@@ -582,9 +582,9 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 	def test_source_is_optional_in_common_details(self):
 		a, b, c = self.students[:3]
 		for member, details in (
-			(a, {"amount": 500, "currency": "INR"}),
-			(b, {"amount": 500, "currency": "INR", "source": None}),
-			(c, {"amount": 500, "currency": "INR", "source": ""}),
+			(a, {"amount": 500, "currency": "GBP"}),
+			(b, {"amount": 500, "currency": "GBP", "source": None}),
+			(c, {"amount": 500, "currency": "GBP", "source": ""}),
 		):
 			with self.subTest(details):
 				result = self._enroll_with([member], details)
@@ -597,14 +597,14 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 
 	def test_a_member_source_may_be_null_or_empty(self):
 		a, b = self.students[:2]
-		details = {"amount": 500, "currency": "INR"}
+		details = {"amount": 500, "currency": "GBP"}
 		self._enroll_with([a, b], details, {a: {"source": None}, b: {"source": ""}})
 		self.assertFalse(self._payment_of(a).source)
 		self.assertFalse(self._payment_of(b).source)
 
 	def test_a_member_source_beats_a_missing_common_source(self):
 		a = self.students[0]
-		self._enroll_with([a], {"amount": 500, "currency": "INR"}, {a: {"source": self.source}})
+		self._enroll_with([a], {"amount": 500, "currency": "GBP"}, {a: {"source": self.source}})
 		self.assertEqual(self._payment_of(a).source, self.source)
 
 	# Regression from the bulk-enroll PR (feat/bulk-enroll): dropping reqd on Source let
@@ -617,7 +617,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 					"member": self.students[0],
 					"billing_name": "x",
 					"amount": 1,
-					"currency": "INR",
+					"currency": "GBP",
 					"payment_for_document_type": "LMS Batch",
 					"payment_for_document": self.batch,
 				}
@@ -631,7 +631,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 			"member": self.students[0],
 			"billing_name": "x",
 			"amount": 1,
-			"currency": "INR",
+			"currency": "GBP",
 			"payment_for_document_type": "LMS Batch",
 			"payment_for_document": self.batch,
 		}
@@ -668,7 +668,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 			"member": self.students[0],
 			"billing_name": "x",
 			"amount": 1,
-			"currency": "INR",
+			"currency": "GBP",
 			"payment_for_document_type": "LMS Batch",
 			"payment_for_document": self.batch,
 		}
@@ -717,14 +717,14 @@ class TestCourseBulkEnrollment(BaseTestUtils):
 		frappe.db.set_value(
 			"LMS Course",
 			cls.free_course,
-			{"published": 1, "paid_certificate": 1, "course_price": 999, "currency": "INR"},
+			{"published": 1, "paid_certificate": 1, "course_price": 999, "currency": "GBP"},
 		)
 		cls.cert_course = cls.free_course
 		cls.paid_course = cls._create_course(f"Bulk Paid Course {cls.hash}", instructor=cls.instructor).name
 		frappe.db.set_value(
 			"LMS Course",
 			cls.paid_course,
-			{"published": 1, "paid_course": 1, "course_price": 4999, "currency": "INR"},
+			{"published": 1, "paid_course": 1, "course_price": 4999, "currency": "GBP"},
 		)
 		cls.source = TestBatchBulkEnrollment._create_source.__func__(cls)
 
@@ -733,7 +733,7 @@ class TestCourseBulkEnrollment(BaseTestUtils):
 		self.addCleanup(frappe.set_user, "Administrator")
 
 	def _details(self, amount):
-		return {"amount": amount, "currency": "INR", "source": self.source}
+		return {"amount": amount, "currency": "GBP", "source": self.source}
 
 	def _enrollment(self, course, member):
 		return frappe.db.get_value(
@@ -788,7 +788,7 @@ class TestCourseBulkEnrollment(BaseTestUtils):
 					a: {
 						"amount": 100,
 						"billing_name": "Alice Pay",
-						"address": {"address_line1": "1 Main St", "city": "Pune", "country": "India"},
+						"address": {"address_line1": "1 Main St", "city": "Manchester", "country": "United Kingdom"},
 					}
 				}
 			),
@@ -889,7 +889,7 @@ class TestCourseBulkEnrollment(BaseTestUtils):
 					"member": member,
 					"billing_name": member,
 					"amount": amount,
-					"currency": "INR",
+					"currency": "GBP",
 					"source": self.source,
 					"payment_for_document_type": "LMS Course",
 					"payment_for_document": course,
@@ -991,14 +991,14 @@ class BulkEnrollmentQueryCase(BaseTestUtils):
 				"paid_course": 1,
 				"paid_certificate": 1,
 				"course_price": 4999,
-				"currency": "INR",
+				"currency": "GBP",
 			},
 		)
 		cls.cert_course = cls._create_course(f"Bulk QCert Course {cls.hash}", instructor=cls.instructor).name
 		frappe.db.set_value(
 			"LMS Course",
 			cls.cert_course,
-			{"published": 1, "paid_certificate": 1, "course_price": 999, "currency": "INR"},
+			{"published": 1, "paid_certificate": 1, "course_price": 999, "currency": "GBP"},
 		)
 		cls.batch = cls._create_batch(
 			cls.course, instructor=cls.instructor, title=f"Bulk Batch Q {cls.hash}", evaluator=cls.instructor
@@ -1024,7 +1024,7 @@ class BulkEnrollmentQueryCase(BaseTestUtils):
 					"member": member,
 					"billing_name": member,
 					"amount": 100,
-					"currency": "INR",
+					"currency": "GBP",
 					"source": self.source,
 					"payment_for_document_type": doctype,
 					"payment_for_document": document or self.course,
@@ -1129,7 +1129,7 @@ class TestBulkEnrollmentPreview(BulkEnrollmentQueryCase):
 		result = self._preview([self.students[1]], doctype="LMS Batch")
 		self.assertEqual((result["seats_left"], result["amount"], result["currency"]), (2, 500, "USD"))
 		course = self._preview([self.students[1]])
-		self.assertEqual((course["seats_left"], course["amount"], course["currency"]), (None, 4999, "INR"))
+		self.assertEqual((course["seats_left"], course["amount"], course["currency"]), (None, 4999, "GBP"))
 
 	def test_the_query_count_does_not_grow_with_members(self):
 		self._as(self.instructor)

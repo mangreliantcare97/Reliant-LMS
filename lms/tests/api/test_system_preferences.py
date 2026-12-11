@@ -17,13 +17,13 @@ class TestSystemPreferences(BaseTestUtils):
 
 	def test_get_system_preferences_reports_current_values(self):
 		frappe.db.set_single_value("System Settings", "language", "de")
-		frappe.db.set_single_value("System Settings", "time_zone", "Asia/Kolkata")
+		frappe.db.set_single_value("System Settings", "time_zone", "Europe/London")
 
 		preferences = get_system_preferences()
 
 		self.assertEqual(preferences["language"], "de")
-		self.assertEqual(preferences["time_zone"], "Asia/Kolkata")
-		self.assertIn("Asia/Kolkata", preferences["timezones"])
+		self.assertEqual(preferences["time_zone"], "Europe/London")
+		self.assertIn("Europe/London", preferences["timezones"])
 
 	def test_set_system_preferences_requires_system_manager(self):
 		student = self._create_user("prefs.student@example.com", "Prefs", "Student", roles=["LMS Student"])
@@ -54,7 +54,7 @@ class TestSystemPreferences(BaseTestUtils):
 
 		# Folded in from test_set_system_preferences_writes_valid_values: setting
 		# both fields writes both through.
-		set_system_preferences(language="de", time_zone="Asia/Kolkata")
+		set_system_preferences(language="de", time_zone="Europe/London")
 
 		self.assertEqual(frappe.db.get_single_value("System Settings", "language"), "de")
-		self.assertEqual(frappe.db.get_single_value("System Settings", "time_zone"), "Asia/Kolkata")
+		self.assertEqual(frappe.db.get_single_value("System Settings", "time_zone"), "Europe/London")

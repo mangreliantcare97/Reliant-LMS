@@ -310,7 +310,7 @@ class TestDraftScope(BaseTestUtils):
 				"end_date": "2099-12-31",
 				"start_time": "10:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"description": "description",
 				"batch_details": "details",
 				"instructors": [{"instructor": cls.author.name}],

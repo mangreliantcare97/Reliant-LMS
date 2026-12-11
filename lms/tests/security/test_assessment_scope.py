@@ -323,7 +323,7 @@ class TestAssessmentBatchAccess(BaseTestUtils):
 				"end_date": frappe.utils.add_days(frappe.utils.nowdate(), 10),
 				"start_time": "09:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"description": f"A batch for {title}",
 				"batch_details": f"Details of {title}",
 				"instructors": [{"instructor": cls.instructor.name}],

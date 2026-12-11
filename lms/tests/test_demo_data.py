@@ -115,7 +115,7 @@ class TestDemoData(BaseTestUtils):
 				"end_date": frappe.utils.add_days(frappe.utils.today(), 37),
 				"start_time": "10:00:00",
 				"end_time": "11:00:00",
-				"timezone": "Asia/Kolkata",
+				"timezone": "Europe/London",
 				"instructors": [{"instructor": instructor.name}],
 				"courses": [{"course": course.name}],
 			}
