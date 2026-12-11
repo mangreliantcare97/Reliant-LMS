@@ -93,6 +93,7 @@ import { confirmLeave, installDirtyGuard } from '@/composables/useDirtyGuard'
 import SettingsFieldsPanel from '@/components/Layouts/settings/desktop/SettingsFieldsPanel.vue'
 import SettingsListPanel from '@/components/Layouts/settings/desktop/SettingsListPanel.vue'
 import { isGroupVisible, settingsTree } from '@/components/Settings/settings'
+import { usersStore } from '@/stores/user'
 import { useSettingsHash } from '@/composables/useSettingsHash'
 import { useScreenSize } from '@/utils/composables'
 import { inlineEndSide } from '@/utils/textDirection'
@@ -136,17 +137,30 @@ onBeforeUnmount(() => {
 // The panel area is not gated on this document: only some pages write it,
 // a list of Zoom accounts does not, and the ones that do already wait for
 // their own source to load, so gating here only blanked the rest.
-const data = createDocumentResource({
-	doctype: doctype.value,
-	name: doctype.value,
-	auto: true,
+//
+// LMS Settings is readable by a Moderator alone. A Course Creator or a Batch
+// Evaluator can still open Settings for the pages they are allowed (Members,
+// Cloud), so opening the dialog must not read this document for them: it was
+// a 403 on every page they loaded, since the dialog mounts with the sidebar.
+const { userResource } = usersStore()
+let lmsSettings = null
+const data = computed(() => {
+	if (!userResource.data?.is_moderator) return null
+	lmsSettings ??= createDocumentResource({
+		doctype: doctype.value,
+		name: doctype.value,
+		auto: true,
+	})
+	return lmsSettings
 })
 
 // Handed down so a page over this document does not enter it a second time.
 // A page over any other doctype gets nothing: passing it would hand a Zoom
 // account form the wrong document to write.
 const sharedDocument = (page) =>
-	'doc' in page.source && page.source.doc === doctype.value ? data : undefined
+	'doc' in page.source && page.source.doc === doctype.value
+		? data.value
+		: undefined
 
 const tabs = computed(() => {
 	return settingsTree

@@ -513,19 +513,26 @@ def get_unsplash_photos(keyword: str = None):
 
 	from lms.unsplash import get_by_keyword, get_list
 
-	if keyword:
-		return get_by_keyword(keyword)
+	# A key Unsplash rejects is the third party's answer, not this page's
+	# failure: the cover image picker falls back to uploading a file, and the
+	# console must not carry an uncaught 500 for it.
+	try:
+		if keyword:
+			return get_by_keyword(keyword)
 
-	# Cache only a non-empty result. get_value(generator=...) would store the
-	# empty list an unconfigured site returns, so adding the access key later
-	# would keep serving nothing until someone cleared the cache by hand.
-	photos = frappe.cache().get_value("unsplash_photos")
-	if not photos:
-		photos = get_list()
-		if photos:
-			frappe.cache().set_value("unsplash_photos", photos)
+		# Cache only a non-empty result. get_value(generator=...) would store the
+		# empty list an unconfigured site returns, so adding the access key later
+		# would keep serving nothing until someone cleared the cache by hand.
+		photos = frappe.cache().get_value("unsplash_photos")
+		if not photos:
+			photos = get_list()
+			if photos:
+				frappe.cache().set_value("unsplash_photos", photos)
 
-	return photos
+		return photos
+	except Exception:
+		frappe.log_error(title="Unsplash photos could not be loaded")
+		return []
 
 
 @frappe.whitelist()

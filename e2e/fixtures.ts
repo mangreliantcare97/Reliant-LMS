@@ -19,7 +19,12 @@ const IGNORED = /ResizeObserver loop/;
 // - CourseDetail renders its Student View link for a lesson just created,
 //   before the outline reload gives it a position (resolveTarget returns an
 //   empty chapterNumber), and vue-router throws resolving it.
-const KNOWN_CONSOLE = [/Missing required param "chapterNumber"/];
+const KNOWN_CONSOLE = [
+	/Missing required param "chapterNumber"/,
+	// Signing in as an account that is not activated yet is refused with a 401,
+	// which the browser logs. The rejection is what the guest spec asserts.
+	/Failed to load resource: the server responded with a status of 401 \(UNAUTHORIZED\).*\/api\/method\/login/,
+];
 
 // The course's preview video is a YouTube embed. Its player, and Chromium on
 // its behalf (no source URL), warn that headless has no GPU; neither is the
@@ -34,6 +39,20 @@ const HEADLESS_GPU = /Failed to create WebGPU Context Provider/;
 // socket reconnects on load.
 const WS_TEARDOWN =
 	/WebSocket connection to .* failed: WebSocket is closed before the connection is established/;
+
+// The bench the role suite runs against has no realtime (socket.io) service
+// listening, so the SPA's realtime connection is refused. That is the
+// deployment, not the page under test.
+// The failing resource's own URL is in the console message's location, not in
+// its text, so both halves are checked.
+const isNoRealtimeFailure = (text: string, source: string) =>
+	/socket\.io/.test(source) && /status of 400 \(Bad Request\)/.test(text);
+
+// A lazy-loaded chunk the browser had to re-fetch after the local network
+// changed under it. The next navigation loads the same chunk again; no page
+// code failed.
+const NETWORK_CHANGED =
+	/Failed to load resource: net::ERR_NETWORK_CHANGED \(.*\/assets\//;
 
 export const test = base.extend({
 	page: async ({ page }, use, testInfo) => {
@@ -58,7 +77,9 @@ export const test = base.extend({
 			if (
 				THIRD_PARTY.test(source) ||
 				HEADLESS_GPU.test(text) ||
-				WS_TEARDOWN.test(text)
+				WS_TEARDOWN.test(text) ||
+				isNoRealtimeFailure(text, source) ||
+				NETWORK_CHANGED.test(text)
 			)
 				return;
 			consoleMessages.push(`[${msg.type()}] ${text} (${source})`);
