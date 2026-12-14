@@ -132,6 +132,7 @@ import ProgressBar from '@/components/ProgressBar.vue'
 import VideoPreview from '@/components/VideoPreview.vue'
 import CourseIncludes from '@/components/Courses/CourseIncludes.vue'
 import { redirectToLogin } from '@/utils/login'
+import { certificateUrl } from '@/utils/certificate'
 import { openExternal } from '@/utils/openExternal'
 import { studentViewQuery } from '@/composables/useStudentView'
 import type { CourseDetails, Resource, SessionUser } from '@/types'
@@ -276,11 +277,7 @@ const certificate = createResource({
 		}
 	},
 	onSuccess(data: { name: string; template: string }) {
-		openExternal(
-			`/api/method/frappe.utils.print_format.download_pdf?doctype=LMS+Certificate&name=${
-				data.name
-			}&format=${encodeURIComponent(data.template)}&no_letterhead=1`
-		)
+		openExternal(certificateUrl(data.name))
 	},
 }) as Resource<{ name: string; template: string } | null>
 

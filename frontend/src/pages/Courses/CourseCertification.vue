@@ -54,6 +54,7 @@ import type { FrappeResourceError } from 'frappe-ui'
 import { useRouter } from 'vue-router'
 import { sessionStore } from '../../stores/session'
 import UpcomingEvaluations from '@/components/UpcomingEvaluations.vue'
+import { certificateUrl } from '@/utils/certificate'
 import { openExternal } from '@/utils/openExternal'
 import SkeletonText from '@/components/Skeletons/SkeletonText.vue'
 import { useLoadingAnnouncement } from '@/utils/a11y'
@@ -134,11 +135,7 @@ const courses = computed(() => {
 const openCertificate = () => {
 	const cert = certificate.value
 	if (!cert) return
-	openExternal(
-		`/api/method/frappe.utils.print_format.download_pdf?doctype=LMS+Certificate&name=${
-			cert.name
-		}&format=${encodeURIComponent(cert.template)}&no_letterhead=1`
-	)
+	openExternal(certificateUrl(cert.name))
 }
 
 const breadcrumbs = computed(() => [

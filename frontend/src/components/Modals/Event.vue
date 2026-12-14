@@ -194,6 +194,7 @@ import { formatTime } from '@/utils'
 import { formatTimezone } from '@/utils/timezone'
 import { getDateFormat } from '@/utils/format'
 import Link from '@/components/Controls/Link.vue'
+import { certificateUrl } from '@/utils/certificate'
 import { openExternal } from '@/utils/openExternal'
 
 const show = defineModel()
@@ -385,11 +386,7 @@ watch(show, () => {
 })
 
 const openCertificate = (certificate) => {
-	openExternal(
-		`/api/method/frappe.utils.print_format.download_pdf?doctype=LMS+Certificate&name=${
-			certificate.name
-		}&format=${encodeURIComponent(certificate.template)}&no_letterhead=1`
-	)
+	openExternal(certificateUrl(certificate.name))
 }
 
 const statusOptions = computed(() => {
