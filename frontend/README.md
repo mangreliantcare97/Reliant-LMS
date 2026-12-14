@@ -19,13 +19,13 @@ yarn
 yarn dev
 ```
 
-In a development environment, you need to put the below key-value pair in your `site_config.json` file:
+Only for the standalone Vite dev server, on a throwaway local site, add this to that site's `site_config.json`:
 
 ```
 "ignore_csrf": 1
 ```
 
-This will prevent `CSRFToken` errors while using the vite dev server. In production environment, the `csrf_token` is attached to the `window` object in `index.html` for you.
+This prevents `CSRFToken` errors while the dev server serves an HTML shell with no token. An app served by bench needs none: the `csrf_token` is attached to the `window` object in `index.html` for you. Never set `ignore_csrf` or `developer_mode` on a shared, staging or production site: the first turns CSRF protection off, and the second returns Python tracebacks to callers.
 
 The Vite dev server will start on the port `8080`. This can be changed from `vite.config.js`.
 The development server is configured to proxy your frappe app (usually running on port `8000`). If you have a site named `todo.test`, open `http://todo.test:8080` in your browser. If you see a button named "Click to send 'ping' request", congratulations!

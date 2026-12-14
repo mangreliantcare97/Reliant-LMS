@@ -1,4 +1,12 @@
-"""API methods for the LMS."""
+"""API methods for the LMS.
+
+An unknown `lms.lms.api.*` method answers HTTP 417, not 404. That mapping is
+Frappe core's: `frappe.api.handle` raises for a method it cannot find, and
+`frappe.utils.response.build_response` turns a ValidationError into 417 for every
+app. Nothing here overrides it -- answering 404 instead would mean catching core's
+error per method, and would make this app answer differently from the rest of the
+bench. Reported as DEF-06 and left as core behaviour.
+"""
 
 import hashlib
 import io
