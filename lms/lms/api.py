@@ -3451,6 +3451,38 @@ def calculate_current_streak(all_dates: list, streak: int):
 	return 0
 
 
+def can_start_live_class(batch: str) -> bool:
+	"""Who sees a class's start link: the staff the Start button is shown to."""
+	from lms.lms.permissions import can_author_batch
+
+	return "Batch Evaluator" in frappe.get_roles() or can_author_batch(batch)
+
+
+@frappe.whitelist()
+def start_live_class(live_class: str):
+	"""The batch page's Start button. A batch's instructors open their class here, as
+	the start link is readable by role only, and a role spans every batch."""
+	details = frappe.db.get_value(
+		"LMS Live Class", live_class, ["batch_name", "start_url", "join_url"], as_dict=True
+	)
+	if not details or not can_start_live_class(details.batch_name):
+		frappe.throw(_("You cannot start this live class."), frappe.PermissionError)
+
+	frappe.local.response["type"] = "redirect"
+	frappe.local.response["location"] = details.start_url or details.join_url
+
+
+@frappe.whitelist()
+def get_live_class_start_url(live_class: str) -> str:
+	"""The link start_live_class redirects to, for a caller that cannot follow a redirect."""
+	details = frappe.db.get_value(
+		"LMS Live Class", live_class, ["batch_name", "start_url", "join_url"], as_dict=True
+	)
+	if not details or not can_start_live_class(details.batch_name):
+		frappe.throw(_("You cannot start this live class."), frappe.PermissionError)
+	return details.start_url or details.join_url
+
+
 @frappe.whitelist(methods=["POST"])
 def add_students_to_batch(
 	batch: str,
@@ -3642,6 +3674,53 @@ def search_users_to_enroll(
 		max(cint(page_length), 1),
 		parse_members(names, limit=None) if names is not None else None,
 	)
+
+
+@frappe.whitelist()
+def get_my_live_classes():
+	my_live_classes = []
+
+	batches = frappe.get_all(
+		"LMS Batch Enrollment",
+		{
+			"member": frappe.session.user,
+		},
+		order_by="creation desc",
+		pluck="batch",
+	)
+
+	live_class_details = frappe.get_all(
+		"LMS Live Class",
+		filters={
+			"date": [">=", getdate()],
+			"batch_name": ["in", batches],
+		},
+		fields=[
+			"name",
+			"title",
+			"description",
+			"time",
+			"date",
+			"duration",
+			"attendees",
+			"start_url",
+			"join_url",
+			"owner",
+			"batch_name",
+		],
+		limit=2,
+		order_by="date",
+	)
+
+	if len(live_class_details):
+		for live_class in live_class_details:
+			# The start link opens the class as its host; learners join with join_url.
+			if not can_start_live_class(live_class.batch_name):
+				live_class.start_url = None
+
+			my_live_classes.append(live_class)
+
+	return hide_user_emails(my_live_classes, "owner")
 
 
 @frappe.whitelist()
@@ -3837,6 +3916,43 @@ def get_created_batches(start: int = 0, limit_page_length: int | str = None, upc
 
 
 @frappe.whitelist()
+def get_admin_live_classes(start: int = 0, limit_page_length: int | str = None):
+	"""Upcoming live classes in batches the user instructs, soonest first. Four at a time unless
+	`limit_page_length` asks for more."""
+	CourseInstructor = frappe.qb.DocType("Course Instructor")
+	LMSLiveClass = frappe.qb.DocType("LMS Live Class")
+
+	query = (
+		frappe.qb.from_(CourseInstructor)
+		.join(LMSLiveClass)
+		.on(CourseInstructor.parent == LMSLiveClass.batch_name)
+		.select(
+			LMSLiveClass.name,
+			LMSLiveClass.title,
+			LMSLiveClass.description,
+			LMSLiveClass.time,
+			LMSLiveClass.date,
+			LMSLiveClass.duration,
+			LMSLiveClass.attendees,
+			LMSLiveClass.start_url,
+			LMSLiveClass.join_url,
+			LMSLiveClass.owner,
+			LMSLiveClass.batch_name,
+			LMSLiveClass.timezone,
+			LMSLiveClass.conferencing_provider,
+		)
+		.where(CourseInstructor.instructor == frappe.session.user)
+		.where(CourseInstructor.parenttype == "LMS Batch")
+		.where(LMSLiveClass.date >= getdate())
+		.orderby(LMSLiveClass.date, order=frappe.qb.asc)
+		.orderby(LMSLiveClass.name)
+		.limit(resolve_page_length(limit_page_length, default=4))
+		.offset(cint(start))
+	)
+	return hide_user_emails(query.run(as_dict=True), "owner")
+
+
+@frappe.whitelist()
 def get_admin_evals(start: int = 0, limit_page_length: int | str = None):
 	"""The user's upcoming evaluations, soonest first. Four at a time unless `limit_page_length`
 	asks for more."""
@@ -3941,16 +4057,21 @@ def get_my_batches():
 
 
 def get_batch_progress(batches: list) -> dict:
-	"""The session user's progress in each batch, with a breakdown per course.
+	"""The session user's progress in each batch, with a breakdown per part.
 
-	The batch progress is the share of outline lessons across the parts that the
-	user finished, so a long course weighs more than a short one.
+	The parts are the batch's courses and, when their attendance is tracked, its
+	live classes. The batch progress is the share of all items across the parts
+	(outline lessons and live classes) that the user finished, so a long course
+	weighs more than a short one.
 	"""
 	if not batches:
 		return {}
 
 	total, finished, breakdown = Counter(), Counter(), defaultdict(list)
-	for batch, title, part_finished, part_total in get_batch_course_parts(batches):
+	for batch, title, part_finished, part_total in [
+		*get_batch_course_parts(batches),
+		*get_batch_live_class_parts(batches),
+	]:
 		total[batch] += part_total
 		finished[batch] += part_finished
 		breakdown[batch].append({"title": title, "progress": flt(part_finished / part_total * 100, 2)})
@@ -4006,6 +4127,35 @@ def get_batch_course_parts(batches: list) -> list:
 		for row in batch_courses
 		if lessons[row.course]
 	]
+
+
+def get_batch_live_class_parts(batches: list) -> list:
+	"""(batch, "Live Classes", classes attended, classes) for each batch with tracked attendance.
+
+	Only classes whose attendance was synced count: Google Meet classes and classes
+	that have not happened yet carry no attendance, so the learner could not finish them.
+	"""
+	live_classes = frappe.get_all(
+		"LMS Live Class",
+		{"batch_name": ("in", batches), "attendees": (">", 0)},
+		["name", "batch_name"],
+	)
+	if not live_classes:
+		return []
+
+	attended = set(
+		frappe.get_all(
+			"LMS Live Class Participant",
+			{"member": frappe.session.user, "live_class": ("in", [row.name for row in live_classes])},
+			pluck="live_class",
+		)
+	)
+
+	classes, present = Counter(), Counter()
+	for row in live_classes:
+		classes[row.batch_name] += 1
+		present[row.batch_name] += row.name in attended
+	return [(batch, _("Live Classes"), present[batch], classes[batch]) for batch in classes]
 
 
 def get_my_latest_batches():

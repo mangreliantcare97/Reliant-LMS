@@ -114,6 +114,43 @@
 			</SettingRow>
 		</SettingsGroup>
 
+		<SettingsGroup :title="__('Live classes')" icon="lucide-video">
+			<SettingRow
+				:label="__('Conferencing provider')"
+				:summary="__('Where the batch\'s live classes are held.')"
+			>
+				<template #control>
+					<Select
+						v-model="doc.conferencing_provider"
+						:options="providerOptions"
+						:aria-label="__('Conferencing provider')"
+						class="w-48"
+					/>
+				</template>
+			</SettingRow>
+			<SettingLink
+				v-if="doc.conferencing_provider === 'Zoom'"
+				v-model="doc.zoom_account"
+				:label="__('Zoom account')"
+				:summary="__('The account its meetings are booked on.')"
+				doctype="LMS Zoom Settings"
+				:placeholder="__('Select a Zoom account')"
+			/>
+			<SettingLink
+				v-if="doc.conferencing_provider === 'Google Meet'"
+				v-model="doc.google_meet_account"
+				:label="__('Google Meet account')"
+				:summary="__('The account its meetings are booked on.')"
+				doctype="LMS Google Meet Settings"
+				:placeholder="__('Select a Google Meet account')"
+			/>
+			<SettingSwitch
+				v-model="doc.show_live_class"
+				:label="__('Show live classes in the timetable')"
+				:summary="__('Learners see each class in the batch timetable.')"
+			/>
+		</SettingsGroup>
+
 		<PeopleGroup
 			:modelValue="doc.people ?? []"
 			doctype="LMS Batch"
@@ -161,7 +198,7 @@
 </template>
 
 <script setup lang="ts">
-import { DatePicker } from 'frappe-ui'
+import { DatePicker, Select } from 'frappe-ui'
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PeopleGroup from '@/components/InlineEdit/PeopleGroup.vue'
@@ -194,6 +231,11 @@ const hasGrader = computed(
 	() => membersWith(doc.value?.people ?? [], 'Grader').length > 0
 )
 const { needsPaymentsApp, canSell } = usePaymentsApp()
+
+const providerOptions = computed(() => [
+	{ label: __('Zoom'), value: 'Zoom' },
+	{ label: __('Google Meet'), value: 'Google Meet' },
+])
 
 const setPaidBatch = (paid: boolean | number | null | undefined): void => {
 	if (!doc.value || (paid && !canSell()))

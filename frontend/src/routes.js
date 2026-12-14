@@ -107,6 +107,12 @@ export const routes = [
 				props: true,
 			},
 			{
+				path: 'class/new',
+				name: 'NewLiveClass',
+				component: () => import('@/pages/Forms/LiveClassForm.vue'),
+				props: true,
+			},
+			{
 				path: 'course/new',
 				name: 'NewBatchCourse',
 				component: () => import('@/pages/Forms/BatchCourseForm.vue'),

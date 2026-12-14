@@ -93,4 +93,12 @@ export interface LMSBatch {
 	allow_late_enrollment?: 0 | 1
 	/**	Last Enrolment Date : Date	*/
 	last_enrollment_date?: string
+	/**	Conferencing Provider : Select	*/
+	conferencing_provider?: '' | 'Zoom' | 'Google Meet'
+	/**	Zoom Account : Link - LMS Zoom Settings	*/
+	zoom_account?: string
+	/**	Google Meet Account : Link - LMS Google Meet Settings	*/
+	google_meet_account?: string
+	/**	Show live class : Check	*/
+	show_live_class?: 0 | 1
 }

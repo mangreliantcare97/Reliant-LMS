@@ -12,6 +12,7 @@ export type BatchRouteName =
 	| 'NewAssessment'
 	| 'NewBatchStudent'
 	| 'NewBatchEmailTemplate'
+	| 'NewLiveClass'
 
 /**
  * The one place a batch-form route location is built.

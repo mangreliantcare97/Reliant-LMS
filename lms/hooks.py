@@ -125,6 +125,8 @@ permission_query_conditions = {
 	"LMS Lesson Note": "lms.lms.permissions.lesson_note_query_conditions",
 	"LMS Coupon": "lms.lms.permissions.coupon_query_conditions",
 	"LMS Certificate": "lms.lms.doctype.lms_certificate.lms_certificate.get_permission_query_conditions",
+	"LMS Live Class": "lms.lms.doctype.lms_live_class.lms_live_class.get_permission_query_conditions",
+	"LMS Live Class Participant": "lms.lms.doctype.lms_live_class_participant.lms_live_class_participant.get_permission_query_conditions",
 	"LMS Batch": "lms.lms.doctype.lms_batch.lms_batch.get_permission_query_conditions",
 	"LMS Program": "lms.lms.doctype.lms_program.lms_program.get_permission_query_conditions",
 	"Course Lesson": "lms.lms.doctype.course_lesson.course_lesson.get_permission_query_conditions",
@@ -145,6 +147,8 @@ has_permission = {
 	"LMS Enrollment": "lms.lms.permissions.enrollment_has_permission",
 	"LMS Lesson Note": "lms.lms.permissions.lesson_note_has_permission",
 	"LMS Coupon": "lms.lms.permissions.coupon_has_permission",
+	"LMS Live Class": "lms.lms.doctype.lms_live_class.lms_live_class.has_permission",
+	"LMS Live Class Participant": "lms.lms.doctype.lms_live_class_participant.lms_live_class_participant.has_permission",
 	"LMS Batch": "lms.lms.doctype.lms_batch.lms_batch.has_permission",
 	"LMS Program": "lms.lms.doctype.lms_program.lms_program.has_permission",
 	"LMS Certificate": "lms.lms.doctype.lms_certificate.lms_certificate.has_permission",
@@ -233,6 +237,7 @@ doc_events = {
 		"on_trash": "lms.lms.ai.course_material.lesson_changed",
 	},
 	"LMS Batch": {"on_update": "lms.lms.telemetry.batch_saved"},
+	"LMS Live Class": {"after_insert": "lms.lms.telemetry.live_class_created"},
 	# An AI course's score and pass date follow the learner's progress and quiz results.
 	"LMS Enrollment": {
 		"after_insert": "lms.lms.telemetry.enrolled_in_course",
@@ -247,15 +252,20 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 scheduler_events = {
+	"all": [
+		"lms.lms.doctype.lms_live_class.lms_live_class.retry_pending_invites",
+	],
 	"hourly": [
 		"lms.lms.doctype.lms_certificate_request.lms_certificate_request.schedule_evals",
 		"lms.lms.doctype.lms_course.lms_course.update_course_statistics",
 		"lms.lms.doctype.lms_certificate_request.lms_certificate_request.mark_eval_as_completed",
+		"lms.lms.doctype.lms_live_class.lms_live_class.update_attendance",
 		"lms.lms.day1_email.send_day1_email",
 	],
 	"daily": [
 		"lms.lms.doctype.lms_payment.lms_payment.send_payment_reminder",
 		"lms.lms.doctype.lms_batch.lms_batch.send_batch_start_reminder",
+		"lms.lms.doctype.lms_live_class.lms_live_class.send_live_class_reminder",
 		"lms.lms.doctype.lms_course.lms_course.send_notification_for_published_courses",
 		"lms.lms.doctype.course_lesson.course_lesson.rename_settled_untitled_lessons",
 		"lms.lms.doctype.course_evaluator.course_evaluator.clear_expired_time_off",

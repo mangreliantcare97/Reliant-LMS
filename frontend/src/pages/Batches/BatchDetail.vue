@@ -67,6 +67,12 @@
 				<SkeletonLoader v-else variant="course-page" />
 			</template>
 
+			<template #tab-body-classes>
+				<div class="w-[90%] lg:w-[75%] mx-auto mt-5">
+					<LiveClass :batch="viewBatch" />
+				</div>
+			</template>
+
 			<template #tab-row-end="{ tab }">
 				<FormSaveButton
 					v-if="isAdmin && isFormTab(tab?.key) && !isMobile"
@@ -120,6 +126,7 @@ import StudentBatchDashboard from '@/pages/Batches/components/BatchDashboard.vue
 import BatchOverview from '@/pages/Batches/BatchOverview.vue'
 import Announcements from '@/pages/Batches/components/Announcements.vue'
 import BatchForm from '@/pages/Batches/BatchForm.vue'
+import LiveClass from '@/pages/Batches/components/LiveClass.vue'
 import BatchHeaderActions from '@/pages/Batches/components/BatchHeaderActions.vue'
 import FormSaveButton from '@/components/InlineEdit/FormSaveButton.vue'
 import StudentViewBar from '@/components/StudentViewBar.vue'
@@ -296,6 +303,13 @@ const tabs = computed(() => {
 			component: markRaw(StudentBatchDashboard),
 			icon: 'lucide-clipboard-pen',
 			when: !isAdmin.value && isStudent.value,
+		},
+		{
+			key: 'classes',
+			label: __('Classes'),
+			component: markRaw(LiveClass),
+			icon: 'lucide-video',
+			when: Boolean(batch.data?.show_live_class) || isAdmin.value,
 		},
 		{
 			key: 'announcements',

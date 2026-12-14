@@ -27,6 +27,8 @@ import Services from '@/components/Settings/Services/Services.vue'
 import LessonEmbeds from '@/components/Settings/LessonEmbeds/LessonEmbeds.vue'
 import { canManageLessonEmbeds } from '@/components/Settings/LessonEmbeds/lessonEmbeds'
 import { googleCalendarSettingsPage } from '@/components/Settings/GoogleCalendar/googleCalendar'
+import { googleMeetSettingsPage } from '@/components/Settings/GoogleMeet/googleMeet'
+import { zoomSettingsPage } from '@/components/Settings/Zoom/zoom'
 import RavenSettings from '@/components/Settings/Raven/RavenSettings.vue'
 import Preferences from '@/components/Settings/Preferences.vue'
 import CloudPanel from '@/components/Settings/CloudPanel.vue'
@@ -445,6 +447,20 @@ export const settingsTree: SettingsGroup[] = [
 				records: true,
 				condition: canManageGoogleIntegrations,
 				page: googleCalendarSettingsPage,
+			},
+			{
+				label: __('Google Meet'),
+				slug: 'google-meet',
+				icon: 'lucide-presentation',
+				records: true,
+				page: googleMeetSettingsPage,
+			},
+			{
+				label: __('Zoom'),
+				slug: 'zoom',
+				icon: 'lucide-video',
+				records: true,
+				page: zoomSettingsPage,
 			},
 			{
 				label: __('Raven'),

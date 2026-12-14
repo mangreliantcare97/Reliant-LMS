@@ -2468,7 +2468,7 @@ def can_view_batch(batch: str) -> bool:
 @guest_access_required(dict)
 @answers_as_student("LMS Batch")
 def get_batch_details(batch: str, student_view: str | None = None):
-	from lms.lms.permissions import can_author_batch, can_instruct_batch
+	from lms.lms.permissions import can_author_batch, can_instruct_batch, can_run_live_classes
 	from lms.lms.student_view import batch_learners, hides_enrollment, is_viewing_as_student
 
 	if not can_view_batch(batch):
@@ -2509,6 +2509,10 @@ def get_batch_details(batch: str, student_view: str | None = None):
 			"evaluation",
 			"timezone",
 			"category",
+			"zoom_account",
+			"conferencing_provider",
+			"google_meet_account",
+			"show_live_class",
 			"video_link",
 			"meta_image",
 			"medium",
@@ -2519,6 +2523,9 @@ def get_batch_details(batch: str, student_view: str | None = None):
 	batch_details.instructors = get_public_instructors("LMS Batch", batch)
 	batch_details.can_manage = can_manage
 	batch_details.can_change_instructors = instructs
+	# The rule check_can_schedule_live_class applies.
+	can_create_classes = frappe.has_permission("LMS Live Class", "create")
+	batch_details.can_schedule_classes = as_staff and can_run_live_classes(batch) and can_create_classes
 	batch_details.accept_enrollments = batch_details.start_date > getdate()
 
 	if (

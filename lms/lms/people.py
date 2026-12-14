@@ -7,18 +7,20 @@ from frappe.utils import cint
 
 EDITOR = "Editor"
 GRADER = "Grader"
+LIVE_CLASS_CONDUCTOR = "Live class conductor"
 
 GRADER_SITE_ROLE = "Batch Evaluator"
 
 ROLES_BY_DOCTYPE = {
 	"LMS Course": (EDITOR, GRADER),
-	"LMS Batch": (EDITOR, GRADER),
+	"LMS Batch": (EDITOR, LIVE_CLASS_CONDUCTOR, GRADER),
 }
 
 # The site roles a user needs to hold each People role. A Moderator may hold any.
 ELIGIBLE_SITE_ROLES = {
 	EDITOR: {"Course Creator"},
 	GRADER: {GRADER_SITE_ROLE},
+	LIVE_CLASS_CONDUCTOR: {"Course Creator", "Batch Evaluator"},
 }
 
 # A batch's Editors are its instructors, which a Batch Evaluator could always be.
@@ -195,7 +197,7 @@ def eligibility_message(user: str, role: str, doctype: str) -> str:
 		return _("{0} can't be an editor: they need the Course Creator or Batch Evaluator role.").format(name)
 	if role == EDITOR:
 		return _("{0} can't be an editor: they need the Course Creator role.").format(name)
-	return _("{0} can't take this role on a {1}.").format(name, _(doctype))
+	return _("{0} can't run live classes: they need the Course Creator or Batch Evaluator role.").format(name)
 
 
 @frappe.whitelist(methods=["POST"])

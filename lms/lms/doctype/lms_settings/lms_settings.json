@@ -28,6 +28,7 @@
 		"show_courses",
 		"show_students",
 		"show_assessments",
+		"show_live_class",
 		"show_discussions",
 		"show_emails",
 		"course_progress_section",
@@ -199,6 +200,12 @@
 			"fieldname": "show_assessments",
 			"fieldtype": "Check",
 			"label": "Assessments"
+		},
+		{
+			"default": "1",
+			"fieldname": "show_live_class",
+			"fieldtype": "Check",
+			"label": "Live Class"
 		},
 		{
 			"default": "1",

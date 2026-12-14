@@ -1,16 +1,15 @@
 import frappe
 
-# The app no longer ships these features. Their JSON files are gone, but a site
+# The app no longer ships Job Opportunities. Their JSON files are gone, but a site
 # that already ran migrate keeps the DocTypes, their tables and the records in
 # them; removing the files alone does not delete any of that.
+#
+# Live Class, Zoom and Google Meet were removed by the same change and are back:
+# their DocTypes must NOT be deleted here, or a migrate would drop the tables the
+# restored feature reads.
 DOCTYPES = (
-	"LMS Live Class Participant",
-	"LMS Live Class",
 	"LMS Job Application",
 	"Job Opportunity",
-	"LMS Zoom Settings",
-	"LMS Google Meet Settings",
-	"Zoom Settings",
 )
 
 # Job-only profile fields, once created from install_data/custom_field.json.
