@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import frappe
 
 from lms.lms import api
-from lms.lms.ai import connect, openrouter
+from lms.lms.ai import connect, direct, openrouter, outcome
 from lms.lms.test_helpers import BaseTestUtils
 
 
@@ -192,3 +192,83 @@ class TestConnectOpenRouter(BaseTestUtils):
 		self.assertEqual(state["provider"], "openrouter")
 		self.assertEqual(state["chat_provider"], "openrouter")
 		self.assertEqual(state["chat_model"], openrouter.DEFAULT_MODEL)
+
+
+class TestDirectAnswer(BaseTestUtils):
+	"""One question, one JSON answer: the shape the writers use now that no Flow
+	agent has to be woken for them."""
+
+	def test_the_object_is_found_inside_a_code_fence(self):
+		self.assertEqual(direct.parse_json('```json\n{"a": 1}\n```'), {"a": 1})
+
+	def test_the_object_is_found_inside_prose(self):
+		self.assertEqual(direct.parse_json('Here it is: {"a": 1} — thanks'), {"a": 1})
+
+	def test_a_reply_without_an_object_is_refused(self):
+		with self.assertRaises(frappe.ValidationError):
+			direct.parse_json("I would suggest three options.")
+
+
+class TestDirectOutcome(BaseTestUtils):
+	"""The outcome writer with a key and no Flow: one call, its options where the
+	page already looks for them."""
+
+	def setUp(self):
+		super().setUp()
+		frappe.set_user("Administrator")
+
+	def _course(self) -> str:
+		hash = frappe.generate_hash(length=6)
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "LMS Course",
+					"title": f"Outcome {hash}",
+					"short_introduction": "Placeholder",
+					"description": "<p>Placeholder</p>",
+					"built_with_ai": 1,
+					"ai_goal": "Handle a refund request calmly",
+				}
+			)
+			.insert()
+			.name
+		)
+
+	def test_one_call_answers_and_the_page_finds_the_options(self):
+		course = self._course()
+		reply = (
+			'```json\n{"options": [{"label": "Start with the apology", '
+			'"outcome": "Apologise, then find the facts."}]}\n```'
+		)
+		with (
+			patch.object(direct, "enabled", return_value=True),
+			patch.object(openrouter, "call_openrouter", return_value=reply) as call,
+		):
+			session = outcome.suggest(course)
+
+		self.assertEqual(call.call_count, 1)
+		state = outcome.state(session)
+		self.assertFalse(state["running"])
+		self.assertIsNone(state["error"])
+		self.assertEqual(
+			state["options"],
+			[{"label": "Start with the apology", "outcome": "Apologise, then find the facts."}],
+		)
+
+	def test_a_reply_that_is_not_readable_says_so(self):
+		course = self._course()
+		with (
+			patch.object(direct, "enabled", return_value=True),
+			patch.object(openrouter, "call_openrouter", return_value="I would suggest…"),
+			self.assertRaises(frappe.ValidationError),
+		):
+			outcome.suggest(course)
+
+	def test_an_answer_with_no_options_is_not_kept(self):
+		course = self._course()
+		with (
+			patch.object(direct, "enabled", return_value=True),
+			patch.object(openrouter, "call_openrouter", return_value='{"options": []}'),
+			self.assertRaises(frappe.ValidationError),
+		):
+			outcome.suggest(course)

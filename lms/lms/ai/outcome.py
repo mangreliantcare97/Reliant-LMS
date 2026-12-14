@@ -3,18 +3,49 @@
 import frappe
 from frappe import _
 
-from lms.lms.ai import material, owner, setup
+from lms.lms.ai import direct, material, owner, setup
 
 SUGGESTED = "lms_course_outcome:{session}"
 
 
-def suggest(goal_name: str) -> str:
-	"""Ask the outcome writer for a draft. Returns the Flow Session it works in."""
-	from frappe.flow.lib.session import new_session
+# The shape the writer's answer must take, for the call that does not use a tool schema.
+OUTCOME_SCHEMA = {
+	"type": "object",
+	"required": ["options"],
+	"properties": {
+		"options": {
+			"type": "array",
+			"minItems": 1,
+			"maxItems": 3,
+			"items": {
+				"type": "object",
+				"required": ["label", "outcome"],
+				"properties": {
+					"label": {
+						"type": "string",
+						"description": "Two to four words naming its angle",
+					},
+					"outcome": {
+						"type": "string",
+						"description": "What people should be able to do, two to four short sentences",
+					},
+				},
+			},
+		},
+	},
+}
 
-	from lms.lms.ai.course_plan import UNTITLED, material_for
+
+def suggest(goal_name: str) -> str:
+	"""Ask the outcome writer for a draft. Returns the id its page polls with."""
+	from lms.lms.ai.course_plan import material_for
 
 	goal = frappe.get_doc("LMS Course", goal_name)
+	if direct.enabled():
+		# One answer, no session to wait on: the page has its options already.
+		return _suggest_direct(goal)
+	from frappe.flow.lib.session import new_session
+
 	if material.is_reading(goal.name):
 		frappe.throw(_("Still reading your material. Try again once it's done."), title=_("Still Reading"))
 	if not material.course_sources(goal.name):
@@ -26,19 +57,51 @@ def suggest(goal_name: str) -> str:
 	session = new_session(
 		setup.OUTCOME_WRITER, title=_("Outcome for {0}").format(goal.title), approval_mode="Auto-approve"
 	)
-	session.chat(
-		"\n".join(
-			[
-				f"Goal: {goal.name}",
-				f"Title: {goal.title if goal.title != UNTITLED else 'Not set'}",
-				f"What the admin wrote so far: {(goal.ai_goal or '').strip() or 'Nothing yet'}",
-				"",
-				"Material:",
-				material_for(goal),
-			]
-		)
-	)
+	session.chat(_request(goal, material_for(goal)))
 	return session.name
+
+
+def _request(goal, material_text: str) -> str:
+	"""What the writer is told, whichever way it is asked."""
+	from lms.lms.ai.course_plan import UNTITLED
+
+	return "\n".join(
+		[
+			f"Goal: {goal.name}",
+			f"Title: {goal.title if goal.title != UNTITLED else 'Not set'}",
+			f"What the admin wrote so far: {(goal.ai_goal or '').strip() or 'Nothing yet'}",
+			"",
+			"Material:",
+			material_text or "None",
+		]
+	)
+
+
+def _suggest_direct(goal) -> str:
+	"""The writer's options from one call, stored where the page already looks."""
+	from lms.lms.ai import prompts
+
+	session = frappe.generate_hash(length=12)
+	options = _options_from(
+		direct.ask_json(prompts.OUTCOME_WRITER, _request(goal, ""), OUTCOME_SCHEMA)
+	)
+	if not options:
+		frappe.throw(_("No suggestion came through. Try again."), title=_("No Suggestion"))
+	offer(goal.name, session, options)
+	return session
+
+
+def _options_from(data: dict) -> list[dict]:
+	"""The usable options in an answer, in the shape `offer` keeps."""
+	options = []
+	for row in data.get("options") or []:
+		if not isinstance(row, dict):
+			continue
+		label = direct.text_of(row.get("label"))
+		outcome = direct.text_of(row.get("outcome"))
+		if label and outcome:
+			options.append({"label": label, "outcome": outcome})
+	return options[:3]
 
 
 def offer(goal_name: str, session: str, options: list[dict]) -> None:
@@ -57,13 +120,20 @@ def offer(goal_name: str, session: str, options: list[dict]) -> None:
 
 def state(session: str) -> dict:
 	"""Whether the suggestion is still being written, and the text or a plain error once it ends."""
-	from frappe.flow.lib.session import sync_with_retry
-
-	from lms.lms.ai.setup import friendly_error
-
 	suggestion = frappe.cache.get_value(SUGGESTED.format(session=session))
 	if suggestion:
 		return {"running": False, "options": suggestion["options"], "error": None}
+	if direct.enabled():
+		# A direct answer is stored before the page asks, so an id with nothing
+		# behind it is over, not running.
+		return {
+			"running": False,
+			"options": [],
+			"error": _("No suggestion came through. Try again."),
+		}
+	from frappe.flow.lib.session import sync_with_retry
+
+	from lms.lms.ai.setup import friendly_error
 	sync_with_retry(frappe.get_doc("Flow Session", session))
 	run = frappe.db.get_value(
 		"Flow Run",
