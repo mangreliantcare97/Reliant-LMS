@@ -10,7 +10,7 @@ from frappe import _
 from frappe.utils import cint, now_datetime
 
 from lms.lms import telemetry
-from lms.lms.ai import characters, material, owner, setup
+from lms.lms.ai import characters, chunks, material, owner, setup
 
 UNTITLED = "Untitled course"
 
@@ -147,7 +147,17 @@ MATERIAL_LIMIT = 9000
 
 
 def material_for(course) -> str:
-	"""A fair share of every source, in reading order, so long material is covered end to end."""
+	"""A fair share of every source, in reading order, so long material is covered end to end.
+
+	The course's own passages are read first: a site that keeps its material there
+	needs no Flow knowledge base. Only a course with none falls back to it.
+	"""
+	local = chunks.material_text(course.name)
+	if local:
+		return local
+	if not frappe.db.exists("DocType", "Flow Knowledge Source"):
+		return ""
+
 	sources = frappe.get_all(
 		"Flow Knowledge Source",
 		filters={"knowledge_base": course.knowledge_base, "status": "Completed"},
