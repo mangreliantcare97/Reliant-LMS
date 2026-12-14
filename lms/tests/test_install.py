@@ -1,3 +1,4 @@
+import inspect
 from unittest.mock import patch
 
 import frappe
@@ -40,6 +41,68 @@ SEEDED = {
 }
 
 
+class TestSiteDefaults(IntegrationTestCase):
+	"""A new site arrives configured: pounds, invite-only sign-up, live classes on.
+
+	The values themselves are set by `after_install`, so no bench execute and no
+	settings tour is needed on a fresh Frappe Cloud site.
+	"""
+
+	def tearDown(self):
+		frappe.db.rollback()
+		frappe.clear_cache()
+
+	def _unconfigured(self):
+		"""The state a fresh site is in: no marker, and none of the values set."""
+		frappe.db.delete("DefaultValue", {"defkey": install.SITE_DEFAULTS_APPLIED})
+		frappe.db.set_single_value("LMS Settings", "allow_guest_access", 0)
+		frappe.db.set_single_value("LMS Settings", "show_live_class", 0)
+		frappe.db.set_single_value("LMS Settings", "disable_signup", 0)
+		frappe.db.set_single_value("System Settings", "currency", "INR")
+		# The marker and the Singles are both read through the cache, which a write
+		# to the table alone does not clear.
+		frappe.clear_cache()
+
+	def test_a_new_site_gets_the_uk_defaults(self):
+		self._unconfigured()
+
+		install.apply_site_defaults()
+
+		self.assertEqual(frappe.db.get_single_value("System Settings", "currency"), "GBP")
+		self.assertEqual(frappe.db.get_single_value("LMS Settings", "default_currency"), "GBP")
+		self.assertEqual(frappe.db.get_single_value("LMS Settings", "allow_guest_access"), 1)
+		self.assertEqual(frappe.db.get_single_value("LMS Settings", "show_live_class"), 1)
+		self.assertEqual(frappe.db.get_single_value("LMS Settings", "disable_signup"), 1)
+
+	def test_a_second_run_leaves_an_admin_choice_alone(self):
+		self._unconfigured()
+		install.apply_site_defaults()
+		frappe.db.set_single_value("LMS Settings", "allow_guest_access", 0)
+
+		install.apply_site_defaults()
+
+		self.assertEqual(frappe.db.get_single_value("LMS Settings", "allow_guest_access"), 0)
+
+	def test_public_sign_up_stays_open_when_site_config_asks(self):
+		self._unconfigured()
+		frappe.conf[install.PUBLIC_SIGNUP_FLAG] = 1
+		self.addCleanup(frappe.conf.pop, install.PUBLIC_SIGNUP_FLAG, None)
+
+		install.apply_site_defaults()
+
+		self.assertEqual(frappe.db.get_single_value("LMS Settings", "disable_signup"), 0)
+
+	def test_after_install_applies_them(self):
+		self.assertIn("apply_site_defaults()", inspect.getsource(install.after_install))
+
+	def test_install_sets_no_development_flags(self):
+		"""The two flags that make a site unsafe to expose, neither written by install."""
+		source = inspect.getsource(install)
+
+		self.assertNotIn("ignore_csrf", source)
+		self.assertNotIn("developer_mode", source)
+
+
 def user_field_names():
 	return set(
 		frappe.get_all(
@@ -68,6 +131,20 @@ class TestInstall(IntegrationTestCase):
 	def test_migrate_keeps_a_customised_user_field(self):
 		"""Regression: the bare Custom Field fixture (#149) reverted User field edits on migrate.
 		Added for audit finding #68."""
+		if not frappe.db.exists("Custom Field", "User-attire"):
+			# The shipped data no longer carries this field, so a site installed from
+			# it has no such row. Make one here: the guard is about the edit surviving
+			# a migrate, not about the age of the site it runs on.
+			frappe.get_doc(
+				{
+					"doctype": "Custom Field",
+					"name": "User-attire",
+					"dt": "User",
+					"fieldname": "attire",
+					"label": "attire",
+					"fieldtype": "Data",
+				}
+			).db_insert()
 		frappe.db.set_value("Custom Field", "User-attire", {"label": "Dress code", "hidden": 1})
 
 		sync_fixtures("lms")

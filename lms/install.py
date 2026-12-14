@@ -5,12 +5,33 @@ from frappe.search.sqlite_search import build_index_in_background
 
 from lms.lms.api import give_discussions_permission
 from lms.lms.enrollment_constraints import ensure_enrollment_unique_constraints
+from lms.lms.pricing import PLATFORM_CURRENCY
 from lms.lms.sidebar import seed_sidebar_items
 
 LEGACY_USER_FIELDS = ["profile_complete"]
 
+# A new site has to work the moment install finishes, with no settings tour and no
+# `bench execute`: pounds in every price and print format, invite-only sign-up, live
+# classes and guest browsing on. The run is recorded in the site's defaults rather
+# than inferred from the values, so a reinstall or a migrate never writes over what
+# an admin has since chosen. This is the only place that applies them.
+SITE_DEFAULTS_APPLIED = "lms_site_defaults_applied"
+# Set `lms_allow_public_signup = 1` in site config for a site that wants open
+# sign-up instead of the invite-only default.
+PUBLIC_SIGNUP_FLAG = "lms_allow_public_signup"
+
+# System Settings decides amount formatting, the currency symbol print formats use,
+# and the date and time formats. Left alone, a new site keeps whatever country and
+# currency Frappe guessed, which for a site created without them is not the UK.
+SYSTEM_SETTINGS_DEFAULTS = {
+	"currency": PLATFORM_CURRENCY,
+	"country": "United Kingdom",
+	"time_zone": "Europe/London",
+}
+
 
 def after_install():
+	apply_site_defaults()
 	create_default_records()
 	create_lms_custom_fields()
 	create_batch_source()
@@ -21,6 +42,60 @@ def after_install():
 	ensure_enrollment_unique_constraints()
 	ensure_course_progress_unique_constraint()
 	build_search_index()
+
+
+def apply_site_defaults():
+	"""Write the UK defaults a new site starts from. Runs once, at install.
+
+	Idempotent by the `lms_site_defaults_applied` marker: a second call returns
+	before it reads or writes a setting, so an admin who turns any of these off
+	keeps that choice through every later reinstall and deploy.
+	"""
+	if frappe.db.get_default(SITE_DEFAULTS_APPLIED):
+		return
+	enable_platform_currency()
+	apply_single_defaults("System Settings", SYSTEM_SETTINGS_DEFAULTS)
+	apply_single_defaults("LMS Settings", lms_settings_defaults())
+	frappe.db.set_default(SITE_DEFAULTS_APPLIED, "1")
+
+
+def enable_platform_currency():
+	"""A Currency row that exists but is disabled is refused where prices are formatted."""
+	if frappe.db.exists("Currency", PLATFORM_CURRENCY):
+		frappe.db.set_value("Currency", PLATFORM_CURRENCY, "enabled", 1)
+
+
+def lms_settings_defaults() -> dict:
+	return {
+		# The platform sells in pounds only; LMSSettings.validate_currency keeps it so.
+		"default_currency": PLATFORM_CURRENCY,
+		# Invite-only: a staff member makes the account, or a learner asks for one.
+		"disable_signup": 0 if frappe.conf.get(PUBLIC_SIGNUP_FLAG) else 1,
+		# Learners browse the catalogue before they enrol.
+		"allow_guest_access": 1,
+		"show_live_class": 1,
+	}
+
+
+def apply_single_defaults(doctype: str, values: dict) -> None:
+	"""Set the given fields of one Single, skipping any this version of it lacks.
+
+	Written field by field, not saved as a document. `bench new-site` leaves the
+	mandatory Single fields the setup wizard fills empty -- System Settings' language
+	among them -- so a save stops the install with a MandatoryError, and an
+	incomplete site has other forms a validator would refuse. These values need
+	neither: each is one the doctype accepts as it stands.
+	"""
+	meta = frappe.get_meta(doctype)
+	written = False
+	for fieldname, value in values.items():
+		if not meta.has_field(fieldname):
+			continue
+		frappe.db.set_single_value(doctype, fieldname, value)
+		written = True
+	if written:
+		# The values are read back through the cache during the rest of the install.
+		frappe.clear_cache(doctype=doctype)
 
 
 def build_search_index():
