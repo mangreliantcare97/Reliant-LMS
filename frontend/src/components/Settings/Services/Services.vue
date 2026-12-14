@@ -11,6 +11,43 @@
 		<div class="divide-y divide-outline-elevation-2">
 			<div class="py-3">
 				<div class="text-p-base-medium text-ink-gray-7 mb-2">
+					{{ __('OpenRouter API Key') }}
+				</div>
+				<Password
+					class="w-full"
+					v-model="openrouterKeyInput"
+					:placeholder="
+						hasSavedOpenRouterKey
+							? __('Saved, leave blank to keep it')
+							: __('sk-or-...')
+					"
+					:aria-label="__('OpenRouter API Key')"
+				/>
+				<div class="text-p-sm text-ink-gray-6 mt-1">
+					{{
+						__(
+							'The key Lumi uses to draft and teach courses. Make one at https://openrouter.ai/keys.'
+						)
+					}}
+				</div>
+			</div>
+			<div class="py-3">
+				<div class="text-p-base-medium text-ink-gray-7 mb-2">
+					{{ __('OpenRouter Model') }}
+				</div>
+				<FormControl
+					type="text"
+					class="w-full"
+					:model-value="lmsSource.doc?.openrouter_model"
+					:placeholder="DEFAULT_OPENROUTER_MODEL"
+					:aria-label="__('OpenRouter Model')"
+					@update:model-value="
+						(value: string) => setLmsField('openrouter_model', value)
+					"
+				/>
+			</div>
+			<div class="py-3">
+				<div class="text-p-base-medium text-ink-gray-7 mb-2">
 					{{ __('Unsplash Access Key') }}
 				</div>
 				<Password
@@ -106,6 +143,7 @@ import { canManageGoogleIntegrations } from '@/components/Settings/GoogleApi/goo
 
 const GOOGLE_DOCTYPE = 'Google Settings'
 const GOOGLE_NAME = 'Google Settings'
+const LMS_DOCTYPE = 'LMS Settings'
 
 // A Moderator without System Manager holds no permission on Google Settings,
 // and creating the resource below would throw the instant it fetches. Not
@@ -121,11 +159,19 @@ const setGoogleField = (field: 'enable' | 'client_id', value: unknown) => {
 }
 
 const setLmsField = (
-	field: 'livecode_url' | 'unsplash_access_key',
+	field: 'livecode_url' | 'unsplash_access_key' | 'openrouter_model',
 	value: unknown
 ) => {
 	if (lmsSource.doc) lmsSource.doc[field] = value
 }
+
+// The free model this app ships with; the field is blank until an admin saves one.
+const DEFAULT_OPENROUTER_MODEL = 'nvidia/llama-3.1-nemotron-ultra-253b-v1:free'
+
+// A saved Password field loads as Frappe's dummy mask, never blank. The input lives
+// outside `doc` so a save only carries a key the admin actually typed.
+const openrouterKeyInput = ref<string>('')
+const hasSavedOpenRouterKey = computed(() => Boolean(lmsSource.doc?.openrouter_api_key))
 
 // Truthy the moment a secret has ever been set: a never-set Password field
 // loads null/empty, and a set one loads the dummy mask, never blank.
@@ -157,13 +203,15 @@ const isDirty = computed(
 	() =>
 		(Boolean(googleSource) &&
 			(Boolean(googleSource?.isDirty) || secretInput.value.length > 0)) ||
-		Boolean(lmsSource.isDirty)
+		Boolean(lmsSource.isDirty) ||
+		openrouterKeyInput.value.length > 0
 )
 
 useDirtyGuard(
 	() => isDirty.value,
 	() => {
 		secretInput.value = ''
+		openrouterKeyInput.value = ''
 		if (googleSource?.isDirty) void googleSource.reload()
 		if (lmsSource.isDirty) void lmsSource.reload()
 	}
@@ -182,6 +230,7 @@ const save = () => {
 
 	saving.value = true
 	const secretValue = secretInput.value
+	const openrouterKeyValue = openrouterKeyInput.value
 
 	// googleSource.save() and the secret set_value both write "Google
 	// Settings"; running them via Promise.all races two writes against the
@@ -200,9 +249,20 @@ const save = () => {
 				  })
 				: Promise.resolve()
 		)
+		.then(() =>
+			openrouterKeyValue
+				? call('frappe.client.set_value', {
+						doctype: LMS_DOCTYPE,
+						name: LMS_DOCTYPE,
+						fieldname: 'openrouter_api_key',
+						value: openrouterKeyValue,
+				  })
+				: Promise.resolve()
+		)
 		.then(() => {
 			toast.success(__('Services settings saved'))
 			secretInput.value = ''
+			openrouterKeyInput.value = ''
 		})
 		.catch(reportSaveFailure)
 		.finally(() => (saving.value = false))

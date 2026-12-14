@@ -17,6 +17,9 @@
 		"demo_data_present",
 		"column_break_bjis",
 		"unsplash_access_key",
+		"openrouter_section",
+		"openrouter_api_key",
+		"openrouter_model",
 		"notifications_section",
 		"send_notification_for_published_courses",
 		"column_break_dtns",
@@ -255,6 +258,23 @@
 			"fieldname": "unsplash_access_key",
 			"fieldtype": "Data",
 			"label": "Unsplash Access Key"
+		},
+		{
+			"fieldname": "openrouter_section",
+			"fieldtype": "Section Break",
+			"label": "OpenRouter"
+		},
+		{
+			"fieldname": "openrouter_api_key",
+			"fieldtype": "Password",
+			"label": "OpenRouter API Key"
+		},
+		{
+			"default": "nvidia/llama-3.1-nemotron-ultra-253b-v1:free",
+			"description": "The OpenRouter model Learning asks. Leave it as it is unless you know the model you want.",
+			"fieldname": "openrouter_model",
+			"fieldtype": "Data",
+			"label": "OpenRouter Model"
 		},
 		{
 			"fieldname": "sidebar_tab",
