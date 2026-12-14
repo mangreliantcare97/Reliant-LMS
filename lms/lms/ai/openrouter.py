@@ -29,6 +29,11 @@ def api_key() -> str | None:
 	return (key or "").strip() or None
 
 
+def is_configured() -> bool:
+	"""Whether an administrator has saved a key, which is all this site needs."""
+	return bool(api_key())
+
+
 def model() -> str:
 	"""The model an admin chose, else the free one this app ships with."""
 	return (frappe.db.get_single_value("LMS Settings", MODEL_FIELD) or "").strip() or DEFAULT_MODEL

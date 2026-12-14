@@ -9,6 +9,7 @@ import re
 
 import frappe
 from frappe import _
+from frappe.utils import strip_html
 
 from lms.lms.permissions import require_learning_admin
 
@@ -75,9 +76,21 @@ def providers() -> list[dict]:
 
 def status() -> dict:
 	"""What the site has and what is still missing before Lumi can work."""
-	from lms.lms.ai import setup
+	from lms.lms.ai import openrouter, setup
 
 	embedding = frappe.db.get_single_value("Flow Knowledge Settings", "embedding_model")
+	if openrouter.is_configured():
+		# A key in LMS Settings is enough on its own: no Flow server, no provider model.
+		return {
+			"chat_model": openrouter.model(),
+			"chat_provider": "openrouter",
+			"embedding_model": embedding,
+			"ready": True,
+			# Search still reads Flow's knowledge base, so it follows that one's model.
+			"search": bool(embedding),
+			"provider": "openrouter",
+		}
+
 	chat = None
 	try:
 		chat = setup.chat_model()
@@ -92,6 +105,7 @@ def status() -> dict:
 		# material on its own (ensure_search), never asked of the admin as a second step.
 		"ready": bool(chat),
 		"search": bool(embedding),
+		"provider": "flow" if chat else None,
 	}
 
 
@@ -155,10 +169,14 @@ def setup_chat_model() -> str | None:
 
 
 def connect(provider: str, api_key: str, source: str | None = None) -> dict:
-	"""Check and save the key with Flow, then pick and save the provider's chat model, and set
-	search up (ensure_search). Returns the status, or Flow's refusal of the key."""
+	"""Check and save the key, then pick and save a chat model, and set search up
+	(ensure_search). Returns the status, or the provider's refusal of the key."""
 	require_learning_admin()
 	provider = (provider or "").strip().lower()
+	# OpenRouter is spent by this app itself, so it is offered whether or not Flow
+	# knows the provider.
+	if provider == "openrouter":
+		return _connect_openrouter(api_key, source)
 	if provider not in {p["name"] for p in providers()}:
 		frappe.throw(_("Pick one of the listed providers."))
 	from frappe.flow.api.setup import connect as flow_connect
@@ -181,6 +199,38 @@ def connect(provider: str, api_key: str, source: str | None = None) -> dict:
 	from lms.lms import telemetry
 
 	telemetry.ai_connected(provider, source)
+	return {"ok": True, **status()}
+
+
+def _connect_openrouter(api_key: str, source: str | None) -> dict:
+	"""Save the key in LMS Settings, after proving it answers.
+
+	No Flow: `lms.lms.ai.openrouter` spends this key directly, so one working key
+	is all the site needs. A key that does not answer is not saved.
+	"""
+	from frappe.utils.password import set_encrypted_password
+
+	from lms.lms.ai import openrouter
+
+	key = (api_key or "").strip()
+	if not key:
+		return {"ok": False, "message": _("Paste the OpenRouter API key.")}
+	try:
+		openrouter.call_openrouter(
+			[{"role": "user", "content": "Say the word ready."}],
+			max_tokens=5,
+			temperature=0,
+		)
+	except frappe.ValidationError as e:
+		# The refusal is what the admin needs to read, and the form shows it.
+		message = strip_html(str(e))
+		frappe.clear_last_message()
+		return {"ok": False, "message": message}
+
+	set_encrypted_password("LMS Settings", "LMS Settings", key, openrouter.KEY_FIELD)
+	from lms.lms import telemetry
+
+	telemetry.ai_connected("openrouter", source)
 	return {"ok": True, **status()}
 
 

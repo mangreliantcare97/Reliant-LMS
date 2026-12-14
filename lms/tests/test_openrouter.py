@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import frappe
 
 from lms.lms import api
-from lms.lms.ai import openrouter
+from lms.lms.ai import connect, openrouter
 from lms.lms.test_helpers import BaseTestUtils
 
 
@@ -123,3 +123,72 @@ class TestOpenRouter(BaseTestUtils):
 			state = openrouter.status()
 
 		self.assertEqual(state, {"ready": True, "model": openrouter.DEFAULT_MODEL})
+
+
+class TestConnectOpenRouter(BaseTestUtils):
+	"""One working key is the whole setup: Learning saves it and is ready, with no
+	Flow provider, model or server behind it."""
+
+	def setUp(self):
+		super().setUp()
+		frappe.set_user("Administrator")
+
+	def test_a_working_key_is_saved_and_makes_ai_ready(self):
+		with patch.object(openrouter, "call_openrouter", return_value="ready"):
+			result = connect.connect("openrouter", " sk-or-good ", source="test")
+
+		self.assertTrue(result["ok"])
+		self.assertEqual(result["provider"], "openrouter")
+		self.assertEqual(result["chat_model"], openrouter.DEFAULT_MODEL)
+		# Stored as Frappe's encrypted password, and read back decrypted.
+		self.assertEqual(openrouter.api_key(), "sk-or-good")
+
+	def test_a_refused_key_is_not_saved_and_says_why(self):
+		refused = frappe.ValidationError(
+			"OpenRouter refused the API key. Check the key in Settings, then try again."
+		)
+		with (
+			patch.object(openrouter, "call_openrouter", side_effect=refused),
+			patch("frappe.utils.password.set_encrypted_password") as save,
+		):
+			result = connect.connect("openrouter", "sk-or-bad", source="test")
+
+		save.assert_not_called()
+		self.assertFalse(result["ok"])
+		self.assertIn("refused the API key", result["message"])
+		self.assertNotIn("sk-or-bad", result["message"])
+
+	def test_an_empty_key_is_refused_before_any_call(self):
+		with (
+			patch.object(openrouter, "call_openrouter") as call,
+			patch("frappe.utils.password.set_encrypted_password") as save,
+		):
+			result = connect.connect("openrouter", "   ", source="test")
+
+		call.assert_not_called()
+		save.assert_not_called()
+		self.assertFalse(result["ok"])
+
+	def test_a_learner_cannot_connect(self):
+		learner = self._create_user(
+			f"orconn-{frappe.generate_hash(length=6)}@example.com", "Lee", "Learner", ["LMS Student"]
+		)
+		frappe.set_user(learner.name)
+
+		with (
+			patch.object(openrouter, "call_openrouter", return_value="ready"),
+			patch("frappe.utils.password.set_encrypted_password") as save,
+			self.assertRaises(frappe.PermissionError),
+		):
+			connect.connect("openrouter", "sk-or-good", source="test")
+
+		save.assert_not_called()
+
+	def test_status_reads_the_saved_key_before_flow(self):
+		with patch.object(openrouter, "is_configured", return_value=True):
+			state = connect.status()
+
+		self.assertTrue(state["ready"])
+		self.assertEqual(state["provider"], "openrouter")
+		self.assertEqual(state["chat_provider"], "openrouter")
+		self.assertEqual(state["chat_model"], openrouter.DEFAULT_MODEL)
