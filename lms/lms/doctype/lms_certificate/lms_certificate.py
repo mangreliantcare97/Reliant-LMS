@@ -53,6 +53,19 @@ class LMSCertificate(Document):
 	def autoname(self):
 		self.name = make_autoname("hash", self.doctype)
 
+	def on_trash(self):
+		"""A certificate issued by mistake has to be deletable. The learner's enrollment
+		links the certificate it was issued, and Frappe refuses to delete a document
+		another row links to, so the link goes first: the enrollment then reads as not
+		certified, which is what it is."""
+		frappe.db.set_value(
+			"LMS Enrollment",
+			{"certificate": self.name},
+			"certificate",
+			None,
+			update_modified=False,
+		)
+
 	def after_insert(self):
 		self.send_certification_email()
 

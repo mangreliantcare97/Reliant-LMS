@@ -108,6 +108,13 @@ bench --site lms.localhost execute lms.demo.demo_data.create_demo_data \
 echo "Building assets..."
 bench build --app lms
 
+# The realtime server calls the site back at the caller's Origin
+# (realtime/utils.js get_url) unless webserver_host is set. Inside this
+# container `lms.localhost` does not resolve, so every socket connection
+# failed its check and every Flow conversation said "Live updates are
+# unavailable". Loopback is the site's own address in here.
+bench set-config webserver_host 127.0.0.1
+
 bench use lms.localhost
 bench --site lms.localhost clear-cache
 

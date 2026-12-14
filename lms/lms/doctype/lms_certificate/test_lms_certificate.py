@@ -289,6 +289,19 @@ class TestLMSCertificate(BaseTestUtils):
 		frappe.delete_doc("LMS Certificate", self.certificate_b.name)
 		self.assertFalse(frappe.db.exists("LMS Certificate", self.certificate_b.name))
 
+	def test_deleting_a_certificate_clears_the_enrollments_link_to_it(self):
+		"""A certificate issued by mistake must be deletable. The enrollment's link is
+		what Frappe refuses to delete across, so on_trash drops it first."""
+		enrollment = frappe.db.get_value(
+			"LMS Enrollment", {"member": self.member_a, "course": self.course.name}
+		)
+		frappe.db.set_value("LMS Enrollment", enrollment, "certificate", self.certificate_a.name)
+
+		frappe.delete_doc("LMS Certificate", self.certificate_a.name, ignore_permissions=True)
+
+		self.assertFalse(frappe.db.exists("LMS Certificate", self.certificate_a.name))
+		self.assertFalse(frappe.db.get_value("LMS Enrollment", enrollment, "certificate"))
+
 	def test_is_certified_picks_the_most_recently_issued_batch_certificate(self):
 		newer = self._certificate(self.member_a, self.batch_b, self.evaluator_b)
 		frappe.db.set_value("LMS Certificate", newer.name, "issue_date", add_days(nowdate(), 1))
