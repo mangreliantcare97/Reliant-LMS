@@ -1,7 +1,10 @@
 <template>
+	<!-- The list title is this page's <h1> (see PageBody). A caller that passes a
+	     #heading slot brings its own -- Home's greeting -- so a title here as well
+	     would leave two <h1>s on /lms. -->
 	<ListPage
 		:breadcrumbs="breadcrumbs"
-		:title="__('Courses')"
+		:title="$slots.heading ? '' : __('Courses')"
 		:rows="courses.data || []"
 		:loading="courses.list.loading || reloading"
 		:total-count="courseCount"
