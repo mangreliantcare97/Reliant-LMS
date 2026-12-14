@@ -825,7 +825,11 @@ EXECUTABLE_EXTENSIONS = frozenset(
 		".jar",
 		".exe",
 		".dll",
+		# Not executed by a server, but a binary dropped into the site's files
+		# directory is a payload the next step hands to something that runs it.
+		".bin",
 		".bat",
+		".ps1",
 		".cmd",
 		".com",
 		".scr",

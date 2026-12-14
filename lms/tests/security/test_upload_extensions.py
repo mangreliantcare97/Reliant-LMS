@@ -26,7 +26,9 @@ class TestExecutableUploadRefused(IntegrationTestCase):
 			"run.sh",
 			"payload.exe",
 			"lib.dll",
+			"firmware.bin",
 			"start.bat",
+			"install.ps1",
 			"archive.jar",
 			"htaccess.htaccess",
 		):
