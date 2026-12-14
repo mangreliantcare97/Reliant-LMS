@@ -300,6 +300,8 @@ const MANIFEST: Record<string, Privacy[]> = {
 	'components/InlineEdit/RichTextField.vue': ['public'],
 	// Deliberately not readable by other users.
 	'components/Assignment.vue': ['private', 'private', 'private'],
+	// A certificate PDF uploaded for one learner, streamed by the API after its check.
+	'components/Dashboard/CertificateUploadButton.vue': ['private'],
 	// An AI course's material, which only its builders and the AI read.
 	'components/Courses/AddMaterialMenu.vue': ['private'],
 	// The document a new course is drafted from when the example becomes the admin's own.

@@ -20,6 +20,16 @@
 		@removed="emit('removed')"
 		@retry="load"
 	>
+		<!-- Staff only: this sheet is opened from the batch's student list. -->
+		<template #secondary-action>
+			<CertificateUploadButton
+				v-if="student?.member"
+				:member="student.member"
+				:batch-name="batchName"
+				:certificate="student.evaluation_detail?.certificate?.name"
+				@uploaded="load"
+			/>
+		</template>
 		<div class="flex flex-col rounded-[12px] bg-surface-gray-1">
 			<button
 				type="button"
@@ -304,6 +314,7 @@ import {
 	relativeDay,
 	revealSection,
 } from '@/utils/dashboard/studentSheet'
+import CertificateUploadButton from '@/components/Dashboard/CertificateUploadButton.vue'
 import { certificateUrl } from '@/utils/certificate'
 import type { LessonMark, SheetAction } from '@/utils/dashboard/studentSheet'
 import { useStudentReminder } from '@/composables/dashboard/useDashboard'

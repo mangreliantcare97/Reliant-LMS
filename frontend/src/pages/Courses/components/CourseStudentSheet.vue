@@ -15,6 +15,16 @@
 		@removed="emit('unenrolled')"
 		@retry="load"
 	>
+		<!-- Staff only: this sheet is opened from the course's student list. -->
+		<template #secondary-action>
+			<CertificateUploadButton
+				v-if="student?.member"
+				:member="student.member"
+				:course="courseName"
+				:certificate="student.certificate_detail?.name"
+				@uploaded="onCertificateUploaded"
+			/>
+		</template>
 		<div class="flex flex-col rounded-[12px] bg-surface-gray-1">
 			<button
 				type="button"
@@ -236,6 +246,7 @@
 </template>
 <script setup lang="ts">
 import { Badge, createResource, toast } from 'frappe-ui'
+import CertificateUploadButton from '@/components/Dashboard/CertificateUploadButton.vue'
 import { certificateUrl } from '@/utils/certificate'
 import type { BadgeProps } from 'frappe-ui'
 import { computed, ref, watch } from 'vue'
@@ -483,6 +494,11 @@ const issueCertificate = (): void => {
 					resourceErrorMessage(error, __('Could not issue the certificate'))
 				)
 		)
+}
+
+const onCertificateUploaded = (): void => {
+	load()
+	emit('certified')
 }
 
 const certificateLink = computed<string>(() => {

@@ -18,7 +18,7 @@
 			<a
 				v-for="certificate in certificates.data"
 				:key="certificate.name"
-				:href="certificateUrl(certificate)"
+				:href="certificateUrl(certificate.name)"
 				v-external
 				class="flex flex-col bg-surface-base border rounded-6 p-3 cursor-pointer hover:bg-surface-sidebar"
 			>
@@ -41,6 +41,7 @@ import { createResource } from 'frappe-ui'
 import { computed, inject, onMounted } from 'vue'
 import CardGridSkeleton from '@/components/Skeletons/CardGridSkeleton.vue'
 import { useLoadingAnnouncement } from '@/utils/a11y'
+import { certificateUrl } from '@/utils/certificate'
 
 const dayjs = inject('$dayjs')
 const props = defineProps({
@@ -63,11 +64,6 @@ const certificates = createResource({
 	},
 	cache: ['certificates', props.profile.data?.username],
 })
-
-const certificateUrl = (certificate) =>
-	`/api/method/frappe.utils.print_format.download_pdf?doctype=LMS+Certificate&name=${
-		certificate.name
-	}&format=${encodeURIComponent(certificate.template)}&no_letterhead=1`
 
 const isPending = computed(() => !certificates.data && !certificates.error)
 

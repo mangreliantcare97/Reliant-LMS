@@ -23,6 +23,32 @@ class LMSCertificate(Document):
 		):
 			self.validate_criteria()
 		self.validate_duplicate_certificate()
+		self.validate_custom_certificate_file()
+
+	def validate_custom_certificate_file(self):
+		"""A certificate PDF an evaluator made by hand is a PDF, kept private, and
+		put on the row by someone who may issue this certificate. A certificate the
+		built-in template prints has no upload and skips all of this."""
+		if not self.custom_certificate_file:
+			return
+		if not self.has_value_changed("custom_certificate_file"):
+			return
+		if not str(self.custom_certificate_file).lower().endswith(".pdf"):
+			frappe.throw(_("The uploaded certificate must be a PDF."))
+		if not can_upload_certificate(self.course, self.batch_name, self.member):
+			frappe.throw(
+				_("You are not allowed to upload a certificate for this member."),
+				frappe.PermissionError,
+			)
+
+		file_name = frappe.db.get_value("File", {"file_url": self.custom_certificate_file})
+		if not file_name:
+			frappe.throw(_("The uploaded certificate file was not found."))
+		# `download_certificate` streams this file after its own check, so it must be
+		# one it can gate. A public File is served straight off disk to anyone who
+		# kept the URL, and flagging the row private afterwards would not move it.
+		if not frappe.db.get_value("File", file_name, "is_private"):
+			frappe.throw(_("Upload the certificate PDF as a private file."))
 
 	def autoname(self):
 		self.name = make_autoname("hash", self.doctype)
@@ -358,6 +384,20 @@ def is_assigned_evaluator(doc, ptype, user):
 	if (doc.course, doc.batch_name, doc.member) == (stored.course, stored.batch_name, stored.member):
 		return True
 	return evaluates_certificate(doc.course, doc.batch_name, doc.member, user)
+
+
+def can_upload_certificate(course, batch_name, member, user=None):
+	"""Who puts a PDF the template did not make on a learner's certificate: a
+	Moderator or site administrator, the course's or batch's editor or Grader, or
+	the Grader assigned to that course in that batch. The learner never does."""
+	user = user or frappe.session.user
+	if not course and not batch_name:
+		return False
+	if course and certifies("LMS Course", course, user=user):
+		return True
+	if batch_name and certifies("LMS Batch", batch_name, user=user):
+		return True
+	return evaluates_certificate(course, batch_name, member, user)
 
 
 def evaluates_certificate(course, batch_name, member, user):

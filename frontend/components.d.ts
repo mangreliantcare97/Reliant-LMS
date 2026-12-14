@@ -50,6 +50,7 @@ declare module 'vue' {
     CategoryField: typeof import('./src/components/InlineEdit/CategoryField.vue')['default']
     CautionIcon: typeof import('./src/components/Controls/CautionIcon.vue')['default']
     CellSkeleton: typeof import('./src/components/Dashboard/CellSkeleton.vue')['default']
+    CertificateUploadButton: typeof import('./src/components/Dashboard/CertificateUploadButton.vue')['default']
     CertificationLinks: typeof import('./src/components/CertificationLinks.vue')['default']
     ChangePasswordDialog: typeof import('./src/components/Profile/ChangePasswordDialog.vue')['default']
     ChannelView: typeof import('./src/components/Settings/Raven/ChannelView.vue')['default']

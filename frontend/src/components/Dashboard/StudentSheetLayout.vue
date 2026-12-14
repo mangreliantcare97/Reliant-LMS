@@ -147,6 +147,7 @@
 				v-if="!failed && !skeleton"
 				class="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-outline-gray-1 px-6 py-3"
 			>
+				<slot name="secondary-action" />
 				<Button
 					size="sm"
 					variant="subtle"
@@ -172,6 +173,7 @@
 		@close="show = false"
 	>
 		<template v-if="!failed && !skeleton" #actions>
+			<slot name="secondary-action" />
 			<HeaderButton
 				icon="lucide-user-minus"
 				theme="red"

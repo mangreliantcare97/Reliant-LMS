@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from datetime import timedelta
+from urllib.parse import quote
 from xml.dom.minidom import parseString
 
 import frappe
@@ -50,6 +51,7 @@ from frappe.utils import (
 	get_user_display_id,
 	getdate,
 	now,
+	nowdate,
 	random_string,
 	strip_html,
 )
@@ -78,7 +80,12 @@ from lms.lms.course_import_export import (
 )
 from lms.lms.doctype.course_lesson.course_lesson import save_progress
 from lms.lms.doctype.lms_batch.lms_batch import is_enrollment_open
-from lms.lms.doctype.lms_certificate.lms_certificate import evaluates_certificate, get_latest_certificate
+from lms.lms.doctype.lms_certificate.lms_certificate import (
+	can_upload_certificate,
+	evaluates_certificate,
+	get_default_certificate_template,
+	get_latest_certificate,
+)
 from lms.lms.doctype.lms_certificate_evaluation.lms_certificate_evaluation import can_evaluate
 from lms.lms.embeds import get_embed_config
 from lms.lms.html_sanitizer import sanitize_rich_text
@@ -1907,6 +1914,127 @@ def save_certificate_details(
 		doc.update(details)
 		doc.insert()
 		return doc.name
+
+
+@frappe.whitelist(methods=["POST"])
+def attach_custom_certificate(
+	member: str,
+	file_url: str,
+	course: str = None,
+	batch_name: str = None,
+	certificate: str = None,
+) -> dict:
+	"""Puts a PDF made outside the certificate template on a learner's certificate,
+	issuing the certificate when they hold none yet.
+
+	The row keeps its template: that is what the built-in generator still prints if
+	the upload is later removed.
+	"""
+	for value, label in ((member, _("Member")), (file_url, _("File"))):
+		if not isinstance(value, str) or not value:
+			frappe.throw(_("{0} must be a string.").format(label))
+	if certificate is not None and not isinstance(certificate, str):
+		frappe.throw(_("Certificate must be a string."))
+
+	doc = _certificate_for_upload(member, course, batch_name, certificate)
+	doc.custom_certificate_file = file_url
+	doc.save()
+	return {"name": doc.name, "custom_certificate_file": doc.custom_certificate_file}
+
+
+def _certificate_for_upload(member, course, batch_name, certificate):
+	"""The learner's certificate for this course or batch, or a new one for them to
+	hold. The doctype checks their enrolment and progress on the insert."""
+	if certificate:
+		if not frappe.db.exists("LMS Certificate", certificate):
+			frappe.throw(_("Certificate not found."), frappe.DoesNotExistError)
+		frappe.has_permission("LMS Certificate", "write", doc=certificate, throw=True)
+		return frappe.get_doc("LMS Certificate", certificate)
+
+	if not course and not batch_name:
+		frappe.throw(_("A course or a batch is required."))
+	if not can_upload_certificate(course, batch_name, member):
+		frappe.throw(
+			_("You are not allowed to upload a certificate for this member."),
+			frappe.PermissionError,
+		)
+
+	template = get_default_certificate_template()
+	if not template:
+		frappe.throw(_("No certificate template is set up. Ask a moderator to add one."))
+
+	# One certificate per learner per course and batch, as save_certificate_details keeps it.
+	frappe.db.get_value("User", member, "name", for_update=True)
+	name = frappe.db.get_value(
+		"LMS Certificate",
+		{"member": member, "course": course, "batch_name": batch_name or ("is", "not set")},
+		"name",
+		for_update=True,
+	)
+	if name:
+		return frappe.get_doc("LMS Certificate", name)
+
+	# The field links a Course Evaluator, not a user: an uploader without one is
+	# left unnamed rather than written in as a name the link refuses.
+	user = frappe.session.user
+	evaluator = (course and get_evaluator(course, batch_name)) or (
+		user if frappe.db.exists("Course Evaluator", user) else None
+	)
+	doc = frappe.new_doc("LMS Certificate")
+	doc.update(
+		{
+			"member": member,
+			"course": course,
+			"batch_name": batch_name,
+			"issue_date": nowdate(),
+			"template": template,
+			"published": 1,
+			"evaluator": evaluator,
+		}
+	)
+	return doc
+
+
+@frappe.whitelist()
+def download_certificate(certificate: str):
+	"""The certificate's PDF: the file an evaluator uploaded when there is one, else
+	the one the built-in template prints.
+
+	The upload is streamed after a read check and an upload check, so its private URL
+	reaches no caller -- and a certificate published for the world does not pass its
+	uploaded file on with it.
+	"""
+	if not isinstance(certificate, str) or not certificate:
+		frappe.throw(_("Certificate must be a string."))
+	if not frappe.db.exists("LMS Certificate", certificate):
+		frappe.throw(_("Certificate not found."), frappe.DoesNotExistError)
+	frappe.has_permission("LMS Certificate", "read", doc=certificate, throw=True)
+
+	stored = frappe.db.get_value(
+		"LMS Certificate",
+		certificate,
+		["member", "course", "batch_name", "custom_certificate_file"],
+		as_dict=True,
+	)
+	if stored.custom_certificate_file:
+		allowed = stored.member == frappe.session.user or can_upload_certificate(
+			stored.course, stored.batch_name, stored.member
+		)
+		if not allowed:
+			frappe.throw(
+				_("You are not allowed to download this certificate."),
+				frappe.PermissionError,
+			)
+		file_name = frappe.db.get_value("File", {"file_url": stored.custom_certificate_file})
+		if file_name:
+			file = frappe.get_doc("File", file_name)
+			frappe.local.response.filename = f"{certificate}.pdf"
+			frappe.local.response.filecontent = file.get_content()
+			frappe.local.response.type = "download"
+			return
+
+	frappe.local.response["type"] = "redirect"
+	frappe.local.response["location"] = f"/certificate?certificate_id={quote(certificate)}"
 
 
 @frappe.whitelist(methods=["POST"])

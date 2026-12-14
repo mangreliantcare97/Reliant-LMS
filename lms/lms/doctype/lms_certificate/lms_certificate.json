@@ -14,6 +14,7 @@
   "issue_date",
   "expiry_date",
   "template",
+  "custom_certificate_file",
   "published",
   "section_break_unwn",
   "course",
@@ -80,6 +81,13 @@
    "label": "Template",
    "options": "Print Format",
    "reqd": 1
+  },
+  {
+   "description": "A PDF made outside the template. When set, the learner downloads this file instead of the generated certificate.",
+   "fieldname": "custom_certificate_file",
+   "fieldtype": "Attach",
+   "label": "Uploaded Certificate PDF",
+   "private": 1
   },
   {
    "fetch_from": "course.title",
