@@ -34,7 +34,7 @@ function assertFrameworkUiLinked(frontend) {
 	)
 }
 
-export default defineConfig(async ({ mode }) => {
+export default defineConfig(async ({ mode, command }) => {
 	assertFrameworkUiLinked(import.meta.dirname)
 	const frappeui = await importFrappeUIPlugin()
 
@@ -44,7 +44,15 @@ export default defineConfig(async ({ mode }) => {
 		},
 		plugins: [
 			frappeui({
-				frappeProxy: true,
+				// `serve` only: frappeProxy looks for the bench by walking up from the
+				// cwd while `currentDir !== '/'`, and on Windows the walk stops at the
+				// drive root, where `path.resolve(dir, '..')` returns the same
+				// directory again. Without a `sites` + `apps` ancestor the loop never
+				// ends: `yarn build` and `yarn dev` both spin one core at 100% forever,
+				// with no output. A plain clone of this app has no bench above it, so
+				// the guard is what lets it build at all. Its config is a dev-server
+				// proxy, which a build does not use.
+				frappeProxy: command === 'serve' && hasBenchAbove(),
 				lucideIcons: true,
 				jinjaBootData: true,
 				buildConfig: {
@@ -52,6 +60,7 @@ export default defineConfig(async ({ mode }) => {
 				},
 			}),
 			vue(),
+			benchSiteConfigFallback(),
 			dropFrappeUIEsbuildTwin(),
 			flowLauncherInDev(),
 			VitePWA({
@@ -62,7 +71,12 @@ export default defineConfig(async ({ mode }) => {
 				workbox: {
 					cleanupOutdatedCaches: true,
 					maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-					globDirectory: '/assets/lms/frontend',
+					// No `globDirectory`. It was '/assets/lms/frontend', which is the URL
+					// the assets are served from, not a directory on disk: it matches no
+					// file, so the precache manifest came out empty and sw.js cached
+					// nothing. Left out, the plugin globs the build output directory,
+					// which is where these files really are. Precache URLs stay relative,
+					// and sw.js is served from that same directory, so they resolve.
 					globPatterns: ['**/*.{js,ts,css,html,svg}'],
 					runtimeCaching: [
 						{
@@ -224,6 +238,49 @@ function dropFrappeUIEsbuildTwin() {
 async function importFrappeUIPlugin() {
 	const module = await import('frappe-ui/vite')
 	return module.default
+}
+
+// The same walk frappe-ui does, bounded: it stops at the filesystem root, which
+// on Windows is the point `path.dirname` stops changing. True only where a bench
+// is really above `frontend/`.
+function hasBenchAbove() {
+	let dir = import.meta.dirname
+	for (;;) {
+		if (
+			fs.existsSync(path.join(dir, 'sites')) &&
+			fs.existsSync(path.join(dir, 'apps'))
+		)
+			return true
+		const parent = path.dirname(dir)
+		if (parent === dir) return false
+		dir = parent
+	}
+}
+
+// src/socket.js reads the socket.io port from the bench's
+// `sites/common_site_config.json`, four levels above `frontend/`. That path only
+// exists in a bench (`apps/lms/frontend`); in a plain clone of this app it points
+// at the drive root, so the import does not resolve and the build stops on it.
+// Answer with the bench's default port, and only while the real file is absent.
+function benchSiteConfigFallback() {
+	const ID = '\0lms-bench-site-config-fallback'
+	return {
+		name: 'lms-bench-site-config-fallback',
+		enforce: 'pre',
+		resolveId(source, importer) {
+			if (!importer || !source.endsWith('sites/common_site_config.json'))
+				return
+			const resolved = path.resolve(
+				path.dirname(importer.split('?')[0]),
+				source
+			)
+			if (fs.existsSync(resolved)) return
+			return ID
+		},
+		load(id) {
+			if (id === ID) return 'export const socketio_port = 9000'
+		},
+	}
 }
 
 /**
