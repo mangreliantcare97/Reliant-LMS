@@ -1,0 +1,18 @@
+Apps in this namespace:
+frappe, payments, lms
+
+In [1]: 
+In [2]: 
+In [2]: 
+In [3]: 
+In [4]: 
+In [4]: 
+In [5]: 
+In [5]:    ...:    ...:    ...:    ...:    ...:    ...:    ...:    ...:    ...:    ...: 
+In [6]:    ...:    ...:    ...: 
+In [7]:    ...:    ...:    ...:    ...:    ...: 
+In [8]: 
+In [9]: CLEANUP_DONE={"quizzes": ["ipc-knowledge-check", "medication-safety-check", "moving-handling-knowledge-check", "phishing-check", "safeguarding-knowledge-check"], "questions": ["QTS-2026-00041", "QTS-2026-00042", "QTS-2026-00045", "QTS-2026-00043", "QTS-2026-00044", "QTS-2026-00032", "QTS-2026-00031", "QTS-2026-00033", "QTS-2026-00030", "QTS-2026-00034", "QTS-2026-00066", "QTS-2026-00067", "QTS-2026-00065", "QTS-2026-00063", "QTS-2026-00064", "QTS-2026-00012", "QTS-2026-00009", "QTS-2026-00015", "QTS-2026-00006", "QTS-2026-00013", "QTS-2026-00016", "QTS-2026-00005", "QTS-2026-00010", "QTS-2026-00008", "QTS-2026-00011", "QTS-2026-00007", "QTS-2026-00014", "QTS-2026-00020", "QTS-2026-00021", "QTS-2026-00023", "QTS-2026-00019", "QTS-2026-00022"], "courses": ["spot-a-phishing-email"], "assignments": ["safeguarding-incident-report"]}
+
+In [10]: Do you really want to exit ([y]/n)? 
+

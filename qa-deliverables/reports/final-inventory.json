@@ -1,0 +1,2535 @@
+{
+  "totals": {
+    "courses": 30,
+    "published": 30,
+    "chapters": 90,
+    "lessons": 243,
+    "reading_lessons": 93,
+    "check_lessons": 90,
+    "reference_lessons": 30,
+    "final_lessons": 30,
+    "checklist_lessons": 8,
+    "quizzes": 120,
+    "check_quizzes": 90,
+    "final_quizzes": 30,
+    "quiz_questions": 570,
+    "check_questions": 270,
+    "final_questions": 300,
+    "lms_quiz_question_rows": 570,
+    "lms_lesson_assessments": 120,
+    "enrollments_total": 30,
+    "certificates_total": 0,
+    "quiz_submissions_total": 43,
+    "course_progress_total": 37
+  },
+  "courses": [
+    {
+      "slug": "basic-life-support-theory",
+      "title": "Basic Life Support: Theory and Scenarios (Non-Accredited)",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:39:19.632929",
+      "url": "http://lms.localhost:8000/lms/courses/basic-life-support-theory",
+      "chapters": [
+        "Module 1 \u2014 Recognising cardiac arrest and calling for help",
+        "Module 2 \u2014 Chest compressions and rescue breaths",
+        "Module 3 \u2014 AEDs, recovery and after an emergency"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "basic-life-support-theory-final",
+          "title": "Basic Life Support: Theory and Scenarios (Non-Accredited): final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "basic-life-support-theory-m1-check",
+          "title": "Basic Life Support: Theory and Scenarios (Non-Accredited): Module 1 \u2014 Recognising cardiac arrest and calling for help \u2014 ",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "basic-life-support-theory-m2-check",
+          "title": "Basic Life Support: Theory and Scenarios (Non-Accredited): Module 2 \u2014 Chest compressions and rescue breaths \u2014 knowledge ",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "basic-life-support-theory-m3-check",
+          "title": "Basic Life Support: Theory and Scenarios (Non-Accredited): Module 3 \u2014 AEDs, recovery and after an emergency \u2014 knowledge ",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "behaviours-that-challenge",
+      "title": "Understanding Behaviours that Challenge in Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 50,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:39:29.510098",
+      "url": "http://lms.localhost:8000/lms/courses/behaviours-that-challenge",
+      "chapters": [
+        "Module 1 \u2014 Behaviour as communication",
+        "Module 2 \u2014 Positive behaviour support and prevention",
+        "Module 3 \u2014 Responding safely, restraint and learning"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "behaviours-that-challenge-final",
+          "title": "Understanding Behaviours that Challenge in Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "behaviours-that-challenge-m1-check",
+          "title": "Understanding Behaviours that Challenge in Care: Module 1 \u2014 Behaviour as communication \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "behaviours-that-challenge-m2-check",
+          "title": "Understanding Behaviours that Challenge in Care: Module 2 \u2014 Positive behaviour support and prevention \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "behaviours-that-challenge-m3-check",
+          "title": "Understanding Behaviours that Challenge in Care: Module 3 \u2014 Responding safely, restraint and learning \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "care-certificate-knowledge",
+      "title": "Care Certificate Standards 2025: Knowledge Learning Resource",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 90,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:38:59.293354",
+      "url": "http://lms.localhost:8000/lms/courses/care-certificate-knowledge",
+      "chapters": [
+        "Module 1 \u2014 The Care Certificate in 2025",
+        "Module 2 \u2014 The 16 standards",
+        "Module 3 \u2014 Evidence, assessment and support"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "care-certificate-knowledge-final",
+          "title": "Care Certificate Standards 2025: Knowledge Learning Resource: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "care-certificate-knowledge-m1-check",
+          "title": "Care Certificate Standards 2025: Knowledge Learning Resource: Module 1 \u2014 The Care Certificate in 2025 \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "care-certificate-knowledge-m2-check",
+          "title": "Care Certificate Standards 2025: Knowledge Learning Resource: Module 2 \u2014 The 16 standards \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "care-certificate-knowledge-m3-check",
+          "title": "Care Certificate Standards 2025: Knowledge Learning Resource: Module 3 \u2014 Evidence, assessment and support \u2014 knowledge ch",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "care-induction",
+      "title": "Induction to Health and Social Care (UK)",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 60,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:38:48.461208",
+      "url": "http://lms.localhost:8000/lms/courses/care-induction",
+      "chapters": [
+        "Module 1 \u2014 Why induction matters",
+        "Module 2 \u2014 Law, regulation and your rights at work",
+        "Module 3 \u2014 Policies, escalation and safe working"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "care-induction-final",
+          "title": "Induction to Health and Social Care (UK): final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "care-induction-m1-check",
+          "title": "Induction to Health and Social Care (UK): Module 1 \u2014 Why induction matters \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "care-induction-m2-check",
+          "title": "Induction to Health and Social Care (UK): Module 2 \u2014 Law, regulation and your rights at work \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "care-induction-m3-check",
+          "title": "Induction to Health and Social Care (UK): Module 3 \u2014 Policies, escalation and safe working \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "communication-in-care",
+      "title": "Communication in Health and Social Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 50,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:39:38.876246",
+      "url": "http://lms.localhost:8000/lms/courses/communication-in-care",
+      "chapters": [
+        "Module 1 \u2014 Communication as a two-way process",
+        "Module 2 \u2014 Accessible information and communication support",
+        "Module 3 \u2014 Supported decision-making and recording needs"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "communication-in-care-final",
+          "title": "Communication in Health and Social Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "communication-in-care-m1-check",
+          "title": "Communication in Health and Social Care: Module 1 \u2014 Communication as a two-way process \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "communication-in-care-m2-check",
+          "title": "Communication in Health and Social Care: Module 2 \u2014 Accessible information and communication support \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "communication-in-care-m3-check",
+          "title": "Communication in Health and Social Care: Module 3 \u2014 Supported decision-making and recording needs \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "confidentiality-in-care",
+      "title": "Confidentiality and Information Sharing in Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 40,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:39:57.470347",
+      "url": "http://lms.localhost:8000/lms/courses/confidentiality-in-care",
+      "chapters": [
+        "Module 1 \u2014 The duty of confidentiality",
+        "Module 2 \u2014 Sharing information safely",
+        "Module 3 \u2014 Requests, breaches and secure records"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "confidentiality-in-care-final",
+          "title": "Confidentiality and Information Sharing in Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "confidentiality-in-care-m1-check",
+          "title": "Confidentiality and Information Sharing in Care: Module 1 \u2014 The duty of confidentiality \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "confidentiality-in-care-m2-check",
+          "title": "Confidentiality and Information Sharing in Care: Module 2 \u2014 Sharing information safely \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "confidentiality-in-care-m3-check",
+          "title": "Confidentiality and Information Sharing in Care: Module 3 \u2014 Requests, breaches and secure records \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "coshh-awareness",
+      "title": "COSHH Awareness for Care Settings",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 40,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:39:48.061282",
+      "url": "http://lms.localhost:8000/lms/courses/coshh-awareness",
+      "chapters": [
+        "Module 1 \u2014 COSHH and controlling exposure",
+        "Module 2 \u2014 Labels, safety data sheets and safe storage",
+        "Module 3 \u2014 Exposure, spills and emergencies"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "coshh-awareness-final",
+          "title": "COSHH Awareness for Care Settings: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "coshh-awareness-m1-check",
+          "title": "COSHH Awareness for Care Settings: Module 1 \u2014 COSHH and controlling exposure \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "coshh-awareness-m2-check",
+          "title": "COSHH Awareness for Care Settings: Module 2 \u2014 Labels, safety data sheets and safe storage \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "coshh-awareness-m3-check",
+          "title": "COSHH Awareness for Care Settings: Module 3 \u2014 Exposure, spills and emergencies \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "data-cyber-security",
+      "title": "Data and Cyber Security in Care Settings",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:40:08.568976",
+      "url": "http://lms.localhost:8000/lms/courses/data-cyber-security",
+      "chapters": [
+        "Module 1 \u2014 Why cyber security matters in care",
+        "Module 2 \u2014 Secure everyday working",
+        "Module 3 \u2014 Incidents, phishing and reporting"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "data-cyber-security-final",
+          "title": "Data and Cyber Security in Care Settings: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "data-cyber-security-m1-check",
+          "title": "Data and Cyber Security in Care Settings: Module 1 \u2014 Why cyber security matters in care \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "data-cyber-security-m2-check",
+          "title": "Data and Cyber Security in Care Settings: Module 2 \u2014 Secure everyday working \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "data-cyber-security-m3-check",
+          "title": "Data and Cyber Security in Care Settings: Module 3 \u2014 Incidents, phishing and reporting \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "dignity-in-care",
+      "title": "Dignity and Respect in Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 40,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:40:18.486076",
+      "url": "http://lms.localhost:8000/lms/courses/dignity-in-care",
+      "chapters": [
+        "Module 1 \u2014 What dignity looks like in practice",
+        "Module 2 \u2014 Privacy, autonomy and intimate care",
+        "Module 3 \u2014 Respect, inclusion and speaking up"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "dignity-in-care-final",
+          "title": "Dignity and Respect in Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "dignity-in-care-m1-check",
+          "title": "Dignity and Respect in Care: Module 1 \u2014 What dignity looks like in practice \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "dignity-in-care-m2-check",
+          "title": "Dignity and Respect in Care: Module 2 \u2014 Privacy, autonomy and intimate care \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "dignity-in-care-m3-check",
+          "title": "Dignity and Respect in Care: Module 3 \u2014 Respect, inclusion and speaking up \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "equality-diversity-rights",
+      "title": "Equality, Diversity and Human Rights in Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 50,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:40:28.867637",
+      "url": "http://lms.localhost:8000/lms/courses/equality-diversity-rights",
+      "chapters": [
+        "Module 1 \u2014 Equality law and protected characteristics",
+        "Module 2 \u2014 Human rights and inclusive practice",
+        "Module 3 \u2014 Challenging discrimination and the PSED"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "equality-diversity-rights-final",
+          "title": "Equality, Diversity and Human Rights in Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "equality-diversity-rights-m1-check",
+          "title": "Equality, Diversity and Human Rights in Care: Module 1 \u2014 Equality law and protected characteristics \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "equality-diversity-rights-m2-check",
+          "title": "Equality, Diversity and Human Rights in Care: Module 2 \u2014 Human rights and inclusive practice \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "equality-diversity-rights-m3-check",
+          "title": "Equality, Diversity and Human Rights in Care: Module 3 \u2014 Challenging discrimination and the PSED \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "fire-safety-awareness",
+      "title": "Fire Safety Awareness in Care Settings",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 40,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:40:38.386204",
+      "url": "http://lms.localhost:8000/lms/courses/fire-safety-awareness",
+      "chapters": [
+        "Module 1 \u2014 Fire risks and prevention",
+        "Module 2 \u2014 Emergency action and evacuation",
+        "Module 3 \u2014 Extinguishers, drills and after the event"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "fire-safety-awareness-final",
+          "title": "Fire Safety Awareness in Care Settings: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "fire-safety-awareness-m1-check",
+          "title": "Fire Safety Awareness in Care Settings: Module 1 \u2014 Fire risks and prevention \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "fire-safety-awareness-m2-check",
+          "title": "Fire Safety Awareness in Care Settings: Module 2 \u2014 Emergency action and evacuation \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "fire-safety-awareness-m3-check",
+          "title": "Fire Safety Awareness in Care Settings: Module 3 \u2014 Extinguishers, drills and after the event \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "fire-warden-theory",
+      "title": "Fire Warden Essentials: Theory and Walkthrough Checklist",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:40:56.913569",
+      "url": "http://lms.localhost:8000/lms/courses/fire-warden-theory",
+      "chapters": [
+        "Module 1 \u2014 The fire warden role and the law",
+        "Module 2 \u2014 Routine checks and the walkthrough",
+        "Module 3 \u2014 Emergency response, sweeps and drills"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 9,
+      "reading_lessons": 4,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 3,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "fire-warden-theory-final",
+          "title": "Fire Warden Essentials: Theory and Walkthrough Checklist: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "fire-warden-theory-m1-check",
+          "title": "Fire Warden Essentials: Theory and Walkthrough Checklist: Module 1 \u2014 The fire warden role and the law \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "fire-warden-theory-m2-check",
+          "title": "Fire Warden Essentials: Theory and Walkthrough Checklist: Module 2 \u2014 Routine checks and the walkthrough \u2014 knowledge chec",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "fire-warden-theory-m3-check",
+          "title": "Fire Warden Essentials: Theory and Walkthrough Checklist: Module 3 \u2014 Emergency response, sweeps and drills \u2014 knowledge c",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "first-aid-awareness",
+      "title": "First Aid Awareness \u2014 Non-Accredited",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:41:06.297710",
+      "url": "http://lms.localhost:8000/lms/courses/first-aid-awareness",
+      "chapters": [
+        "Module 1 \u2014 First aid at work and your role",
+        "Module 2 \u2014 Common emergencies: CPR, choking, bleeding and burns",
+        "Module 3 \u2014 Recognising serious illness and aftercare"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "first-aid-awareness-final",
+          "title": "First Aid Awareness \u2014 Non-Accredited: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "first-aid-awareness-m1-check",
+          "title": "First Aid Awareness \u2014 Non-Accredited: Module 1 \u2014 First aid at work and your role \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "first-aid-awareness-m2-check",
+          "title": "First Aid Awareness \u2014 Non-Accredited: Module 2 \u2014 Common emergencies: CPR, choking, bleeding and burns \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "first-aid-awareness-m3-check",
+          "title": "First Aid Awareness \u2014 Non-Accredited: Module 3 \u2014 Recognising serious illness and aftercare \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "food-hygiene-safety",
+      "title": "Food Hygiene and Allergen Safety in Care Settings",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:40:47.520645",
+      "url": "http://lms.localhost:8000/lms/courses/food-hygiene-safety",
+      "chapters": [
+        "Module 1 \u2014 Food safety and the 4Cs",
+        "Module 2 \u2014 Safe food handling and HACCP",
+        "Module 3 \u2014 Allergens and safe meals"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "food-hygiene-safety-final",
+          "title": "Food Hygiene and Allergen Safety in Care Settings: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "food-hygiene-safety-m1-check",
+          "title": "Food Hygiene and Allergen Safety in Care Settings: Module 1 \u2014 Food safety and the 4Cs \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "food-hygiene-safety-m2-check",
+          "title": "Food Hygiene and Allergen Safety in Care Settings: Module 2 \u2014 Safe food handling and HACCP \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "food-hygiene-safety-m3-check",
+          "title": "Food Hygiene and Allergen Safety in Care Settings: Module 3 \u2014 Allergens and safe meals \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "gdpr-data-protection",
+      "title": "UK GDPR and Data Protection in Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:41:15.233346",
+      "url": "http://lms.localhost:8000/lms/courses/gdpr-data-protection",
+      "chapters": [
+        "Module 1 \u2014 Principles and lawful bases",
+        "Module 2 \u2014 Individual rights and good practice",
+        "Module 3 \u2014 Accountability, security and the DUAA 2025"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "gdpr-data-protection-final",
+          "title": "UK GDPR and Data Protection in Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "gdpr-data-protection-m1-check",
+          "title": "UK GDPR and Data Protection in Care: Module 1 \u2014 Principles and lawful bases \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "gdpr-data-protection-m2-check",
+          "title": "UK GDPR and Data Protection in Care: Module 2 \u2014 Individual rights and good practice \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "gdpr-data-protection-m3-check",
+          "title": "UK GDPR and Data Protection in Care: Module 3 \u2014 Accountability, security and the DUAA 2025 \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "health-and-safety-awareness",
+      "title": "Health and Safety Awareness in Care Settings",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:41:24.598925",
+      "url": "http://lms.localhost:8000/lms/courses/health-and-safety-awareness",
+      "chapters": [
+        "Module 1 \u2014 Legal duties and risk assessment",
+        "Module 2 \u2014 Common hazards in care settings",
+        "Module 3 \u2014 Incidents, RIDDOR and safety culture"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "health-and-safety-awareness-final",
+          "title": "Health and Safety Awareness in Care Settings: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "health-and-safety-awareness-m1-check",
+          "title": "Health and Safety Awareness in Care Settings: Module 1 \u2014 Legal duties and risk assessment \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "health-and-safety-awareness-m2-check",
+          "title": "Health and Safety Awareness in Care Settings: Module 2 \u2014 Common hazards in care settings \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "health-and-safety-awareness-m3-check",
+          "title": "Health and Safety Awareness in Care Settings: Module 3 \u2014 Incidents, RIDDOR and safety culture \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "infection-prevention-control",
+      "title": "Infection Prevention and Control in Adult Social Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 50,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:41:33.848219",
+      "url": "http://lms.localhost:8000/lms/courses/infection-prevention-control",
+      "chapters": [
+        "Module 1 \u2014 How infections spread and standard precautions",
+        "Module 2 \u2014 Hand hygiene, PPE, cleaning, waste and sharps",
+        "Module 3 \u2014 Outbreaks: recognise, report, control"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "infection-prevention-control-final",
+          "title": "Infection Prevention and Control in Adult Social Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "infection-prevention-control-m1-check",
+          "title": "Infection Prevention and Control in Adult Social Care: Module 1 \u2014 How infections spread and standard precautions \u2014 knowl",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "infection-prevention-control-m2-check",
+          "title": "Infection Prevention and Control in Adult Social Care: Module 2 \u2014 Hand hygiene, PPE, cleaning, waste and sharps \u2014 knowle",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "infection-prevention-control-m3-check",
+          "title": "Infection Prevention and Control in Adult Social Care: Module 3 \u2014 Outbreaks: recognise, report, control \u2014 knowledge chec",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "lone-working",
+      "title": "Lone Working Safety",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 40,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:41:43.313254",
+      "url": "http://lms.localhost:8000/lms/courses/lone-working",
+      "chapters": [
+        "Module 1 \u2014 Lone working and the law",
+        "Module 2 \u2014 Preparing for and carrying out lone visits",
+        "Module 3 \u2014 Communication, escalation and wellbeing"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "lone-working-final",
+          "title": "Lone Working Safety: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "lone-working-m1-check",
+          "title": "Lone Working Safety: Module 1 \u2014 Lone working and the law \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "lone-working-m2-check",
+          "title": "Lone Working Safety: Module 2 \u2014 Preparing for and carrying out lone visits \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "lone-working-m3-check",
+          "title": "Lone Working Safety: Module 3 \u2014 Communication, escalation and wellbeing \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "mca-dols-lps",
+      "title": "Mental Capacity, DoLS and LPS: Current Law and Practice (England)",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 60,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:42:10.144419",
+      "url": "http://lms.localhost:8000/lms/courses/mca-dols-lps",
+      "chapters": [
+        "Module 1 \u2014 The Mental Capacity Act 2005",
+        "Module 2 \u2014 Deprivation of liberty, DoLS and LPS",
+        "Module 3 \u2014 Best interests, restraint and everyday practice"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "mca-dols-lps-final",
+          "title": "Mental Capacity, DoLS and LPS: Current Law and Practice (England): final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "mca-dols-lps-m1-check",
+          "title": "Mental Capacity, DoLS and LPS: Current Law and Practice (England): Module 1 \u2014 The Mental Capacity Act 2005 \u2014 knowledge c",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "mca-dols-lps-m2-check",
+          "title": "Mental Capacity, DoLS and LPS: Current Law and Practice (England): Module 2 \u2014 Deprivation of liberty, DoLS and LPS \u2014 kno",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "mca-dols-lps-m3-check",
+          "title": "Mental Capacity, DoLS and LPS: Current Law and Practice (England): Module 3 \u2014 Best interests, restraint and everyday pra",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "medication-administration-theory",
+      "title": "Medication Administration: Theory and Safe Practice Principles",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 60,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:41:52.710208",
+      "url": "http://lms.localhost:8000/lms/courses/medication-administration-theory",
+      "chapters": [
+        "Module 1 \u2014 Scope, roles and safe systems",
+        "Module 2 \u2014 Safe administration and medication records",
+        "Module 3 \u2014 Errors, storage and improvement"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "medication-administration-theory-final",
+          "title": "Medication Administration: Theory and Safe Practice Principles: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "medication-administration-theory-m1-check",
+          "title": "Medication Administration: Theory and Safe Practice Principles: Module 1 \u2014 Scope, roles and safe systems \u2014 knowledge che",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "medication-administration-theory-m2-check",
+          "title": "Medication Administration: Theory and Safe Practice Principles: Module 2 \u2014 Safe administration and medication records \u2014 ",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "medication-administration-theory-m3-check",
+          "title": "Medication Administration: Theory and Safe Practice Principles: Module 3 \u2014 Errors, storage and improvement \u2014 knowledge c",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "medication-competency",
+      "title": "Medication Competency: Theory and Workplace Observation Checklist",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 60,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:42:01.513481",
+      "url": "http://lms.localhost:8000/lms/courses/medication-competency",
+      "chapters": [
+        "Module 1 \u2014 What medication competence means",
+        "Module 2 \u2014 Assessment in the workplace",
+        "Module 3 \u2014 Maintaining competence and quality"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 9,
+      "reading_lessons": 4,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 3,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "medication-competency-final",
+          "title": "Medication Competency: Theory and Workplace Observation Checklist: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "medication-competency-m1-check",
+          "title": "Medication Competency: Theory and Workplace Observation Checklist: Module 1 \u2014 What medication competence means \u2014 knowled",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "medication-competency-m2-check",
+          "title": "Medication Competency: Theory and Workplace Observation Checklist: Module 2 \u2014 Assessment in the workplace \u2014 knowledge ch",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "medication-competency-m3-check",
+          "title": "Medication Competency: Theory and Workplace Observation Checklist: Module 3 \u2014 Maintaining competence and quality \u2014 knowl",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "moving-handling-people-competency",
+      "title": "Moving and Handling People Competency: Theory and Workplace Assessment",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 60,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:42:27.138046",
+      "url": "http://lms.localhost:8000/lms/courses/moving-handling-people-competency",
+      "chapters": [
+        "Module 1 \u2014 What people handling competence means",
+        "Module 2 \u2014 Individual plans, equipment and safe practice",
+        "Module 3 \u2014 Assessment, sign-off and maintaining competence"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 9,
+      "reading_lessons": 4,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 2,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "moving-handling-people-competency-final",
+          "title": "Moving and Handling People Competency: Theory and Workplace Assessment: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "moving-handling-people-competency-m1-check",
+          "title": "Moving and Handling People Competency: Theory and Workplace Assessment: Module 1 \u2014 What people handling competence means",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "moving-handling-people-competency-m2-check",
+          "title": "Moving and Handling People Competency: Theory and Workplace Assessment: Module 2 \u2014 Individual plans, equipment and safe ",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "moving-handling-people-competency-m3-check",
+          "title": "Moving and Handling People Competency: Theory and Workplace Assessment: Module 3 \u2014 Assessment, sign-off and maintaining ",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "moving-handling-theory",
+      "title": "Safe Moving and Handling: Theory",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:42:18.605316",
+      "url": "http://lms.localhost:8000/lms/courses/moving-handling-theory",
+      "chapters": [
+        "Module 1 \u2014 The law and risk assessment",
+        "Module 2 \u2014 Safer movement, equipment and falls",
+        "Module 3 \u2014 Reporting, limits and preventing harm"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "moving-handling-theory-final",
+          "title": "Safe Moving and Handling: Theory: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "moving-handling-theory-m1-check",
+          "title": "Safe Moving and Handling: Theory: Module 1 \u2014 The law and risk assessment \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "moving-handling-theory-m2-check",
+          "title": "Safe Moving and Handling: Theory: Module 2 \u2014 Safer movement, equipment and falls \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "moving-handling-theory-m3-check",
+          "title": "Safe Moving and Handling: Theory: Module 3 \u2014 Reporting, limits and preventing harm \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "nutrition-fluids-hydration",
+      "title": "Nutrition, Fluids and Hydration in Adult Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:42:36.252613",
+      "url": "http://lms.localhost:8000/lms/courses/nutrition-fluids-hydration",
+      "chapters": [
+        "Module 1 \u2014 Why nutrition and hydration matter",
+        "Module 2 \u2014 Supporting eating, drinking and swallowing",
+        "Module 3 \u2014 Monitoring, recording and escalation"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "nutrition-fluids-hydration-final",
+          "title": "Nutrition, Fluids and Hydration in Adult Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "nutrition-fluids-hydration-m1-check",
+          "title": "Nutrition, Fluids and Hydration in Adult Care: Module 1 \u2014 Why nutrition and hydration matter \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "nutrition-fluids-hydration-m2-check",
+          "title": "Nutrition, Fluids and Hydration in Adult Care: Module 2 \u2014 Supporting eating, drinking and swallowing \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "nutrition-fluids-hydration-m3-check",
+          "title": "Nutrition, Fluids and Hydration in Adult Care: Module 3 \u2014 Monitoring, recording and escalation \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "nvq-qcf-rqf-pathways",
+      "title": "NVQ, QCF and RQF: Qualifications and Career Pathways in Adult Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:39:09.512579",
+      "url": "http://lms.localhost:8000/lms/courses/nvq-qcf-rqf-pathways",
+      "chapters": [
+        "Module 1 \u2014 NVQ, QCF and RQF explained",
+        "Module 2 \u2014 Levels, degrees and care pathways",
+        "Module 3 \u2014 Checking qualifications and avoiding misleading claims"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "nvq-qcf-rqf-pathways-final",
+          "title": "NVQ, QCF and RQF: Qualifications and Career Pathways in Adult Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "nvq-qcf-rqf-pathways-m1-check",
+          "title": "NVQ, QCF and RQF: Qualifications and Career Pathways in Adult Care: Module 1 \u2014 NVQ, QCF and RQF explained \u2014 knowledge ch",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "nvq-qcf-rqf-pathways-m2-check",
+          "title": "NVQ, QCF and RQF: Qualifications and Career Pathways in Adult Care: Module 2 \u2014 Levels, degrees and care pathways \u2014 knowl",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "nvq-qcf-rqf-pathways-m3-check",
+          "title": "NVQ, QCF and RQF: Qualifications and Career Pathways in Adult Care: Module 3 \u2014 Checking qualifications and avoiding misl",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "pandemic-preparedness",
+      "title": "Pandemic and Outbreak Preparedness in Adult Social Care (including COVID-19)",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:42:53.605317",
+      "url": "http://lms.localhost:8000/lms/courses/pandemic-preparedness",
+      "chapters": [
+        "Module 1 \u2014 Why pandemic preparedness matters",
+        "Module 2 \u2014 Preparing: plans, supplies and people",
+        "Module 3 \u2014 Responding to an outbreak"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "pandemic-preparedness-final",
+          "title": "Pandemic and Outbreak Preparedness in Adult Social Care (including COVID-19): final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "pandemic-preparedness-m1-check",
+          "title": "Pandemic and Outbreak Preparedness in Adult Social Care (including COVID-19): Module 1 \u2014 Why pandemic preparedness matte",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "pandemic-preparedness-m2-check",
+          "title": "Pandemic and Outbreak Preparedness in Adult Social Care (including COVID-19): Module 2 \u2014 Preparing: plans, supplies and ",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "pandemic-preparedness-m3-check",
+          "title": "Pandemic and Outbreak Preparedness in Adult Social Care (including COVID-19): Module 3 \u2014 Responding to an outbreak \u2014 kno",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "person-centred-care",
+      "title": "Person-Centred Care in Adult Social Care",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 45,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:42:44.904861",
+      "url": "http://lms.localhost:8000/lms/courses/person-centred-care",
+      "chapters": [
+        "Module 1 \u2014 What person-centred care means",
+        "Module 2 \u2014 Assessment, care planning and choice",
+        "Module 3 \u2014 Delivering and reviewing person-centred care"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "person-centred-care-final",
+          "title": "Person-Centred Care in Adult Social Care: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "person-centred-care-m1-check",
+          "title": "Person-Centred Care in Adult Social Care: Module 1 \u2014 What person-centred care means \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "person-centred-care-m2-check",
+          "title": "Person-Centred Care in Adult Social Care: Module 2 \u2014 Assessment, care planning and choice \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "person-centred-care-m3-check",
+          "title": "Person-Centred Care in Adult Social Care: Module 3 \u2014 Delivering and reviewing person-centred care \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "records-and-reporting",
+      "title": "Care Records and Reporting",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 40,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:43:02.429281",
+      "url": "http://lms.localhost:8000/lms/courses/records-and-reporting",
+      "chapters": [
+        "Module 1 \u2014 Why care records matter",
+        "Module 2 \u2014 Writing good records",
+        "Module 3 \u2014 Electronic records, sharing and reporting"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "records-and-reporting-final",
+          "title": "Care Records and Reporting: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "records-and-reporting-m1-check",
+          "title": "Care Records and Reporting: Module 1 \u2014 Why care records matter \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "records-and-reporting-m2-check",
+          "title": "Care Records and Reporting: Module 2 \u2014 Writing good records \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "records-and-reporting-m3-check",
+          "title": "Care Records and Reporting: Module 3 \u2014 Electronic records, sharing and reporting \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "safeguarding-adults",
+      "title": "Safeguarding Adults at Risk",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 55,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:43:11.058047",
+      "url": "http://lms.localhost:8000/lms/courses/safeguarding-adults",
+      "chapters": [
+        "Module 1 \u2014 Adult safeguarding and the law",
+        "Module 2 \u2014 Recognising and responding",
+        "Module 3 \u2014 Safeguarding enquiries, plans and escalation"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "safeguarding-adults-final",
+          "title": "Safeguarding Adults at Risk: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "safeguarding-adults-m1-check",
+          "title": "Safeguarding Adults at Risk: Module 1 \u2014 Adult safeguarding and the law \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "safeguarding-adults-m2-check",
+          "title": "Safeguarding Adults at Risk: Module 2 \u2014 Recognising and responding \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "safeguarding-adults-m3-check",
+          "title": "Safeguarding Adults at Risk: Module 3 \u2014 Safeguarding enquiries, plans and escalation \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    },
+    {
+      "slug": "safeguarding-children",
+      "title": "Safeguarding Children and Young People",
+      "status": "Approved",
+      "published": 1,
+      "enable_certification": 0,
+      "category": "Health & Social Care",
+      "estimated_minutes": 55,
+      "published_on": "2026-12-18",
+      "creation": "2026-12-18 16:43:19.528492",
+      "url": "http://lms.localhost:8000/lms/courses/safeguarding-children",
+      "chapters": [
+        "Module 1 \u2014 The child safeguarding framework",
+        "Module 2 \u2014 Recognising and responding",
+        "Module 3 \u2014 Referral, working together and escalation"
+      ],
+      "chapter_count": 3,
+      "lesson_count": 8,
+      "reading_lessons": 3,
+      "check_lessons": 3,
+      "reference_lessons": 1,
+      "final_lessons": 1,
+      "checklist_lessons": 0,
+      "quiz_count": 4,
+      "knowledge_check_count": 3,
+      "final_count": 1,
+      "check_questions": 9,
+      "final_questions": 10,
+      "total_quiz_questions": 19,
+      "passing_percentages": [
+        80
+      ],
+      "max_attempts_values": [
+        3
+      ],
+      "shuffle_all": true,
+      "quizzes": [
+        {
+          "name": "safeguarding-children-final",
+          "title": "Safeguarding Children and Young People: final assessment",
+          "kind": "final",
+          "questions": 10,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "safeguarding-children-m1-check",
+          "title": "Safeguarding Children and Young People: Module 1 \u2014 The child safeguarding framework \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "safeguarding-children-m2-check",
+          "title": "Safeguarding Children and Young People: Module 2 \u2014 Recognising and responding \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        },
+        {
+          "name": "safeguarding-children-m3-check",
+          "title": "Safeguarding Children and Young People: Module 3 \u2014 Referral, working together and escalation \u2014 knowledge check",
+          "kind": "knowledge_check",
+          "questions": 3,
+          "passing_percentage": 80,
+          "max_attempts": 3,
+          "shuffle_questions": 1,
+          "show_answers": 1,
+          "show_submission_history": 1
+        }
+      ]
+    }
+  ],
+  "qa_users": [
+    {
+      "id": "pieth2t1ej",
+      "email": "qa.course.tester@example.com",
+      "enabled": 1,
+      "roles": [
+        "LMS Student"
+      ]
+    },
+    {
+      "id": "q9ddvasqem",
+      "email": "qa.course.unenrolled@example.com",
+      "enabled": 1,
+      "roles": [
+        "LMS Student"
+      ]
+    }
+  ]
+}

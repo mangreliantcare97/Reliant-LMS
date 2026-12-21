@@ -1,0 +1,18 @@
+{
+  "total": 102,
+  "ok": 100,
+  "not_ok": [
+    {
+      "url": "https://www.equalityhumanrights.com/guidance/public-sector/public-sector-equality-duty-psed",
+      "status": 403,
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "url": "https://www.equalityhumanrights.com/our-work/inquiries-and-investigations/adult-social-care-inquiry/equality-and-human-rights-social",
+      "status": 403,
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ]
+}

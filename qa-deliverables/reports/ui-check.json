@@ -1,0 +1,108 @@
+[
+  {
+    "name": "desktop",
+    "viewport": {
+      "width": 1366,
+      "height": 900
+    },
+    "pages": [
+      {
+        "label": "course",
+        "url": "http://lms.localhost:8000/lms/courses/care-induction",
+        "screenshot": "qa-deliverables/reports/screenshots/care-induction-course-desktop.png",
+        "overflowX": false,
+        "metrics": {
+          "title": "Induction to Health and Social Care (UK)",
+          "h1": "Induction to Health and Social Care (UK)",
+          "bodyText": "Skip to main content\nLearning\nQa Course Tester\nHome\nSearch\nCtrl\nK\nNotifications\n34\nCourses\nBatches\nGrades\nCertifications\nStatistics\nFill in your profile\n\nA photo, a headline and a short bio help people know you.\n\n0 of 3\nFinish my profile\nCollapse\nCourses\n/\nInduction to Health and Social Care (UK)\nPu",
+          "scrollWidth": 1366,
+          "innerWidth": 1366,
+          "hasQuiz": false
+        }
+      },
+      {
+        "label": "lesson",
+        "url": "http://lms.localhost:8000/lms/courses/care-induction/learn/1-1",
+        "screenshot": "qa-deliverables/reports/screenshots/care-induction-lesson-desktop.png",
+        "overflowX": false,
+        "metrics": {
+          "title": "Starting safely: purpose, people and responsibilities",
+          "h1": "Starting safely: purpose, people and responsibilities",
+          "bodyText": "Skip to main content\nLearning\nQa Course Tester\nHome\nSearch\nCtrl\nK\nNotifications\n34\nCourses\nBatches\nGrades\nCertifications\nStatistics\nFill in your profile\nExpand\nCourses\n/\nInduction to Health and Social Care (UK)\n/\nStarting safely: purpose, people and responsibilities\nReading\n·\nLesson 1 of 8\nStarting ",
+          "scrollWidth": 1366,
+          "innerWidth": 1366,
+          "hasQuiz": false
+        }
+      },
+      {
+        "label": "knowledge-check",
+        "url": "http://lms.localhost:8000/lms/courses/care-induction/learn/1-2",
+        "screenshot": "qa-deliverables/reports/screenshots/care-induction-knowledge-check-desktop.png",
+        "overflowX": false,
+        "metrics": {
+          "title": "Knowledge check: Module 1 — Why induction matters",
+          "h1": "Knowledge check: Module 1 — Why induction matters",
+          "bodyText": "Skip to main content\nLearning\nQa Course Tester\nHome\nSearch\nCtrl\nK\nNotifications\n34\nCourses\nBatches\nGrades\nCertifications\nStatistics\nFill in your profile\nExpand\nCourses\n/\nInduction to Health and Social Care (UK)\n/\nKnowledge check: Module 1 — Why induction matters\nQuiz\n·\nLesson 2 of 8\nKnowledge check:",
+          "scrollWidth": 1366,
+          "innerWidth": 1366,
+          "hasQuiz": true
+        }
+      }
+    ],
+    "urlAfterLogin": "http://lms.localhost:8000/lms/",
+    "consoleErrors": []
+  },
+  {
+    "name": "mobile",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "pages": [
+      {
+        "label": "course",
+        "url": "http://lms.localhost:8000/lms/courses/care-induction",
+        "screenshot": "qa-deliverables/reports/screenshots/care-induction-course-mobile.png",
+        "overflowX": false,
+        "metrics": {
+          "title": "Induction to Health and Social Care (UK)",
+          "h1": "Induction to Health and Social Care (UK)",
+          "bodyText": "Skip to main content\nInduction to Health and Social Care (UK)\nInduction to Health and Social Care (UK)\nHealth & Social Care\n1 students\nA\nAdministrator\ninduction\nhealth and social care\nEngland\nnon-accredited\n\nA plain-English induction for new health and social care workers: values, legal duties, loca",
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "hasQuiz": false
+        }
+      },
+      {
+        "label": "lesson",
+        "url": "http://lms.localhost:8000/lms/courses/care-induction/learn/1-1",
+        "screenshot": "qa-deliverables/reports/screenshots/care-induction-lesson-mobile.png",
+        "overflowX": false,
+        "metrics": {
+          "title": "Starting safely: purpose, people and responsibilities",
+          "h1": "Starting safely: purpose, people and responsibilities",
+          "bodyText": "Skip to main content\nStarting safely: purpose, people and responsibilities\n1 / 8\nReading\nStarting safely: purpose, people and responsibilities\nLesson complete\nStarting safely: purpose, people and responsibilities\nWhy induction exists\n\nInduction is the planned support that helps a new worker move fro",
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "hasQuiz": false
+        }
+      },
+      {
+        "label": "knowledge-check",
+        "url": "http://lms.localhost:8000/lms/courses/care-induction/learn/1-2",
+        "screenshot": "qa-deliverables/reports/screenshots/care-induction-knowledge-check-mobile.png",
+        "overflowX": false,
+        "metrics": {
+          "title": "Knowledge check: Module 1 — Why induction matters",
+          "h1": "Knowledge check: Module 1 — Why induction matters",
+          "bodyText": "Skip to main content\nKnowledge check: Module 1 — Why induction matters\n2 / 8\nQuiz\nKnowledge check: Module 1 — Why induction matters\nLesson complete\nKnowledge check: Module 1 — Why induction matters\n\nAnswer the 3 questions below to check your understanding of Module 1 — Why induction matters. You nee",
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "hasQuiz": true
+        }
+      }
+    ],
+    "urlAfterLogin": "http://lms.localhost:8000/lms/",
+    "consoleErrors": []
+  }
+]

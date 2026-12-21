@@ -1,0 +1,456 @@
+Apps in this namespace:
+frappe, payments, lms
+
+In [1]:    ...:    ...:    ...:    ...:    ...:    ...:    ...: Out[1]: 'Remove every training course from lms-qa and its dependent records.\n\nRun inside the lms-qa frappe container:\n  bench --site lms.localhost console < /tmp/delete_courses.py\n\nOnly course-related records are touched. Users, settings, categories,\nnon-course batches and unrelated files are left alone.\n'
+
+In [2]: 
+In [3]: 
+In [3]: 
+In [4]: 
+In [5]: 
+In [5]: 
+In [6]: 
+In [7]: 
+In [7]: 
+In [8]: 
+In [9]:    ...:    ...:    ...: 
+In [10]:     ...:     ...: 
+In [11]: 
+In [12]:     ...:     ...:     ...:     ...: 
+In [13]: 
+In [14]: 
+In [14]:     ...:     ...:     ...:     ...:     ...:     ...:     ...: 
+In [15]: 
+In [15]:     ...:     ...:     ...:     ...: [31m---------------------------------------------------------------------------[39m
+[31mLinkExistsError[39m                           Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[15][39m[32m, line 3[39m
+[32m      1[39m [38;5;28;01mfor[39;00m course [38;5;129;01min[39;00m courses:
+[32m      2[39m     [38;5;28;01mif[39;00m frappe.db.exists([33m"[39m[33mLMS Course[39m[33m"[39m, course):
+[32m----> [39m[32m3[39m         [30;43mdelete_course[39;49m[30;43m([39;49m[30;43mcourse[39;49m[30;43m)[39;49m
+[32m      4[39m         report[[33m"[39m[33mdeleted[39m[33m"[39m].setdefault([33m"[39m[33mcourses[39m[33m"[39m, []).append(course)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/typing_validations.py:57[39m, in [36mvalidate_argument_types.<locals>.wrapper[39m[34m(*args, **kwargs)[39m
+[32m     54[39m [38;5;28;01mif[39;00m apply_condition [38;5;129;01mis[39;00m [38;5;28;01mNone[39;00m [38;5;129;01mor[39;00m apply_condition():
+[32m     55[39m 	args, kwargs = transform_parameter_types(func, args, kwargs, force_types)
+[32m---> [39m[32m57[39m [38;5;28;01mreturn[39;00m [30;43mfunc[39;49m[30;43m([39;49m[30;43m*[39;49m[30;43margs[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mkwargs[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/lms/lms/lms/api.py:2269[39m, in [36mdelete_course[39m[34m(course)[39m
+[32m   2267[39m 	frappe.throw(_([33m"[39m[33mYou do not have permission to delete this course.[39m[33m"[39m), frappe.PermissionError)
+[32m   2268[39m _require_existing([33m"[39m[33mLMS Course[39m[33m"[39m, course)
+[32m-> [39m[32m2269[39m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mLMS Course[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mcourse[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/__init__.py:959[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    948[39m [38;5;250m[39m[33;03m"""Delete a document. Calls `frappe.model.delete_doc.delete_doc`.[39;00m
+[32m    949[39m 
+[32m    950[39m [33;03m:param doctype: DocType of document to be delete.[39;00m
+[32m   (...)[39m[32m    955[39m [33;03m:param ignore_permissions: Ignore user permissions.[39;00m
+[32m    956[39m [33;03m:param delete_permanently: Do not create a Deleted Document for the document."""[39;00m
+[32m    957[39m [38;5;28;01mimport[39;00m[38;5;250m [39m[34;01mfrappe[39;00m[34;01m.[39;00m[34;01mmodel[39;00m[34;01m.[39;00m[34;01mdelete_doc[39;00m
+[32m--> [39m[32m959[39m [38;5;28;01mreturn[39;00m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mmodel[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m([39;49m
+[32m    960[39m [30;43m	[39;49m[30;43mdoctype[39;49m[30;43m,[39;49m
+[32m    961[39m [30;43m	[39;49m[30;43mname[39;49m[30;43m,[39;49m
+[32m    962[39m [30;43m	[39;49m[30;43mforce[39;49m[30;43m,[39;49m
+[32m    963[39m [30;43m	[39;49m[30;43mignore_doctypes[39;49m[30;43m,[39;49m
+[32m    964[39m [30;43m	[39;49m[30;43mfor_reload[39;49m[30;43m,[39;49m
+[32m    965[39m [30;43m	[39;49m[30;43mignore_permissions[39;49m[30;43m,[39;49m
+[32m    966[39m [30;43m	[39;49m[30;43mflags[39;49m[30;43m,[39;49m
+[32m    967[39m [30;43m	[39;49m[30;43mignore_on_trash[39;49m[30;43m,[39;49m
+[32m    968[39m [30;43m	[39;49m[30;43mignore_missing[39;49m[30;43m,[39;49m
+[32m    969[39m [30;43m	[39;49m[30;43mdelete_permanently[39;49m[30;43m,[39;49m
+[32m    970[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:203[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    198[39m 				frappe.throw(
+[32m    199[39m 					_([33m"[39m[33mYou can disable this [39m[38;5;132;01m{0}[39;00m[33m instead of deleting it.[39m[33m"[39m).format(_(doctype)),
+[32m    200[39m 					frappe.LinkExistsError,
+[32m    201[39m 				)
+[32m    202[39m 			[38;5;28;01melse[39;00m:
+[32m--> [39m[32m203[39m 				[38;5;28;01mraise[39;00m e
+[32m    205[39m update_naming_series(doc)
+[32m    206[39m delete_from_table(doctype, name, ignore_doctypes, doc)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:194[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    192[39m [38;5;28;01mif[39;00m [38;5;129;01mnot[39;00m force:
+[32m    193[39m 	[38;5;28;01mtry[39;00m:
+[32m--> [39m[32m194[39m 		[30;43mcheck_if_doc_is_linked[39;49m[30;43m([39;49m[30;43mdoc[39;49m[30;43m)[39;49m
+[32m    195[39m 		check_if_doc_is_dynamically_linked(doc)
+[32m    196[39m 	[38;5;28;01mexcept[39;00m frappe.LinkExistsError [38;5;28;01mas[39;00m e:
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:427[39m, in [36mcheck_if_doc_is_linked[39m[34m(doc, method)[39m
+[32m    425[39m [38;5;28;01mif[39;00m links:
+[32m    426[39m 	link = links[[32m0[39m]
+[32m--> [39m[32m427[39m 	[30;43mraise_link_exists_exception[39;49m[30;43m([39;49m[30;43mdoc[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mreference_doctype[39;49m[30;43m"[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mreference_docname[39;49m[30;43m"[39;49m[30;43m][39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:542[39m, in [36mraise_link_exists_exception[39m[34m(doc, reference_doctype, reference_docname, row)[39m
+[32m    540[39m exception = frappe.LinkExistsError()
+[32m    541[39m exception.linked_with = [33mf[39m[33m"[39m[38;5;132;01m{[39;00m_(reference_doctype)[38;5;132;01m}[39;00m[33m [39m[38;5;132;01m{[39;00mreference_link[38;5;132;01m}[39;00m[33m [39m[38;5;132;01m{[39;00mrow[38;5;132;01m}[39;00m[33m"[39m
+[32m--> [39m[32m542[39m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mthrow[39;49m[30;43m([39;49m
+[32m    543[39m [30;43m	[39;49m[30;43m_[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mCannot delete or cancel because [39;49m[30;43;01m{0}[39;49;00m[30;43m [39;49m[30;43;01m{1}[39;49;00m[30;43m is linked with [39;49m[30;43;01m{2}[39;49;00m[30;43m [39;49m[30;43;01m{3}[39;49;00m[30;43m [39;49m[30;43;01m{4}[39;49;00m[30;43m"[39;49m[30;43m)[39;49m[30;43m.[39;49m[30;43mformat[39;49m[30;43m([39;49m
+[32m    544[39m [30;43m		[39;49m[30;43m_[39;49m[30;43m([39;49m[30;43mdoc[39;49m[30;43m.[39;49m[30;43mdoctype[39;49m[30;43m)[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mdoc_link[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m_[39;49m[30;43m([39;49m[30;43mreference_doctype[39;49m[30;43m)[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mreference_link[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mrow[39;49m
+[32m    545[39m [30;43m	[39;49m[30;43m)[39;49m[30;43m,[39;49m
+[32m    546[39m [30;43m	[39;49m[30;43mexception[39;49m[30;43m,[39;49m
+[32m    547[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:160[39m, in [36mthrow[39m[34m(msg, exc, title, is_minimizable, wide, as_list, primary_action, allow_dangerous_html)[39m
+[32m    139[39m [38;5;28;01mdef[39;00m[38;5;250m [39m[34mthrow[39m(
+[32m    140[39m 	msg: [38;5;28mstr[39m | Sequence[[38;5;28mstr[39m],
+[32m    141[39m 	exc: [38;5;28mtype[39m[[38;5;167;01mException[39;00m] | [38;5;167;01mException[39;00m = frappe.ValidationError,
+[32m   (...)[39m[32m    148[39m 	allow_dangerous_html=[38;5;28;01mFalse[39;00m,
+[32m    149[39m ) -> NoReturn:
+[32m    150[39m [38;5;250m	[39m[33;03m"""Throw execption and show message (`msgprint`).[39;00m
+[32m    151[39m 
+[32m    152[39m [33;03m	:param msg: Message.[39;00m
+[32m   (...)[39m[32m    158[39m [33;03m	:param primary_action: [optional] Bind a primary server/client side action.[39;00m
+[32m    159[39m [33;03m	"""[39;00m
+[32m--> [39m[32m160[39m 	[30;43mmsgprint[39;49m[30;43m([39;49m
+[32m    161[39m [30;43m		[39;49m[30;43mmsg[39;49m[30;43m,[39;49m
+[32m    162[39m [30;43m		[39;49m[30;43mraise_exception[39;49m[30;43m=[39;49m[30;43mexc[39;49m[30;43m,[39;49m
+[32m    163[39m [30;43m		[39;49m[30;43mtitle[39;49m[30;43m=[39;49m[30;43mtitle[39;49m[30;43m,[39;49m
+[32m    164[39m [30;43m		[39;49m[30;43mindicator[39;49m[30;43m=[39;49m[30;43m"[39;49m[30;43mred[39;49m[30;43m"[39;49m[30;43m,[39;49m
+[32m    165[39m [30;43m		[39;49m[30;43mis_minimizable[39;49m[30;43m=[39;49m[30;43mis_minimizable[39;49m[30;43m,[39;49m
+[32m    166[39m [30;43m		[39;49m[30;43mwide[39;49m[30;43m=[39;49m[30;43mwide[39;49m[30;43m,[39;49m
+[32m    167[39m [30;43m		[39;49m[30;43mas_list[39;49m[30;43m=[39;49m[30;43mas_list[39;49m[30;43m,[39;49m
+[32m    168[39m [30;43m		[39;49m[30;43mprimary_action[39;49m[30;43m=[39;49m[30;43mprimary_action[39;49m[30;43m,[39;49m
+[32m    169[39m [30;43m		[39;49m[30;43mallow_dangerous_html[39;49m[30;43m=[39;49m[30;43mallow_dangerous_html[39;49m[30;43m,[39;49m
+[32m    170[39m [30;43m	[39;49m[30;43m)[39;49m
+[32m    171[39m 	[38;5;28;01mraise[39;00m [38;5;167;01mAssertionError[39;00m([33m"[39m[33munreachable[39m[33m"[39m)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:119[39m, in [36mmsgprint[39m[34m(msg, title, raise_exception, as_table, as_list, indicator, alert, primary_action, is_minimizable, wide, realtime, allow_dangerous_html)[39m
+[32m    117[39m [38;5;28;01melse[39;00m:
+[32m    118[39m 	frappe.message_log.append(out)
+[32m--> [39m[32m119[39m [30;43m_raise_exception[39;49m[30;43m([39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:59[39m, in [36mmsgprint.<locals>._raise_exception[39m[34m()[39m
+[32m     57[39m [38;5;28;01mif[39;00m out.__frappe_exc_id:
+[32m     58[39m 	exc.__frappe_exc_id = out.__frappe_exc_id
+[32m---> [39m[32m59[39m [38;5;28;01mraise[39;00m exc
+
+[31mLinkExistsError[39m: Cannot delete or cancel because LMS Course <a href="http://lms.localhost/desk/lms-course/spot-a-phishing-email">spot-a-phishing-email</a> is linked with LMS Quiz <a href="http://lms.localhost/desk/lms-quiz/phishing-check">phishing-check</a> 
+
+In [16]:     ...:     ...:     ...:     ...: 
+In [17]:     ...:     ...:     ...:     ...: [31m---------------------------------------------------------------------------[39m
+[31mLinkExistsError[39m                           Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[17][39m[32m, line 3[39m
+[32m      1[39m [38;5;28;01mfor[39;00m quiz [38;5;129;01min[39;00m quizzes:
+[32m      2[39m     [38;5;28;01mif[39;00m frappe.db.exists([33m"[39m[33mLMS Quiz[39m[33m"[39m, quiz):
+[32m----> [39m[32m3[39m         [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mLMS Quiz[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mquiz[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mignore_permissions[39;49m[30;43m=[39;49m[30;43;01mTrue[39;49;00m[30;43m)[39;49m
+[32m      4[39m         report[[33m"[39m[33mdeleted[39m[33m"[39m].setdefault([33m"[39m[33mquizzes[39m[33m"[39m, []).append(quiz)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/__init__.py:959[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    948[39m [38;5;250m[39m[33;03m"""Delete a document. Calls `frappe.model.delete_doc.delete_doc`.[39;00m
+[32m    949[39m 
+[32m    950[39m [33;03m:param doctype: DocType of document to be delete.[39;00m
+[32m   (...)[39m[32m    955[39m [33;03m:param ignore_permissions: Ignore user permissions.[39;00m
+[32m    956[39m [33;03m:param delete_permanently: Do not create a Deleted Document for the document."""[39;00m
+[32m    957[39m [38;5;28;01mimport[39;00m[38;5;250m [39m[34;01mfrappe[39;00m[34;01m.[39;00m[34;01mmodel[39;00m[34;01m.[39;00m[34;01mdelete_doc[39;00m
+[32m--> [39m[32m959[39m [38;5;28;01mreturn[39;00m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mmodel[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m([39;49m
+[32m    960[39m [30;43m	[39;49m[30;43mdoctype[39;49m[30;43m,[39;49m
+[32m    961[39m [30;43m	[39;49m[30;43mname[39;49m[30;43m,[39;49m
+[32m    962[39m [30;43m	[39;49m[30;43mforce[39;49m[30;43m,[39;49m
+[32m    963[39m [30;43m	[39;49m[30;43mignore_doctypes[39;49m[30;43m,[39;49m
+[32m    964[39m [30;43m	[39;49m[30;43mfor_reload[39;49m[30;43m,[39;49m
+[32m    965[39m [30;43m	[39;49m[30;43mignore_permissions[39;49m[30;43m,[39;49m
+[32m    966[39m [30;43m	[39;49m[30;43mflags[39;49m[30;43m,[39;49m
+[32m    967[39m [30;43m	[39;49m[30;43mignore_on_trash[39;49m[30;43m,[39;49m
+[32m    968[39m [30;43m	[39;49m[30;43mignore_missing[39;49m[30;43m,[39;49m
+[32m    969[39m [30;43m	[39;49m[30;43mdelete_permanently[39;49m[30;43m,[39;49m
+[32m    970[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:203[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    198[39m 				frappe.throw(
+[32m    199[39m 					_([33m"[39m[33mYou can disable this [39m[38;5;132;01m{0}[39;00m[33m instead of deleting it.[39m[33m"[39m).format(_(doctype)),
+[32m    200[39m 					frappe.LinkExistsError,
+[32m    201[39m 				)
+[32m    202[39m 			[38;5;28;01melse[39;00m:
+[32m--> [39m[32m203[39m 				[38;5;28;01mraise[39;00m e
+[32m    205[39m update_naming_series(doc)
+[32m    206[39m delete_from_table(doctype, name, ignore_doctypes, doc)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:195[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    193[39m [38;5;28;01mtry[39;00m:
+[32m    194[39m 	check_if_doc_is_linked(doc)
+[32m--> [39m[32m195[39m 	[30;43mcheck_if_doc_is_dynamically_linked[39;49m[30;43m([39;49m[30;43mdoc[39;49m[30;43m)[39;49m
+[32m    196[39m [38;5;28;01mexcept[39;00m frappe.LinkExistsError [38;5;28;01mas[39;00m e:
+[32m    197[39m 	[38;5;28;01mif[39;00m doc.meta.has_field([33m"[39m[33menabled[39m[33m"[39m) [38;5;129;01mor[39;00m doc.meta.has_field([33m"[39m[33mdisabled[39m[33m"[39m):
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:527[39m, in [36mcheck_if_doc_is_dynamically_linked[39m[34m(doc, method)[39m
+[32m    525[39m [38;5;28;01mif[39;00m links:
+[32m    526[39m 	link = links[[32m0[39m]
+[32m--> [39m[32m527[39m 	[30;43mraise_link_exists_exception[39;49m[30;43m([39;49m
+[32m    528[39m [30;43m		[39;49m[30;43mdoc[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mreference_doctype[39;49m[30;43m"[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mreference_docname[39;49m[30;43m"[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mat_position[39;49m[30;43m"[39;49m[30;43m][39;49m
+[32m    529[39m [30;43m	[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:542[39m, in [36mraise_link_exists_exception[39m[34m(doc, reference_doctype, reference_docname, row)[39m
+[32m    540[39m exception = frappe.LinkExistsError()
+[32m    541[39m exception.linked_with = [33mf[39m[33m"[39m[38;5;132;01m{[39;00m_(reference_doctype)[38;5;132;01m}[39;00m[33m [39m[38;5;132;01m{[39;00mreference_link[38;5;132;01m}[39;00m[33m [39m[38;5;132;01m{[39;00mrow[38;5;132;01m}[39;00m[33m"[39m
+[32m--> [39m[32m542[39m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mthrow[39;49m[30;43m([39;49m
+[32m    543[39m [30;43m	[39;49m[30;43m_[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mCannot delete or cancel because [39;49m[30;43;01m{0}[39;49;00m[30;43m [39;49m[30;43;01m{1}[39;49;00m[30;43m is linked with [39;49m[30;43;01m{2}[39;49;00m[30;43m [39;49m[30;43;01m{3}[39;49;00m[30;43m [39;49m[30;43;01m{4}[39;49;00m[30;43m"[39;49m[30;43m)[39;49m[30;43m.[39;49m[30;43mformat[39;49m[30;43m([39;49m
+[32m    544[39m [30;43m		[39;49m[30;43m_[39;49m[30;43m([39;49m[30;43mdoc[39;49m[30;43m.[39;49m[30;43mdoctype[39;49m[30;43m)[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mdoc_link[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m_[39;49m[30;43m([39;49m[30;43mreference_doctype[39;49m[30;43m)[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mreference_link[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mrow[39;49m
+[32m    545[39m [30;43m	[39;49m[30;43m)[39;49m[30;43m,[39;49m
+[32m    546[39m [30;43m	[39;49m[30;43mexception[39;49m[30;43m,[39;49m
+[32m    547[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:160[39m, in [36mthrow[39m[34m(msg, exc, title, is_minimizable, wide, as_list, primary_action, allow_dangerous_html)[39m
+[32m    139[39m [38;5;28;01mdef[39;00m[38;5;250m [39m[34mthrow[39m(
+[32m    140[39m 	msg: [38;5;28mstr[39m | Sequence[[38;5;28mstr[39m],
+[32m    141[39m 	exc: [38;5;28mtype[39m[[38;5;167;01mException[39;00m] | [38;5;167;01mException[39;00m = frappe.ValidationError,
+[32m   (...)[39m[32m    148[39m 	allow_dangerous_html=[38;5;28;01mFalse[39;00m,
+[32m    149[39m ) -> NoReturn:
+[32m    150[39m [38;5;250m	[39m[33;03m"""Throw execption and show message (`msgprint`).[39;00m
+[32m    151[39m 
+[32m    152[39m [33;03m	:param msg: Message.[39;00m
+[32m   (...)[39m[32m    158[39m [33;03m	:param primary_action: [optional] Bind a primary server/client side action.[39;00m
+[32m    159[39m [33;03m	"""[39;00m
+[32m--> [39m[32m160[39m 	[30;43mmsgprint[39;49m[30;43m([39;49m
+[32m    161[39m [30;43m		[39;49m[30;43mmsg[39;49m[30;43m,[39;49m
+[32m    162[39m [30;43m		[39;49m[30;43mraise_exception[39;49m[30;43m=[39;49m[30;43mexc[39;49m[30;43m,[39;49m
+[32m    163[39m [30;43m		[39;49m[30;43mtitle[39;49m[30;43m=[39;49m[30;43mtitle[39;49m[30;43m,[39;49m
+[32m    164[39m [30;43m		[39;49m[30;43mindicator[39;49m[30;43m=[39;49m[30;43m"[39;49m[30;43mred[39;49m[30;43m"[39;49m[30;43m,[39;49m
+[32m    165[39m [30;43m		[39;49m[30;43mis_minimizable[39;49m[30;43m=[39;49m[30;43mis_minimizable[39;49m[30;43m,[39;49m
+[32m    166[39m [30;43m		[39;49m[30;43mwide[39;49m[30;43m=[39;49m[30;43mwide[39;49m[30;43m,[39;49m
+[32m    167[39m [30;43m		[39;49m[30;43mas_list[39;49m[30;43m=[39;49m[30;43mas_list[39;49m[30;43m,[39;49m
+[32m    168[39m [30;43m		[39;49m[30;43mprimary_action[39;49m[30;43m=[39;49m[30;43mprimary_action[39;49m[30;43m,[39;49m
+[32m    169[39m [30;43m		[39;49m[30;43mallow_dangerous_html[39;49m[30;43m=[39;49m[30;43mallow_dangerous_html[39;49m[30;43m,[39;49m
+[32m    170[39m [30;43m	[39;49m[30;43m)[39;49m
+[32m    171[39m 	[38;5;28;01mraise[39;00m [38;5;167;01mAssertionError[39;00m([33m"[39m[33munreachable[39m[33m"[39m)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:119[39m, in [36mmsgprint[39m[34m(msg, title, raise_exception, as_table, as_list, indicator, alert, primary_action, is_minimizable, wide, realtime, allow_dangerous_html)[39m
+[32m    117[39m [38;5;28;01melse[39;00m:
+[32m    118[39m 	frappe.message_log.append(out)
+[32m--> [39m[32m119[39m [30;43m_raise_exception[39;49m[30;43m([39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:59[39m, in [36mmsgprint.<locals>._raise_exception[39m[34m()[39m
+[32m     57[39m [38;5;28;01mif[39;00m out.__frappe_exc_id:
+[32m     58[39m 	exc.__frappe_exc_id = out.__frappe_exc_id
+[32m---> [39m[32m59[39m [38;5;28;01mraise[39;00m exc
+
+[31mLinkExistsError[39m: Cannot delete or cancel because LMS Quiz <a href="http://lms.localhost/desk/lms-quiz/ipc-knowledge-check">ipc-knowledge-check</a> is linked with LMS Batch <a href="http://lms.localhost/desk/lms-batch/uk-care-induction-cohort">uk-care-induction-cohort</a> at Row: 2
+
+In [18]:     ...:     ...:     ...:     ...:     ...:     ...:     ...: 
+In [19]:     ...:     ...:     ...:     ...:     ...:     ...:     ...: [31m---------------------------------------------------------------------------[39m
+[31mLinkExistsError[39m                           Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[19][39m[32m, line 6[39m
+[32m      4[39m [38;5;28;01mfor[39;00m sub [38;5;129;01min[39;00m frappe.get_all([33m"[39m[33mLMS Assignment Submission[39m[33m"[39m, filters={[33m"[39m[33massignment[39m[33m"[39m: assignment}, pluck=[33m"[39m[33mname[39m[33m"[39m):
+[32m      5[39m     frappe.delete_doc([33m"[39m[33mLMS Assignment Submission[39m[33m"[39m, sub, ignore_permissions=[38;5;28;01mTrue[39;00m)
+[32m----> [39m[32m6[39m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mLMS Assignment[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43massignment[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mignore_permissions[39;49m[30;43m=[39;49m[30;43;01mTrue[39;49;00m[30;43m)[39;49m
+[32m      7[39m report[[33m"[39m[33mdeleted[39m[33m"[39m].setdefault([33m"[39m[33massignments[39m[33m"[39m, []).append(assignment)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/__init__.py:959[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    948[39m [38;5;250m[39m[33;03m"""Delete a document. Calls `frappe.model.delete_doc.delete_doc`.[39;00m
+[32m    949[39m 
+[32m    950[39m [33;03m:param doctype: DocType of document to be delete.[39;00m
+[32m   (...)[39m[32m    955[39m [33;03m:param ignore_permissions: Ignore user permissions.[39;00m
+[32m    956[39m [33;03m:param delete_permanently: Do not create a Deleted Document for the document."""[39;00m
+[32m    957[39m [38;5;28;01mimport[39;00m[38;5;250m [39m[34;01mfrappe[39;00m[34;01m.[39;00m[34;01mmodel[39;00m[34;01m.[39;00m[34;01mdelete_doc[39;00m
+[32m--> [39m[32m959[39m [38;5;28;01mreturn[39;00m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mmodel[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m.[39;49m[30;43mdelete_doc[39;49m[30;43m([39;49m
+[32m    960[39m [30;43m	[39;49m[30;43mdoctype[39;49m[30;43m,[39;49m
+[32m    961[39m [30;43m	[39;49m[30;43mname[39;49m[30;43m,[39;49m
+[32m    962[39m [30;43m	[39;49m[30;43mforce[39;49m[30;43m,[39;49m
+[32m    963[39m [30;43m	[39;49m[30;43mignore_doctypes[39;49m[30;43m,[39;49m
+[32m    964[39m [30;43m	[39;49m[30;43mfor_reload[39;49m[30;43m,[39;49m
+[32m    965[39m [30;43m	[39;49m[30;43mignore_permissions[39;49m[30;43m,[39;49m
+[32m    966[39m [30;43m	[39;49m[30;43mflags[39;49m[30;43m,[39;49m
+[32m    967[39m [30;43m	[39;49m[30;43mignore_on_trash[39;49m[30;43m,[39;49m
+[32m    968[39m [30;43m	[39;49m[30;43mignore_missing[39;49m[30;43m,[39;49m
+[32m    969[39m [30;43m	[39;49m[30;43mdelete_permanently[39;49m[30;43m,[39;49m
+[32m    970[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:203[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    198[39m 				frappe.throw(
+[32m    199[39m 					_([33m"[39m[33mYou can disable this [39m[38;5;132;01m{0}[39;00m[33m instead of deleting it.[39m[33m"[39m).format(_(doctype)),
+[32m    200[39m 					frappe.LinkExistsError,
+[32m    201[39m 				)
+[32m    202[39m 			[38;5;28;01melse[39;00m:
+[32m--> [39m[32m203[39m 				[38;5;28;01mraise[39;00m e
+[32m    205[39m update_naming_series(doc)
+[32m    206[39m delete_from_table(doctype, name, ignore_doctypes, doc)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:195[39m, in [36mdelete_doc[39m[34m(doctype, name, force, ignore_doctypes, for_reload, ignore_permissions, flags, ignore_on_trash, ignore_missing, delete_permanently)[39m
+[32m    193[39m [38;5;28;01mtry[39;00m:
+[32m    194[39m 	check_if_doc_is_linked(doc)
+[32m--> [39m[32m195[39m 	[30;43mcheck_if_doc_is_dynamically_linked[39;49m[30;43m([39;49m[30;43mdoc[39;49m[30;43m)[39;49m
+[32m    196[39m [38;5;28;01mexcept[39;00m frappe.LinkExistsError [38;5;28;01mas[39;00m e:
+[32m    197[39m 	[38;5;28;01mif[39;00m doc.meta.has_field([33m"[39m[33menabled[39m[33m"[39m) [38;5;129;01mor[39;00m doc.meta.has_field([33m"[39m[33mdisabled[39m[33m"[39m):
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:527[39m, in [36mcheck_if_doc_is_dynamically_linked[39m[34m(doc, method)[39m
+[32m    525[39m [38;5;28;01mif[39;00m links:
+[32m    526[39m 	link = links[[32m0[39m]
+[32m--> [39m[32m527[39m 	[30;43mraise_link_exists_exception[39;49m[30;43m([39;49m
+[32m    528[39m [30;43m		[39;49m[30;43mdoc[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mreference_doctype[39;49m[30;43m"[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mreference_docname[39;49m[30;43m"[39;49m[30;43m][39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mlink[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mat_position[39;49m[30;43m"[39;49m[30;43m][39;49m
+[32m    529[39m [30;43m	[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/model/delete_doc.py:542[39m, in [36mraise_link_exists_exception[39m[34m(doc, reference_doctype, reference_docname, row)[39m
+[32m    540[39m exception = frappe.LinkExistsError()
+[32m    541[39m exception.linked_with = [33mf[39m[33m"[39m[38;5;132;01m{[39;00m_(reference_doctype)[38;5;132;01m}[39;00m[33m [39m[38;5;132;01m{[39;00mreference_link[38;5;132;01m}[39;00m[33m [39m[38;5;132;01m{[39;00mrow[38;5;132;01m}[39;00m[33m"[39m
+[32m--> [39m[32m542[39m [30;43mfrappe[39;49m[30;43m.[39;49m[30;43mthrow[39;49m[30;43m([39;49m
+[32m    543[39m [30;43m	[39;49m[30;43m_[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mCannot delete or cancel because [39;49m[30;43;01m{0}[39;49;00m[30;43m [39;49m[30;43;01m{1}[39;49;00m[30;43m is linked with [39;49m[30;43;01m{2}[39;49;00m[30;43m [39;49m[30;43;01m{3}[39;49;00m[30;43m [39;49m[30;43;01m{4}[39;49;00m[30;43m"[39;49m[30;43m)[39;49m[30;43m.[39;49m[30;43mformat[39;49m[30;43m([39;49m
+[32m    544[39m [30;43m		[39;49m[30;43m_[39;49m[30;43m([39;49m[30;43mdoc[39;49m[30;43m.[39;49m[30;43mdoctype[39;49m[30;43m)[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mdoc_link[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m_[39;49m[30;43m([39;49m[30;43mreference_doctype[39;49m[30;43m)[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mreference_link[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mrow[39;49m
+[32m    545[39m [30;43m	[39;49m[30;43m)[39;49m[30;43m,[39;49m
+[32m    546[39m [30;43m	[39;49m[30;43mexception[39;49m[30;43m,[39;49m
+[32m    547[39m [30;43m[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:160[39m, in [36mthrow[39m[34m(msg, exc, title, is_minimizable, wide, as_list, primary_action, allow_dangerous_html)[39m
+[32m    139[39m [38;5;28;01mdef[39;00m[38;5;250m [39m[34mthrow[39m(
+[32m    140[39m 	msg: [38;5;28mstr[39m | Sequence[[38;5;28mstr[39m],
+[32m    141[39m 	exc: [38;5;28mtype[39m[[38;5;167;01mException[39;00m] | [38;5;167;01mException[39;00m = frappe.ValidationError,
+[32m   (...)[39m[32m    148[39m 	allow_dangerous_html=[38;5;28;01mFalse[39;00m,
+[32m    149[39m ) -> NoReturn:
+[32m    150[39m [38;5;250m	[39m[33;03m"""Throw execption and show message (`msgprint`).[39;00m
+[32m    151[39m 
+[32m    152[39m [33;03m	:param msg: Message.[39;00m
+[32m   (...)[39m[32m    158[39m [33;03m	:param primary_action: [optional] Bind a primary server/client side action.[39;00m
+[32m    159[39m [33;03m	"""[39;00m
+[32m--> [39m[32m160[39m 	[30;43mmsgprint[39;49m[30;43m([39;49m
+[32m    161[39m [30;43m		[39;49m[30;43mmsg[39;49m[30;43m,[39;49m
+[32m    162[39m [30;43m		[39;49m[30;43mraise_exception[39;49m[30;43m=[39;49m[30;43mexc[39;49m[30;43m,[39;49m
+[32m    163[39m [30;43m		[39;49m[30;43mtitle[39;49m[30;43m=[39;49m[30;43mtitle[39;49m[30;43m,[39;49m
+[32m    164[39m [30;43m		[39;49m[30;43mindicator[39;49m[30;43m=[39;49m[30;43m"[39;49m[30;43mred[39;49m[30;43m"[39;49m[30;43m,[39;49m
+[32m    165[39m [30;43m		[39;49m[30;43mis_minimizable[39;49m[30;43m=[39;49m[30;43mis_minimizable[39;49m[30;43m,[39;49m
+[32m    166[39m [30;43m		[39;49m[30;43mwide[39;49m[30;43m=[39;49m[30;43mwide[39;49m[30;43m,[39;49m
+[32m    167[39m [30;43m		[39;49m[30;43mas_list[39;49m[30;43m=[39;49m[30;43mas_list[39;49m[30;43m,[39;49m
+[32m    168[39m [30;43m		[39;49m[30;43mprimary_action[39;49m[30;43m=[39;49m[30;43mprimary_action[39;49m[30;43m,[39;49m
+[32m    169[39m [30;43m		[39;49m[30;43mallow_dangerous_html[39;49m[30;43m=[39;49m[30;43mallow_dangerous_html[39;49m[30;43m,[39;49m
+[32m    170[39m [30;43m	[39;49m[30;43m)[39;49m
+[32m    171[39m 	[38;5;28;01mraise[39;00m [38;5;167;01mAssertionError[39;00m([33m"[39m[33munreachable[39m[33m"[39m)
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:119[39m, in [36mmsgprint[39m[34m(msg, title, raise_exception, as_table, as_list, indicator, alert, primary_action, is_minimizable, wide, realtime, allow_dangerous_html)[39m
+[32m    117[39m [38;5;28;01melse[39;00m:
+[32m    118[39m 	frappe.message_log.append(out)
+[32m--> [39m[32m119[39m [30;43m_raise_exception[39;49m[30;43m([39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/frappe-bench/apps/frappe/frappe/utils/messages.py:59[39m, in [36mmsgprint.<locals>._raise_exception[39m[34m()[39m
+[32m     57[39m [38;5;28;01mif[39;00m out.__frappe_exc_id:
+[32m     58[39m 	exc.__frappe_exc_id = out.__frappe_exc_id
+[32m---> [39m[32m59[39m [38;5;28;01mraise[39;00m exc
+
+[31mLinkExistsError[39m: Cannot delete or cancel because LMS Assignment <a href="http://lms.localhost/desk/lms-assignment/safeguarding-incident-report">safeguarding-incident-report</a> is linked with LMS Batch <a href="http://lms.localhost/desk/lms-batch/uk-care-induction-cohort">uk-care-induction-cohort</a> at Row: 3
+
+In [20]:     ...:     ...:     ...:     ...: 
+In [21]:     ...:     ...:     ...:     ...: 
+In [22]: 
+In [23]: 
+In [23]: DELETE_REPORT={
+  "courses": [
+    "infection-prevention-control-ipc",
+    "moving-handling-health-safety-in-social-care",
+    "person-centred-dementia-care-communication",
+    "safe-administration-of-medication-in-care-settings",
+    "safeguarding-adults-whistleblowing-care-act-2014",
+    "spot-a-phishing-email"
+  ],
+  "deleted": {
+    "courses": [
+      "infection-prevention-control-ipc",
+      "moving-handling-health-safety-in-social-care",
+      "person-centred-dementia-care-communication",
+      "safe-administration-of-medication-in-care-settings",
+      "safeguarding-adults-whistleblowing-care-act-2014"
+    ],
+    "quiz_submissions": [
+      "3n5ei3he9i",
+      "osv4qfnspd",
+      "oss2e6kkgf",
+      "g15c0oanmk",
+      "g109a86j1o",
+      "h0cvdjouit",
+      "gl7ueuoqe0",
+      "8qnn0simu6",
+      "8qj6rcejkg"
+    ],
+    "quizzes": [
+      "dementia-care-knowledge-check"
+    ],
+    "questions": [
+      "QTS-2026-00052",
+      "QTS-2026-00053",
+      "QTS-2026-00054",
+      "QTS-2026-00055",
+      "QTS-2026-00056"
+    ],
+    "assignments": [
+      "dementia-care-communication-reflection"
+    ],
+    "batches": [
+      "security-awareness-cohort",
+      "uk-care-induction-cohort"
+    ]
+  },
+  "to_remove": {
+    "quizzes": [
+      "dementia-care-knowledge-check",
+      "ipc-knowledge-check",
+      "medication-safety-check",
+      "safeguarding-knowledge-check",
+      "phishing-check",
+      "moving-handling-knowledge-check"
+    ],
+    "questions": [
+      "QTS-2026-00005",
+      "QTS-2026-00006",
+      "QTS-2026-00007",
+      "QTS-2026-00008",
+      "QTS-2026-00009",
+      "QTS-2026-00010",
+      "QTS-2026-00011",
+      "QTS-2026-00012",
+      "QTS-2026-00013",
+      "QTS-2026-00014",
+      "QTS-2026-00015",
+      "QTS-2026-00016",
+      "QTS-2026-00019",
+      "QTS-2026-00020",
+      "QTS-2026-00021",
+      "QTS-2026-00022",
+      "QTS-2026-00023",
+      "QTS-2026-00030",
+      "QTS-2026-00031",
+      "QTS-2026-00032",
+      "QTS-2026-00033",
+      "QTS-2026-00034",
+      "QTS-2026-00041",
+      "QTS-2026-00042",
+      "QTS-2026-00043",
+      "QTS-2026-00044",
+      "QTS-2026-00045",
+      "QTS-2026-00052",
+      "QTS-2026-00053",
+      "QTS-2026-00054",
+      "QTS-2026-00055",
+      "QTS-2026-00056",
+      "QTS-2026-00063",
+      "QTS-2026-00064",
+      "QTS-2026-00065",
+      "QTS-2026-00066",
+      "QTS-2026-00067"
+    ],
+    "assignments": [
+      "dementia-care-communication-reflection",
+      "safeguarding-incident-report"
+    ],
+    "batches": [
+      "security-awareness-cohort",
+      "uk-care-induction-cohort"
+    ],
+    "files": [
+      "f36154b521",
+      "8ef579a3e5",
+      "e4b057c7ca",
+      "73b28a976a",
+      "7cc155659b"
+    ],
+    "quiz_submissions": [
+      "3n5ei3he9i",
+      "osv4qfnspd",
+      "oss2e6kkgf",
+      "g15c0oanmk",
+      "g109a86j1o",
+      "h0cvdjouit",
+      "gl7ueuoqe0",
+      "8qnn0simu6",
+      "8qj6rcejkg"
+    ]
+  }
+}
+
+In [24]:     ...:     ...: Do you really want to exit ([y]/n)? 
+
