@@ -46,6 +46,7 @@ def get_boot():
 			"csrf_token": frappe.sessions.get_csrf_token(),
 			"max_file_size": get_max_file_size(),
 			"site_name": frappe.local.site,
+			"socketio_port": frappe.conf.socketio_port,
 			"lms_path": get_lms_path(),
 			"lang": lang,
 			"text_direction": resolve_text_direction(lang),
