@@ -35,10 +35,14 @@ class TestAICourseGuards(BaseTestUtils):
 			course_learning.lesson_state(roleplay)
 
 	def test_a_learner_with_nothing_graded_has_no_score(self):
-		frappe.set_user(self.admin.email)
+		frappe.set_user(self.admin.name)
 		rows = {row["member"]: row for row in get_course_students(self.course, page_length=50)["rows"]}
-		self.assertIsNone(rows["kabir.shah@example.com"]["score"])
-		self.assertIsNotNone(rows["anika.rao@example.com"]["score"])
+		kabir = frappe.db.get_value("User", {"email": "kabir.shah@example.com"}, "name")
+		anika = frappe.db.get_value("User", {"email": "anika.rao@example.com"}, "name")
+		self.assertIsNotNone(kabir)
+		self.assertIsNotNone(anika)
+		self.assertIsNone(rows[kabir]["score"])
+		self.assertIsNotNone(rows[anika]["score"])
 
 	def test_material_shows_while_waiting_for_its_knowledge_base(self):
 		frappe.db.set_value("LMS Course", self.course, "knowledge_base", None)

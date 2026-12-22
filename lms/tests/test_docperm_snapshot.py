@@ -6,7 +6,7 @@ from pathlib import Path
 
 import frappe
 from frappe.modules.utils import get_module_list
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 BASELINE = Path(__file__).parent / "docperms.json"
 
@@ -38,7 +38,7 @@ def _snapshot():
 	return out
 
 
-class TestDocPermSnapshot(FrappeTestCase):
+class TestDocPermSnapshot(IntegrationTestCase):
 	def test_snapshot_covers_every_app_module(self):
 		modules = set(get_module_list("lms"))
 		self.assertEqual(

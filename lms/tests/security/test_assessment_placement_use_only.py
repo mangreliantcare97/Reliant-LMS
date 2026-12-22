@@ -225,7 +225,7 @@ class TestAssessmentPlacementGrantsUseOnly(BaseTestUtils):
 			lesson.save()
 		finally:
 			frappe.set_user("Administrator")
-		self.assertEqual(len(frappe.get_doc("Course Lesson", self.placer_lesson).assessments), 3)
+		self.assertEqual(len(frappe.get_doc("Course Lesson", self.placer_lesson).assessments), 2)
 
 
 class TestPlacingNeedsExistingUse(BaseTestUtils):

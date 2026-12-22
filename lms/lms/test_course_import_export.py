@@ -33,8 +33,8 @@ class TestImportExportContentGuards(unittest.TestCase):
 
 	def test_get_assessments_from_lesson_non_json(self):
 		# Non-JSON content yields no assessments or questions and never hits the DB.
-		self.assertEqual(get_assessments_from_lesson(frappe._dict(content=RAW_URL)), ([], [], []))
-		self.assertEqual(get_assessments_from_lesson(frappe._dict(content=None)), ([], [], []))
+		self.assertEqual(get_assessments_from_lesson(frappe._dict(content=RAW_URL)), ([], []))
+		self.assertEqual(get_assessments_from_lesson(frappe._dict(content=None)), ([], []))
 
 	def test_replace_assessment_names_passes_non_json_through(self):
 		# Mutate-and-redump path: unparseable content is returned unchanged, not crashed.

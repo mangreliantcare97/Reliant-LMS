@@ -77,6 +77,16 @@ class TestCouponScope(BaseTestUtils):
 		cls.empty_coupon = cls._new_coupon(f"EMPTY{hash.upper()}", 10, [("LMS Course", cls.course.name)])
 		frappe.db.delete("LMS Coupon Item", {"parent": cls.empty_coupon.name, "parenttype": "LMS Coupon"})
 
+	def setUp(self):
+		super().setUp()
+		previous = frappe.db.get_single_value("LMS Settings", "apply_vat")
+		self._set_vat(0)
+		self.addCleanup(self._set_vat, previous)
+
+	def _set_vat(self, value):
+		frappe.db.set_single_value("LMS Settings", "apply_vat", value)
+		frappe.clear_document_cache("LMS Settings", "LMS Settings")
+
 	@classmethod
 	def _new_coupon(cls, code, percentage_discount, items, owner="Administrator"):
 		original = frappe.session.user

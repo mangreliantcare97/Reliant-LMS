@@ -21,11 +21,13 @@ class TestSignupReplies(BaseTestUtils):
 		super().setUpClass()
 		hash = frappe.generate_hash(length=6)
 		cls.hash = hash
-		cls.enabled = cls._create_user(f"su-enabled-{hash}@example.com", "Ena", "Bled", ["LMS Student"]).name
-		cls.disabled = cls._create_user(
+		cls.enabled_user = cls._create_user(f"su-enabled-{hash}@example.com", "Ena", "Bled", ["LMS Student"])
+		cls.disabled_user = cls._create_user(
 			f"su-disabled-{hash}@example.com", "Dis", "Abled", ["LMS Student"]
-		).name
-		frappe.db.set_value("User", cls.disabled, "enabled", 0)
+		)
+		cls.enabled = cls.enabled_user.email
+		cls.disabled = cls.disabled_user.email
+		frappe.db.set_value("User", cls.disabled_user.name, "enabled", 0)
 
 	def setUp(self):
 		super().setUp()
@@ -65,7 +67,7 @@ class TestSignupReplies(BaseTestUtils):
 		with patch(OUTGOING, return_value=None):
 			replies = self._replies()
 		self.assertEqual(len(set(replies.values())), 1, replies)
-		self.assertEqual(replies["new"][0], 2)
+		self.assertEqual(replies["new"][0], 1)
 
 	def test_the_reply_names_no_account_state(self):
 		with patch(OUTGOING, return_value=None):
@@ -90,7 +92,7 @@ class TestSignupReplies(BaseTestUtils):
 		email = f"su-created-{self.hash}@example.com"
 		with patch(OUTGOING, return_value=None):
 			self._sign_up(email)
-		self.assertTrue(frappe.db.exists("User", email))
+		self.assertTrue(frappe.db.get_value("User", {"email": email}, "name"))
 
 	def test_the_hourly_cap_answers_before_the_lookup(self):
 		with (

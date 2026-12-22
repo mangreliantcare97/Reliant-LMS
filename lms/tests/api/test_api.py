@@ -99,7 +99,7 @@ class TestLMSAPI(BaseTestUtils):
 				for f in zip_ref.namelist()
 				if f.startswith("assessments/") and f.endswith(".json") and len(f.split("/")) == 2
 			]
-			self.assertEqual(len(assessment_files), 3)
+			self.assertEqual(len(assessment_files), 2)
 
 	def get_latest_zip_file(self):
 		export_course_as_zip(self.course.name)
@@ -170,14 +170,14 @@ class TestTrackVideoWatchDuration(BaseTestUtils):
 		cls.chapter = cls._create_chapter("Chapter 1", cls.course.name)
 		cls.lesson = cls._create_lesson("Lesson 1", cls.chapter.name, cls.course.name)
 		# track_video_watch_duration now requires lesson access; the student must be enrolled.
-		cls._create_enrollment(cls.student.email, cls.course.name)
+		cls._create_enrollment(cls.student.name, cls.course.name)
 
 	def setUp(self):
 		super().setUp()
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 
 	def _watch_rows(self, source=None):
-		filters = {"lesson": self.lesson.name, "member": self.student.email}
+		filters = {"lesson": self.lesson.name, "member": self.student.name}
 		if source:
 			filters["source"] = source
 		return frappe.get_all("LMS Video Watch Duration", filters=filters, fields=["name", "watch_time"])

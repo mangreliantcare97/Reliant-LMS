@@ -102,12 +102,15 @@ class TestPlanEdits(BaseTestUtils):
 		self.assertEqual(frappe.db.get_value("LMS Quiz", quiz, "limit_questions_to"), 0)
 
 	def test_the_whole_bank_turns_the_limit_off(self):
-		course_learning.save_check(self.check["name"], "Exit check", 2)
 		quiz = learner.Outline(self.course).quiz(self.check["name"])
+		bank = frappe.db.count("LMS Quiz Question", {"parent": quiz})
+		course_learning.save_check(self.check["name"], "Exit check", bank)
 		self.assertEqual(frappe.db.get_value("LMS Quiz", quiz, "limit_questions_to"), 0)
 
 	def test_a_check_size_outside_the_bank_is_refused(self):
-		for size in (0, 3):
+		quiz = learner.Outline(self.course).quiz(self.check["name"])
+		bank = frappe.db.count("LMS Quiz Question", {"parent": quiz})
+		for size in (0, bank + 1):
 			self.assertRaises(
 				frappe.ValidationError, course_learning.save_check, self.check["name"], "Exit check", size
 			)

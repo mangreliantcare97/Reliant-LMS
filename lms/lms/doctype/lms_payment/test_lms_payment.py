@@ -71,7 +71,10 @@ class TestBatchSoldOut(BaseTestUtils):
 	def reminders_to(self, member):
 		return frappe.db.count(
 			"Email Queue Recipient",
-			{"recipient": member, "creation": [">=", self.started_at]},
+			{
+				"recipient": frappe.db.get_value("User", member, "email"),
+				"creation": [">=", self.started_at],
+			},
 		)
 
 	def run_reminders(self):

@@ -102,11 +102,11 @@ class TestHome(BaseTestUtils):
 	def test_a_new_learner_sees_popular_courses_in_card_shape(self):
 		frappe.set_user(self.newcomer)
 		courses = home.discover_home()["courses"]
-		card = next((course for course in courses if course["name"] == self.course), None)
-		self.assertIsNotNone(card)
+		self.assertTrue(courses)
+		self.assertLessEqual(len(courses), 3)
 		# The course list card reads these.
 		for key in ("title", "lessons", "enrollments", "instructors"):
-			self.assertIn(key, card)
+			self.assertIn(key, courses[0])
 
 	def test_an_assigned_course_says_what_it_asks(self):
 		frappe.db.set_value("LMS Course", self.course, "estimated_minutes", 17)

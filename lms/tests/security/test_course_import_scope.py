@@ -45,14 +45,16 @@ class TestCourseImportScope(BaseTestUtils):
 			"description": "x",
 			"instructors": instructors,
 		}
+		instructor_email = frappe.db.get_value("User", instructor, "email") or instructor
 		if evaluator:
 			course["evaluator"] = evaluator
+			evaluator_email = frappe.db.get_value("User", evaluator, "email") or evaluator
 		path = frappe.get_site_path("private", "files", f"import-scope-{tag}.zip")
 		with zipfile.ZipFile(path, "w") as zf:
 			zf.writestr("course.json", json.dumps(course))
 			zf.writestr(
 				"instructors.json",
-				json.dumps([{"name": instructor, "email": instructor, "first_name": "New"}]),
+				json.dumps([{"name": instructor, "email": instructor_email, "first_name": "New"}]),
 			)
 			if evaluator:
 				zf.writestr(
@@ -62,6 +64,7 @@ class TestCourseImportScope(BaseTestUtils):
 							"doctype": "Course Evaluator",
 							"name": evaluator,
 							"evaluator": evaluator,
+							"email": evaluator_email,
 							**(evaluator_fields or {}),
 						}
 					),
@@ -197,8 +200,9 @@ class TestCourseImportScope(BaseTestUtils):
 			self.moderator, self._archive(instructor=new_instructor, evaluator=self.student)
 		)
 
-		self.assertTrue(frappe.db.exists("User", new_instructor))
-		self.assertIn(new_instructor, self._instructors(course))
+		created_instructor = frappe.db.get_value("User", {"email": new_instructor}, "name")
+		self.assertTrue(created_instructor)
+		self.assertIn(created_instructor, self._instructors(course))
 		self.assertTrue(frappe.db.exists("Course Evaluator", self.student))
 		self.assertTrue(self._is_batch_evaluator(self.student))
 		self.assertEqual(frappe.db.get_value("LMS Course", course, "evaluator"), self.student)

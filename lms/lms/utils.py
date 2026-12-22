@@ -218,7 +218,7 @@ def create_user(
 	validate_email_address(email, True)
 	existing_user = get_user_by_email(email)
 	if existing_user:
-		return frappe.get_doc("User", existing_user)
+		return frappe.get_doc("User", existing_user.name)
 
 	first_name, last_name, full_name = process_user_names(first_name, last_name, full_name)
 	user_doc = create_user_document(
@@ -355,6 +355,8 @@ def get_lesson_icon(body: str, content: str):
 				return AI_LESSON_ICONS[block["type"]]
 			if block.get("type") == "assignment":
 				return "icon-assignment"
+			if block.get("type") == "program":
+				return "icon-code"
 
 		return "icon-list"
 
@@ -594,12 +596,16 @@ def get_course_progress(course: str, member: str = None, for_update: bool = Fals
 
 
 def count_completed_lessons_locked(course: str, member: str, lessons: list[str]) -> int:
-	# Locked through the (member, course) index, so a recount locks only this
-	# enrolment's rows: two learners in one course, or one learner in two courses,
-	# lock disjoint ranges and cannot deadlock.
-	rows = locked_get_all("LMS Course Progress", {"member": member, "course": course}, ["lesson", "status"])
+	# Lock through the member index. MariaDB can choose the course-only index for
+	# the combined filter and lock other learners' rows, deadlocking concurrent
+	# completions in the same course.
+	rows = locked_get_all(
+		"LMS Course Progress", {"member": member}, ["course", "lesson", "status"]
+	)
 	outline = set(lessons)
-	return sum(1 for row in rows if row.lesson in outline and row.status == "Complete")
+	return sum(
+		1 for row in rows if row.course == course and row.lesson in outline and row.status == "Complete"
+	)
 
 
 def is_instructor(course: str) -> bool:

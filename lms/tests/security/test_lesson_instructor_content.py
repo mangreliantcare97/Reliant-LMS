@@ -52,7 +52,7 @@ class TestLessonInstructorContentLeak(BaseTestUtils):
 			frappe.session.user = "Administrator"
 
 	def test_enrolled_student_does_not_receive_instructor_content(self):
-		result = self._get(self.student.email)
+		result = self._get(self.student.name)
 		self.assertEqual(result.get("title"), self.lesson.title)  # gate passed
 		self.assertIsNone(result.get("instructor_content"))
 		self.assertIsNone(result.get("instructor_notes"))
@@ -64,18 +64,18 @@ class TestLessonInstructorContentLeak(BaseTestUtils):
 		self.assertIsNone(result.get("instructor_notes"))
 
 	def test_instructor_receives_instructor_content(self):
-		result = self._get(self.instructor.email)
+		result = self._get(self.instructor.name)
 		self.assertIn(SECRET_MARKER, result.get("instructor_content") or "")
 		self.assertEqual(result.get("instructor_notes"), self.SECRET_NOTES)
 
 	def test_only_the_courses_authors_get_the_lesson_creation_details(self):
 		other = self._create_user(
 			f"other-instr-{frappe.generate_hash(length=6)}@example.com", "Ot", "Her", ["Course Creator"]
-		).email
+		).name
 		frappe.set_user(other)
 		with self.assertRaises(frappe.PermissionError):
 			get_lesson_creation_details(self.course.name, 1, 1)
 
-		frappe.set_user(self.instructor.email)
+		frappe.set_user(self.instructor.name)
 		details = get_lesson_creation_details(self.course.name, 1, 1)
 		self.assertEqual(details["lesson"]["instructor_notes"], self.SECRET_NOTES)

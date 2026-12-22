@@ -53,14 +53,20 @@ class LMSBadgeAssignment(Document):
 					_("Field {0} does not exist in {1}.").format(user_field, badge_details.reference_doctype)
 				)
 
-			documents = frappe.get_all(
-				badge_details.reference_doctype,
-				{user_field: self.member},
-			)
+			if badge_details.reference_doctype == "User":
+				user = frappe.db.exists("User", self.member) or frappe.db.get_value(
+					"User", {user_field: self.member}, "name"
+				)
+				documents = [{"name": user}] if user else []
+			else:
+				documents = frappe.get_all(
+					badge_details.reference_doctype,
+					{user_field: self.member},
+				)
 
 			for document in documents:
 				reference_value = eval_condition(
-					frappe.get_doc(badge_details.reference_doctype, document.name),
+					frappe.get_doc(badge_details.reference_doctype, document["name"]),
 					badge_details.condition,
 				)
 				if reference_value:

@@ -468,6 +468,26 @@
 			"export"
 		]
 	},
+	"LMS Course Chunk": {
+		"Course Creator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"Moderator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		]
+	},
 	"LMS Course Progress": {
 		"Course Creator#0": [
 			"read",
@@ -559,6 +579,26 @@
 			"export"
 		]
 	},
+	"LMS Google Meet Settings": {
+		"Moderator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"Batch Evaluator#0#if_owner": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		]
+	},
 	"LMS Lesson Evidence": {
 		"Moderator#0": [
 			"read",
@@ -597,6 +637,72 @@
 			"share",
 			"report",
 			"export"
+		]
+	},
+	"LMS Live Class": {
+		"Moderator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"LMS Student#0": [
+			"read",
+			"share",
+			"report",
+			"export"
+		],
+		"Batch Evaluator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"Course Creator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"Moderator#1": [
+			"read",
+			"write"
+		],
+		"Batch Evaluator#1": [
+			"read",
+			"write"
+		]
+	},
+	"LMS Live Class Participant": {
+		"Moderator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"Batch Evaluator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"Course Creator#0": [
+			"read"
 		]
 	},
 	"LMS Payment": {
@@ -804,6 +910,26 @@
 	"User Skill": {
 		"LMS Student#0": [
 			"read",
+			"share",
+			"report",
+			"export"
+		]
+	},
+	"LMS Zoom Settings": {
+		"Moderator#0": [
+			"read",
+			"write",
+			"create",
+			"delete",
+			"share",
+			"report",
+			"export"
+		],
+		"Batch Evaluator#0#if_owner": [
+			"read",
+			"write",
+			"create",
+			"delete",
 			"share",
 			"report",
 			"export"

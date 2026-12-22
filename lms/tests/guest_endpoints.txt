@@ -9,9 +9,6 @@
 # NEW one cannot arrive unreviewed; it does not close the open ones.
 lms.lms.api.get_branding
 lms.lms.api.get_chart_details
-lms.lms.api.get_job_details
-lms.lms.api.get_job_opportunities
-lms.lms.api.get_job_opportunities_count
 lms.lms.api.get_lms_settings
 lms.lms.api.get_own_assignment_submission
 lms.lms.api.get_pwa_manifest
@@ -19,6 +16,7 @@ lms.lms.api.get_sidebar_settings
 lms.lms.api.get_translations
 lms.lms.doctype.course_lesson.course_lesson.serve_resource
 lms.lms.user.sign_up
+lms.lms.user.framework_sign_up
 lms.lms.utils.get_batch_count
 lms.lms.utils.get_batch_categories
 lms.lms.utils.get_batch_courses
