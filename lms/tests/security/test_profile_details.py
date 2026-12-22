@@ -30,7 +30,8 @@ class TestProfileDetails(BaseTestUtils):
 		frappe.flags.in_import = True
 		try:
 			for attr, (email, roles, username) in cls.USERS.items():
-				if not frappe.db.exists("User", email):
+				name = frappe.db.get_value("User", {"email": email}, "name")
+				if not name:
 					user = frappe.new_doc("User")
 					user.update(
 						{
@@ -44,14 +45,15 @@ class TestProfileDetails(BaseTestUtils):
 					for role in roles:
 						user.append("roles", {"role": role})
 					user.insert(ignore_permissions=True)
+					name = user.name
 				# The LMS before_insert hook grants LMS Student; strip it back off
 				# so "no LMS role" really means none. `frappe.get_roles` memoises
 				# per user, so the cache has to go too or the role lingers.
 				if not roles:
-					frappe.db.delete("Has Role", {"parent": email})
-					frappe.clear_cache(user=email)
-				frappe.db.set_value("User", email, "username", username, update_modified=False)
-				setattr(cls, attr, frappe._dict(email=email, username=username))
+					frappe.db.delete("Has Role", {"parent": name})
+					frappe.clear_cache(user=name)
+				frappe.db.set_value("User", name, "username", username, update_modified=False)
+				setattr(cls, attr, frappe._dict(email=email, name=name, username=username))
 		finally:
 			frappe.flags.in_import = original_in_import
 
@@ -64,13 +66,13 @@ class TestProfileDetails(BaseTestUtils):
 		frappe.session.user = self.original_user
 
 	def test_user_without_an_lms_role_can_load_their_own_profile(self):
-		frappe.session.user = self.roleless.email
+		frappe.session.user = self.roleless.name
 		details = get_profile_details(self.roleless.username)
 
-		self.assertEqual(details.name, self.roleless.email)
+		self.assertEqual(details.name, self.roleless.name)
 
 	def test_lms_member_can_load_another_profile(self):
-		frappe.session.user = self.member.email
+		frappe.session.user = self.member.name
 		details = get_profile_details(self.roleless.username)
 
 		self.assertEqual(details.username, self.roleless.username)
@@ -79,7 +81,7 @@ class TestProfileDetails(BaseTestUtils):
 	def test_unknown_username_does_not_leak_existence_to_a_roleless_caller(self):
 		"""Same error for a real username and a made-up one, so the endpoint
 		can't be used to enumerate accounts."""
-		frappe.session.user = self.roleless.email
+		frappe.session.user = self.roleless.name
 
 		with self.assertRaises(frappe.PermissionError):
 			get_profile_details(self.member.username)
@@ -87,30 +89,30 @@ class TestProfileDetails(BaseTestUtils):
 			get_profile_details("no-such-username-at-all")
 
 	def test_unknown_username_raises_does_not_exist_for_a_member(self):
-		frappe.session.user = self.member.email
+		frappe.session.user = self.member.name
 		with self.assertRaises(frappe.DoesNotExistError):
 			get_profile_details("no-such-username-at-all")
 
 	def test_non_string_username_is_rejected(self):
-		frappe.session.user = self.member.email
+		frappe.session.user = self.member.name
 		for bad in (["a"], {"b": 1}, 7, "", "   "):
 			with self.assertRaises((frappe.ValidationError, frappe.exceptions.FrappeTypeError)):
 				get_profile_details(bad)
 
 	def test_student_does_not_see_privileged_roles_of_other_user(self):
-		frappe.session.user = self.member.email
+		frappe.session.user = self.member.name
 		details = get_profile_details(self.admin.username)
 		self.assertNotIn("System Manager", details.roles)
 		# LMS-facing roles the UI needs are still exposed.
 		self.assertIn("LMS Student", details.roles)
 
 	def test_owner_sees_full_role_list(self):
-		frappe.session.user = self.admin.email
+		frappe.session.user = self.admin.name
 		details = get_profile_details(self.admin.username)
 		self.assertIn("System Manager", details.roles)
 
 	def test_moderator_sees_full_role_list(self):
-		frappe.session.user = self.moderator.email
+		frappe.session.user = self.moderator.name
 		details = get_profile_details(self.admin.username)
 		self.assertIn("System Manager", details.roles)
 

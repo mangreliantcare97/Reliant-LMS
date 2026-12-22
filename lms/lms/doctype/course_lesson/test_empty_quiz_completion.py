@@ -14,10 +14,10 @@ class TestEmptyQuizCompletion(BaseTestUtils):
 			"eq-instructor@example.com", "Empty", "Instructor", ["Course Creator"]
 		)
 		cls.student = cls._create_user("eq-student@example.com", "Empty", "Student", ["LMS Student"])
-		cls.course = cls._create_course("Empty Quiz Course", instructor=cls.instructor.email)
+		cls.course = cls._create_course("Empty Quiz Course", instructor=cls.instructor.name)
 		cls.chapter = cls._create_chapter("Empty Quiz Chapter", cls.course.name)
 		cls._create_chapter_reference(cls.course.name, cls.chapter.name)
-		cls._create_enrollment(cls.student.email, cls.course.name)
+		cls._create_enrollment(cls.student.name, cls.course.name)
 
 		original_capture = course_lesson.capture
 		course_lesson.capture = lambda *a, **k: None
@@ -34,12 +34,12 @@ class TestEmptyQuizCompletion(BaseTestUtils):
 		return lesson
 
 	def _completes(self, lesson):
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 		course_lesson.save_progress(lesson.name, self.course.name)
 		frappe.set_user("Administrator")
 		return frappe.db.exists(
 			"LMS Course Progress",
-			{"lesson": lesson.name, "member": self.student.email, "status": "Complete"},
+			{"lesson": lesson.name, "member": self.student.name, "status": "Complete"},
 		)
 
 	def test_quiz_without_questions_does_not_block_the_lesson(self):

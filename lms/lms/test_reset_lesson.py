@@ -18,7 +18,9 @@ class TestResetLesson(BaseTestUtils):
 		self.admin = self._create_user("reset.admin@example.com", "Reset", "Admin", ["Moderator"])
 		create_demo_data({"email": self.admin.email})
 		self.course = demo_course()
-		self.member = "daniel.okafor@example.com"
+		self.member = frappe.db.get_value(
+			"User", {"email": "daniel.okafor@example.com"}, "name"
+		)
 		self.enrollment = frappe.db.get_value(
 			"LMS Enrollment", {"course": self.course, "member": self.member}
 		)

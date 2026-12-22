@@ -16,8 +16,9 @@ def _ensure_user(email, first_name, roles):
 	"""`throttle_user_creation` returns early under `in_import`, so a rerun never
 	spends the 60-users-an-hour quota. Fixtures outlive a run, and a test may have
 	stripped a role, so an existing one gets its roles put back."""
-	if frappe.db.exists("User", email):
-		user = frappe.get_doc("User", email)
+	name = frappe.db.get_value("User", {"email": email}, "name")
+	if name:
+		user = frappe.get_doc("User", name)
 		missing = [r for r in roles if r not in {d.role for d in user.roles}]
 		if missing:
 			user.add_roles(*missing)
@@ -65,20 +66,22 @@ class TestEvaluatorSelfGrant(BaseTestUtils):
 		super().setUpClass()
 		for attr, (email, roles) in cls.USERS.items():
 			_ensure_user(email, attr, roles)
-			setattr(cls, attr, email)
+			setattr(cls, attr, frappe.db.get_value("User", {"email": email}, "name"))
 
 	@classmethod
 	def tearDownClass(cls):
 		for email, _roles in cls.USERS.values():
-			if frappe.db.exists("Course Evaluator", email):
-				frappe.delete_doc("Course Evaluator", email, force=True, ignore_permissions=True)
+			name = frappe.db.get_value("User", {"email": email}, "name")
+			if frappe.db.exists("Course Evaluator", name):
+				frappe.delete_doc("Course Evaluator", name, force=True, ignore_permissions=True)
 		super().tearDownClass()
 
 	def setUp(self):
 		super().setUp()
 		for email, _roles in self.USERS.values():
-			if frappe.db.exists("Course Evaluator", email):
-				frappe.delete_doc("Course Evaluator", email, force=True, ignore_permissions=True)
+			name = frappe.db.get_value("User", {"email": email}, "name")
+			if frappe.db.exists("Course Evaluator", name):
+				frappe.delete_doc("Course Evaluator", name, force=True, ignore_permissions=True)
 		frappe.get_doc({"doctype": "Course Evaluator", "evaluator": self.target_evaluator}).insert(
 			ignore_permissions=True
 		)

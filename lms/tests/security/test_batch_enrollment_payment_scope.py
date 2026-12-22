@@ -15,13 +15,13 @@ class TestBatchEnrollmentPaymentScope(BaseTestUtils):
 		frappe.set_user("Administrator")
 		suffix = frappe.generate_hash(length=6)
 		cls._create_users(suffix)
-		cls._create_evaluator(cls.tagged_evaluator.email)
-		course = cls._create_course(f"BEP Course {suffix}", cls.tagged_instructor.email).name
+		cls._create_evaluator(cls.tagged_evaluator.name)
+		course = cls._create_course(f"BEP Course {suffix}", cls.tagged_instructor.name).name
 		cls.batch = cls._create_batch(
 			course=course,
-			instructor=cls.tagged_instructor.email,
+			instructor=cls.tagged_instructor.name,
 			title=f"BEP Paid Batch {suffix}",
-			evaluator=cls.tagged_evaluator.email,
+			evaluator=cls.tagged_evaluator.name,
 		).name
 		frappe.db.set_value("LMS Batch", cls.batch, {"paid_batch": 1, "amount": 100, "currency": "GBP"})
 
@@ -76,17 +76,17 @@ class TestBatchEnrollmentPaymentScope(BaseTestUtils):
 		"""#2311 let any Course Creator or Batch Evaluator skip payment. Added in #2847,
 		where self-enrollment skips it only for a site admin or Moderator."""
 		for user in (self.creator, self.untagged_evaluator, self.tagged_instructor):
-			with self.subTest(user=user.email):
+			with self.subTest(user=user.name):
 				with self.assertRaises(frappe.ValidationError):
-					self._enroll(user.email)
-				self.assertFalse(self._enrolled(user.email))
+					self._enroll(user.name)
+				self.assertFalse(self._enrolled(user.name))
 
 	def test_site_admin_and_moderator_self_enroll_without_payment(self):
 		"""#2311's role list left out site admins. Added in #2847 so a site admin or
 		Moderator can enroll themselves into a paid batch without paying."""
 		for user in (self.system_manager, self.moderator):
-			with self.subTest(user=user.email):
-				self.assertTrue(self._enrolled(self._enroll(user.email).member))
+			with self.subTest(user=user.name):
+				self.assertTrue(self._enrolled(self._enroll(user.name).member))
 
 	def test_tagged_author_enrolls_another_member_without_payment(self):
 		"""#2311 added the bypass so staff could enroll students. Added in #2847 to
@@ -95,20 +95,20 @@ class TestBatchEnrollmentPaymentScope(BaseTestUtils):
 			(self.student, self.tagged_instructor),
 			(self.other_student, self.tagged_evaluator),
 		):
-			with self.subTest(owner=owner.email):
-				self.assertTrue(self._enrolled(self._enroll(member.email, owner=owner.email).member))
+			with self.subTest(owner=owner.name):
+				self.assertTrue(self._enrolled(self._enroll(member.name, owner=owner.name).member))
 
 	def test_untagged_batch_evaluator_cannot_enroll_another_member_without_payment(self):
 		"""#2311 let any Batch Evaluator enroll others for free. Added in #2847,
 		where only an evaluator or instructor tagged on this batch can."""
 		with self.assertRaises(frappe.ValidationError):
-			self._enroll(self.student.email, owner=self.untagged_evaluator.email)
-		self.assertFalse(self._enrolled(self.student.email))
+			self._enroll(self.student.name, owner=self.untagged_evaluator.name)
+		self.assertFalse(self._enrolled(self.student.name))
 
 	def test_member_with_recorded_payment_can_self_enroll(self):
 		"""Control for the payment rule #2311 loosened, added in #2847. A recorded
 		payment still admits the member and gets linked on the enrollment."""
-		self._create_payment(self.student.email)
-		doc = self._enroll(self.student.email)
+		self._create_payment(self.student.name)
+		doc = self._enroll(self.student.name)
 		self.assertTrue(self._enrolled(doc.member))
 		self.assertTrue(doc.payment)

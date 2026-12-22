@@ -2,7 +2,7 @@
 # See license.txt
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 
 from lms import hooks
 
@@ -23,7 +23,7 @@ PAIR_EXEMPT = {
 }
 
 
-class TestPermissionPairs(FrappeTestCase):
+class TestPermissionPairs(IntegrationTestCase):
 	def test_every_has_permission_hook_has_a_query_condition(self):
 		has_perm = set(hooks.has_permission) - PAIR_EXEMPT
 		query_cond = set(hooks.permission_query_conditions)

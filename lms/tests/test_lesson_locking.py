@@ -62,9 +62,9 @@ class TestLessonLockingIntegration(BaseTestUtils):
 		cls.non_moderator_author = cls._create_user(
 			"locking-non-moderator-author@example.com", "Lock", "NonModeratorAuthor", ["Course Creator"]
 		)
-		cls.course = cls._create_course(title="Locking Course", instructor=cls.author.email)
+		cls.course = cls._create_course(title="Locking Course", instructor=cls.author.name)
 		course_doc = frappe.get_doc("LMS Course", cls.course.name)
-		course_doc.append("instructors", {"instructor": cls.non_moderator_author.email})
+		course_doc.append("instructors", {"instructor": cls.non_moderator_author.name})
 		course_doc.save()
 		cls.chapter = cls._create_chapter("Locking Chapter", cls.course.name)
 		cls._create_chapter_reference(cls.course.name, cls.chapter.name, idx=1)
@@ -79,11 +79,11 @@ class TestLessonLockingIntegration(BaseTestUtils):
 			chapter_doc.append("lessons", {"lesson": lesson.name})
 		chapter_doc.save()
 
-		cls._create_enrollment(cls.student.email, cls.course.name)
+		cls._create_enrollment(cls.student.name, cls.course.name)
 
 	def setUp(self):
 		super().setUp()
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -96,7 +96,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 		"""Mark a lesson complete for the student, as the system would."""
 		user = frappe.session.user
 		frappe.set_user("Administrator")
-		progress = self._create_progress(self.student.email, self.course.name, lesson_name)
+		progress = self._create_progress(self.student.name, self.course.name, lesson_name)
 		frappe.db.set_value("LMS Course Progress", progress.name, "status", "Complete")
 		frappe.set_user(user)
 		return progress
@@ -105,7 +105,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 		user = frappe.session.user
 		frappe.set_user("Administrator")
 		enrollment = frappe.db.get_value(
-			"LMS Enrollment", {"course": self.course.name, "member": self.student.email}
+			"LMS Enrollment", {"course": self.course.name, "member": self.student.name}
 		)
 		frappe.db.set_value("LMS Enrollment", enrollment, "current_lesson", lesson_name)
 		frappe.set_user(user)
@@ -177,9 +177,9 @@ class TestLessonLockingIntegration(BaseTestUtils):
 	def test_partially_complete_does_not_unlock(self):
 		self._enable()
 		frappe.set_user("Administrator")
-		progress = self._create_progress(self.student.email, self.course.name, self.lessons[0].name)
+		progress = self._create_progress(self.student.name, self.course.name, self.lessons[0].name)
 		frappe.db.set_value("LMS Course Progress", progress.name, "status", "Partially Complete")
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 		self.assertEqual(
 			get_locked_lessons(self.course.name),
 			{self.lessons[1].name, self.lessons[2].name},
@@ -187,7 +187,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 
 	def test_course_author_is_exempt(self):
 		self._enable()
-		frappe.set_user(self.author.email)
+		frappe.set_user(self.author.name)
 		self.assertFalse(enforces_lesson_completion(self.course.name))
 		self.assertEqual(get_locked_lessons(self.course.name), set())
 
@@ -255,13 +255,13 @@ class TestLessonLockingIntegration(BaseTestUtils):
 	def test_redirect_target_follows_the_enrollment_pointer(self):
 		self._enable()
 		frappe.set_user("Administrator")
-		progress = self._create_progress(self.student.email, self.course.name, self.lessons[0].name)
+		progress = self._create_progress(self.student.name, self.course.name, self.lessons[0].name)
 		frappe.db.set_value("LMS Course Progress", progress.name, "status", "Complete")
 		enrollment = frappe.db.get_value(
-			"LMS Enrollment", {"course": self.course.name, "member": self.student.email}
+			"LMS Enrollment", {"course": self.course.name, "member": self.student.name}
 		)
 		frappe.db.set_value("LMS Enrollment", enrollment, "current_lesson", self.lessons[1].name)
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 
 		from lms.lms.utils import get_lesson
 
@@ -301,7 +301,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 
 	def test_course_author_still_gets_a_locked_lesson(self):
 		self._enable()
-		frappe.set_user(self.author.email)
+		frappe.set_user(self.author.name)
 		from lms.lms.utils import get_lesson
 
 		payload = get_lesson(self.course.name, 1, 3)
@@ -344,7 +344,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 				save_progress(lesson.name, self.course.name)
 		self.assertFalse(
 			frappe.db.exists(
-				"LMS Course Progress", {"lesson": self.lessons[2].name, "member": self.student.email}
+				"LMS Course Progress", {"lesson": self.lessons[2].name, "member": self.student.name}
 			)
 		)
 
@@ -361,7 +361,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 		self.assertTrue(
 			frappe.db.exists(
 				"LMS Course Progress",
-				{"lesson": self.lessons[0].name, "member": self.student.email, "status": "Complete"},
+				{"lesson": self.lessons[0].name, "member": self.student.name, "status": "Complete"},
 			)
 		)
 		self.assertEqual(get_locked_lessons(self.course.name), {self.lessons[2].name})
@@ -467,14 +467,14 @@ class TestLessonLockingIntegration(BaseTestUtils):
 		from lms.lms.utils import has_moderator_role
 
 		self.assertFalse(
-			has_moderator_role(self.non_moderator_author.email),
+			has_moderator_role(self.non_moderator_author.name),
 			"a moderator would pass on the bypass and prove nothing",
 		)
 
 		quiz = self._create_lesson_quiz(self.lessons[2].name)
 		frappe.db.set_value("LMS Quiz", quiz.name, "lesson", None)
 
-		self.assertTrue(can_access_quiz(quiz.name, user=self.non_moderator_author.email))
+		self.assertTrue(can_access_quiz(quiz.name, user=self.non_moderator_author.name))
 
 	def test_an_orphaned_quiz_stays_refused_once_the_course_is_finished(self):
 		# Completing the course cannot bring it back: the refusal is the stamp's
@@ -519,17 +519,24 @@ class TestLessonLockingIntegration(BaseTestUtils):
 
 		from lms.lms.utils import get_course_outline
 
-		for user, progress in ((self.student.name, True), ("Guest", False)):
-			frappe.set_user(user)
-			try:
-				outline = get_course_outline(self.course.name, progress=progress)
-			finally:
-				frappe.set_user("Administrator")
-			lessons = [lesson for chapter in outline for lesson in chapter.lessons]
-			self.assertEqual(len(lessons), 3, f"{user} did not receive the outline")
-			for lesson in lessons:
-				for field in ("youtube", "quiz_id", "question"):
-					self.assertNotIn(field, lesson, f"{user} received {field} for {lesson.name}")
+		previous_guest_access = frappe.db.get_single_value("LMS Settings", "allow_guest_access")
+		frappe.db.set_single_value("LMS Settings", "allow_guest_access", 1)
+		frappe.clear_document_cache("LMS Settings", "LMS Settings")
+		try:
+			for user, progress in ((self.student.name, True), ("Guest", False)):
+				frappe.set_user(user)
+				try:
+					outline = get_course_outline(self.course.name, progress=progress)
+				finally:
+					frappe.set_user("Administrator")
+				lessons = [lesson for chapter in outline for lesson in chapter.lessons]
+				self.assertEqual(len(lessons), 3, f"{user} did not receive the outline")
+				for lesson in lessons:
+					for field in ("youtube", "quiz_id", "question"):
+						self.assertNotIn(field, lesson, f"{user} received {field} for {lesson.name}")
+		finally:
+			frappe.db.set_single_value("LMS Settings", "allow_guest_access", previous_guest_access)
+			frappe.clear_document_cache("LMS Settings", "LMS Settings")
 
 	def test_progress_is_published_to_the_completing_member_alone(self):
 		# The outline reload for a quiz or assignment completion rides on this event,
@@ -544,7 +551,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 			call for call in publish.call_args_list if call.kwargs.get("event") == "update_lesson_progress"
 		]
 		self.assertEqual(len(published), 1)
-		self.assertEqual(published[0].kwargs.get("user"), self.student.email)
+		self.assertEqual(published[0].kwargs.get("user"), self.student.name)
 		self.assertIsNone(published[0].kwargs.get("room"))
 		self.assertEqual(published[0].kwargs["message"]["lesson"], self.lessons[0].name)
 
@@ -567,18 +574,18 @@ class TestLessonLockingIntegration(BaseTestUtils):
 		# this suite seeds — a site carrying either from an earlier run hides that,
 		# CI's fresh one does not. Build both off this suite's own author instead, so
 		# the test depends on nothing outside its own setUp.
-		self._create_evaluator(self.author.email)
+		self._create_evaluator(self.author.name)
 		batch = self._create_batch(
 			self.course.name,
-			instructor=self.author.email,
+			instructor=self.author.name,
 			title="Locking Batch",
-			evaluator=self.author.email,
+			evaluator=self.author.name,
 		)
 		batch_doc = frappe.get_doc("LMS Batch", batch.name)
 		batch_doc.append("assessment", {"assessment_type": "LMS Quiz", "assessment_name": quiz.name})
 		batch_doc.save()
-		self._create_batch_enrollment(self.student.email, batch.name)
-		frappe.set_user(self.student.email)
+		self._create_batch_enrollment(self.student.name, batch.name)
+		frappe.set_user(self.student.name)
 
 		from lms.lms.doctype.lms_quiz.lms_quiz import submit_quiz
 
@@ -593,7 +600,7 @@ class TestLessonLockingIntegration(BaseTestUtils):
 		self.assertIn(self.lessons[2].name, get_locked_lessons(self.course.name))
 		self.assertFalse(
 			frappe.db.exists(
-				"LMS Course Progress", {"lesson": self.lessons[2].name, "member": self.student.email}
+				"LMS Course Progress", {"lesson": self.lessons[2].name, "member": self.student.name}
 			)
 		)
 

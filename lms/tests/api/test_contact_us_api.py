@@ -286,7 +286,7 @@ class TestSendContactUsEmail(ContactUsTestCase):
 		communication = frappe.db.get_value(
 			"Communication", name, ["sender", "recipients", "subject"], as_dict=1
 		)
-		self.assertEqual(communication.sender, self.sender.name)
+		self.assertEqual(communication.sender, self.sender.email)
 		self.assertEqual(communication.recipients, CONTACT_ADDRESS)
 		self.assertEqual(communication.subject, "Broken video")
 

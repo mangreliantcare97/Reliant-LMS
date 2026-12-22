@@ -74,10 +74,13 @@ class TestPaymentLink(BaseTestUtils):
 
 		self.original_gateway = frappe.db.get_single_value("LMS Settings", "payment_gateway")
 		frappe.db.set_single_value("LMS Settings", "payment_gateway", "Razorpay")
+		self.original_apply_vat = frappe.db.get_single_value("LMS Settings", "apply_vat")
+		frappe.db.set_single_value("LMS Settings", "apply_vat", 0)
 
 	def tearDown(self):
 		payments_module.get_controller = self.original_get_controller
 		frappe.db.set_single_value("LMS Settings", "payment_gateway", self.original_gateway)
+		frappe.db.set_single_value("LMS Settings", "apply_vat", self.original_apply_vat)
 		super().tearDown()
 
 	def _buy_course(self):
@@ -194,7 +197,7 @@ class TestPaymentLink(BaseTestUtils):
 				"address_line1": "1 Test Street",
 				"city": "Test City",
 				"country": "United Kingdom",
-				"email_id": buyer.name,
+				"email_id": buyer.email,
 			}
 		).insert(ignore_permissions=True)
 		frappe.set_user(buyer.name)
@@ -287,7 +290,10 @@ class TestRecordPaymentAddress(BaseTestUtils):
 		self._as(self.student)
 		payment = record_payment(self._address(), "LMS Course", self.course, 100, 100, "GBP")
 		self.assertTrue(payment.address)
-		self.assertEqual(frappe.db.get_value("Address", payment.address, "email_id"), self.student)
+		self.assertEqual(
+			frappe.db.get_value("Address", payment.address, "email_id"),
+			frappe.utils.get_email_address(self.student),
+		)
 
 	# Regression guard from the bulk-enroll PR (feat/bulk-enroll): LMS Payment.address
 	# lost reqd, so checkout must still refuse a payment without one on its own.

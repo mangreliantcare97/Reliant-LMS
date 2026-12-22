@@ -79,7 +79,8 @@ def _make_quiz(question, title=None):
 
 
 def _make_user(email, roles, user_type="Website User"):
-	if not frappe.db.exists("User", email):
+	name = frappe.db.get_value("User", {"email": email}, "name")
+	if not name:
 		user = frappe.new_doc("User")
 		user.update(
 			{
@@ -92,7 +93,8 @@ def _make_user(email, roles, user_type="Website User"):
 		for role in roles:
 			user.append("roles", {"role": role})
 		user.insert(ignore_permissions=True)
-	return email
+		name = user.name
+	return name
 
 
 def _make_submission(quiz_name, member="Administrator"):

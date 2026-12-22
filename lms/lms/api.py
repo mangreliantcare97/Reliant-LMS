@@ -1729,7 +1729,7 @@ def get_members(start: int = 0, search: str = None, role: str = "All", limit_pag
 		page_length=resolve_page_length(limit_page_length, default=MEMBERS_PAGE_LENGTH),
 		start=start,
 		# The newest sign-ups are the ones waiting to be let in.
-		order_by="creation desc" if role == PENDING_APPROVAL else None,
+		order_by="creation desc",
 	)
 
 	for member in members:

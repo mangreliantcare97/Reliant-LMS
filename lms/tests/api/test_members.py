@@ -88,7 +88,7 @@ class TestGetMembers(BaseTestUtils):
 		target = self.members[-1]
 		cases = [
 			("by_name", target.first_name + " " + target.last_name),
-			("by_email", target.name),
+			("by_email", target.email),
 		]
 		for case, search in cases:
 			with self.subTest(case=case):
@@ -114,8 +114,10 @@ class TestGetMemberStats(BaseTestUtils):
 
 	def test_counts_new_admins_and_learners(self):
 		before = get_member_stats()
+		frappe.set_user("Administrator")
 		self._create_user("stats-learner@example.com", "Stat", "Learner", ["LMS Student"])
 		self._create_user("stats-admin@example.com", "New", "Admin", ["Moderator"])
+		frappe.set_user(self.moderator.name)
 
 		after = get_member_stats()
 
@@ -127,8 +129,10 @@ class TestGetMemberStats(BaseTestUtils):
 
 	def test_a_disabled_member_is_not_counted(self):
 		before = get_member_stats()
+		frappe.set_user("Administrator")
 		learner = self._create_user("stats-disabled@example.com", "Stat", "Gone", ["LMS Student"])
 		frappe.db.set_value("User", learner.name, "enabled", 0)
+		frappe.set_user(self.moderator.name)
 
 		after = get_member_stats()
 
@@ -136,6 +140,7 @@ class TestGetMemberStats(BaseTestUtils):
 		self.assertEqual(after["total"], before["total"])
 
 	def test_only_a_moderator_reads_the_counts(self):
+		frappe.set_user("Administrator")
 		outsider = self._create_user("stats-outsider@example.com", "Stat", "Outsider", ["LMS Student"])
 		frappe.set_user(outsider.name)
 

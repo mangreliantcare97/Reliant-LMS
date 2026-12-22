@@ -327,7 +327,7 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 			addr = frappe.get_doc("Address", pay.address)
 			self.assertEqual(
 				(addr.address_type, addr.email_id, addr.address_title, addr.address_line1, addr.city),
-				("Billing", s, pay.billing_name, "1 Main St", "Manchester"),
+				("Billing", frappe.utils.get_email_address(s), pay.billing_name, "1 Main St", "Manchester"),
 			)
 			self.assertEqual(addr.country, "United Kingdom")
 			self.assertEqual([(d.link_doctype, d.link_name) for d in addr.links], [("User", s)])
@@ -1191,14 +1191,15 @@ class TestSearchUsersToEnroll(BulkEnrollmentQueryCase):
 
 	def test_rows_match_the_link_search_shape(self):
 		self._as(self.instructor)
-		row = self._search(txt=self.students[1])[0]
+		email = frappe.db.get_value("User", self.students[1], "email")
+		row = self._search(txt=email)[0]
 		self.assertEqual(
 			row,
 			{
 				"value": self.students[1],
 				"label": "Bulk QStudent1",
-				"description": self.students[1],
-				"email": self.students[1],
+				"description": email,
+				"email": email,
 				"image": None,
 			},
 		)
@@ -1207,7 +1208,8 @@ class TestSearchUsersToEnroll(BulkEnrollmentQueryCase):
 	def test_rows_carry_the_user_image(self):
 		frappe.db.set_value("User", self.students[2], "user_image", "/files/pic.png")
 		self._as(self.instructor)
-		self.assertEqual(self._search(txt=self.students[2])[0]["image"], "/files/pic.png")
+		email = frappe.db.get_value("User", self.students[2], "email")
+		self.assertEqual(self._search(txt=email)[0]["image"], "/files/pic.png")
 		self.assertEqual(self._search(names=[self.students[2]])[0]["image"], "/files/pic.png")
 
 	def test_batch_enrollments_are_excluded_for_a_batch(self):
@@ -1268,7 +1270,7 @@ class TestSearchUsersToEnroll(BulkEnrollmentQueryCase):
 				with self.assertRaises(frappe.PermissionError):
 					self._search(txt="bulk")
 		self._as(self.moderator)
-		self.assertTrue(self._search(txt=self.students[1]))
+		self.assertTrue(self._search(txt=frappe.db.get_value("User", self.students[1], "email")))
 
 	def test_empty_names_return_nothing(self):
 		self._as(self.instructor)

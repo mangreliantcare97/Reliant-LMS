@@ -14,8 +14,8 @@ class TestEnrollmentFieldGuard(BaseTestUtils):
 		hash = frappe.generate_hash(length=6)
 		cls.student = cls._create_user(f"efstud-{hash}@example.com", "Eli", "Student", ["LMS Student"])
 		cls.moderator = cls._create_user(f"efmod-{hash}@example.com", "Mac", "Derator", ["Moderator"])
-		cls.course = cls._create_course(title=f"Guard Course {hash}", instructor=cls.moderator.email)
-		cls.enrollment = cls._create_enrollment(cls.student.email, cls.course.name)
+		cls.course = cls._create_course(title=f"Guard Course {hash}", instructor=cls.moderator.name)
+		cls.enrollment = cls._create_enrollment(cls.student.name, cls.course.name)
 
 	def _as(self, user, mutate):
 		frappe.session.user = user
@@ -33,21 +33,21 @@ class TestEnrollmentFieldGuard(BaseTestUtils):
 		def mutate(doc):
 			doc.progress = 100
 
-		self._as(self.student.email, mutate)
+		self._as(self.student.name, mutate)
 		self.assertEqual(self._stored("progress"), 0)
 
 	def test_student_cannot_set_purchased_certificate(self):
 		def mutate(doc):
 			doc.purchased_certificate = 1
 
-		self._as(self.student.email, mutate)
+		self._as(self.student.name, mutate)
 		self.assertEqual(self._stored("purchased_certificate"), 0)
 
 	def test_moderator_can_set_progress(self):
 		def mutate(doc):
 			doc.progress = 100
 
-		self._as(self.moderator.email, mutate)
+		self._as(self.moderator.name, mutate)
 		self.assertEqual(self._stored("progress"), 100)
 
 	def test_server_side_set_value_still_writes_progress(self):

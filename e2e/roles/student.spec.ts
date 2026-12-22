@@ -6,32 +6,45 @@ import { accounts, apiAs, loginAs, removeQuietly, usernameOf } from "./session";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// The learner joins a published course that is already on the site. The seed
-// adds one lesson to it that carries an "All Files" assignment, and removes
-// both again afterwards, so the course is left as it was found.
-const course = "spot-a-phishing-email";
-const chapter = "0001 Spot a phishing email";
+// Build a small published course for this role suite instead of relying on
+// optional demo content being installed on the site.
+const suffix = Date.now();
+const courseTitle = `E2E Student Course ${suffix}`;
+const chapterTitle = `E2E Student Chapter ${suffix}`;
 const assignmentTitle = "E2E All Files Assignment";
-const lessonTitle = "E2E assignment lesson";
-const readingLesson = "0018 Why phishing works";
+const oldAssignmentLessonTitle = "E2E assignment lesson";
+const readingLessonTitle = `E2E Reading Lesson ${suffix}`;
+const assignmentLessonTitle = `E2E Assignment Lesson ${suffix}`;
+const middleLessonTitles = Array.from(
+	{ length: 4 },
+	(_, index) => `E2E Student Lesson ${suffix}-${index + 2}`
+);
 
 let admin: Api;
 let student: { name: string; username: string } | undefined;
+let course: string | undefined;
+let chapter: string | undefined;
 let assignment: string | undefined;
+let readingLesson: string | undefined;
 let lesson: string | undefined;
 let enrollment: string | undefined;
+let lessonNames: string[] = [];
 
-const jsonContent = (text: string, assignmentName: string) =>
+const jsonContent = (text: string, assignmentName?: string) =>
 	JSON.stringify({
 		time: Date.now(),
 		version: "2.28.2",
 		blocks: [
 			{ id: "e2e-p", type: "paragraph", data: { text } },
-			{
-				id: "e2e-a",
-				type: "assignment",
-				data: { assignment: assignmentName },
-			},
+			...(assignmentName
+				? [
+						{
+							id: "e2e-a",
+							type: "assignment",
+							data: { assignment: assignmentName },
+						},
+					]
+				: []),
 		],
 	});
 
@@ -46,27 +59,21 @@ async function cleanup() {
 		)) {
 			await removeQuietly(admin, "LMS Assignment Submission", submission.name as string);
 		}
-		for (const progress of await admin.list("LMS Course Progress", { member }, ["name"])) {
+		for (const progress of await admin.list(
+			"LMS Course Progress",
+			{ member, course },
+			["name"]
+		)) {
 			await removeQuietly(admin, "LMS Course Progress", progress.name as string);
 		}
 	}
 	await removeQuietly(admin, "LMS Enrollment", enrollment);
-	if (lesson) {
-		// The chapter lists lessons in a child table; the row goes with it.
-		const doc = (await admin.get("frappe.client.get", {
-			doctype: "Course Chapter",
-			name: chapter,
-		})) as { lessons?: { lesson: string }[] };
-		await admin
-			.setValue("Course Chapter", chapter, {
-				lessons: (doc.lessons ?? [])
-					.filter((row) => row.lesson !== lesson)
-					.map((row) => ({ lesson: row.lesson })),
-			})
-			.catch(() => undefined);
-		await removeQuietly(admin, "Course Lesson", lesson);
+	for (const lessonName of lessonNames) {
+		await removeQuietly(admin, "Course Lesson", lessonName);
 	}
 	await removeQuietly(admin, "LMS Assignment", assignment);
+	await removeQuietly(admin, "Course Chapter", chapter);
+	await removeQuietly(admin, "LMS Course", course);
 }
 
 test.describe("LMS Student", () => {
@@ -80,7 +87,7 @@ test.describe("LMS Student", () => {
 		if (!found) throw new Error("student account missing");
 		student = found;
 
-		// A previous run's leftovers, so the seed below stays unique.
+		// Clean up leftovers from the earlier fixture before creating unique docs.
 		const [oldAssignment] = await admin.list("LMS Assignment", {
 			title: assignmentTitle,
 		});
@@ -98,52 +105,88 @@ test.describe("LMS Student", () => {
 			}
 			await removeQuietly(admin, "LMS Assignment", oldAssignment.name as string);
 		}
-		const [oldLesson] = await admin.list("Course Lesson", { title: lessonTitle });
+		const [oldLesson] = await admin.list("Course Lesson", {
+			title: oldAssignmentLessonTitle,
+		});
 		if (oldLesson) await removeQuietly(admin, "Course Lesson", oldLesson.name as string);
-		// An enrolment and any progress of this student in the course go too, so
-		// the seed below starts from a clean slate.
-		for (const row of await admin.list("LMS Course Progress", { member: student.name }, ["name"])) {
-			await removeQuietly(admin, "LMS Course Progress", row.name as string);
+
+		if (!(await admin.list("LMS Category", { name: "Business" })).length) {
+			await admin.insert({ doctype: "LMS Category", category: "Business" });
 		}
-		for (const row of await admin.list(
-			"LMS Enrollment",
-			{ member: student.name, course },
-			["name"]
-		)) {
-			await removeQuietly(admin, "LMS Enrollment", row.name as string);
-		}
+
+		const courseName = await admin.insert({
+			doctype: "LMS Course",
+			title: courseTitle,
+			short_introduction: "A course created by the student E2E suite.",
+			description: "<p>Course content for the student E2E suite.</p>",
+			category: "Business",
+			published: 1,
+		});
+		course = courseName;
+		const chapterName = await admin.insert({
+			doctype: "Course Chapter",
+			title: chapterTitle,
+			course: courseName,
+		});
+		chapter = chapterName;
+		await admin.setValue("LMS Course", courseName, {
+			chapters: [{ chapter: chapterName }],
+		});
 
 		assignment = await admin.insert({
 			doctype: "LMS Assignment",
 			title: assignmentTitle,
 			question: "<p>Upload any file type.</p>",
 			type: "All Files",
-			course,
+			course: courseName,
 			grade_assignment: 1,
 		});
-		// Content is Editor.js JSON: the assignment block is what places the
-		// assessment on the lesson, and saving the lesson writes the placement.
+
+		const readingLessonName = await admin.insert({
+			doctype: "Course Lesson",
+			title: readingLessonTitle,
+			chapter: chapterName,
+			course: courseName,
+			content: JSON.stringify({
+				time: Date.now(),
+				version: "2.28.2",
+				blocks: [
+					{
+						id: "e2e-reading",
+						type: "paragraph",
+						data: { text: "Phishing is the most common way an attack begins." },
+					},
+				],
+			}),
+		});
+		readingLesson = readingLessonName;
+		lessonNames = [readingLessonName];
+		for (const title of middleLessonTitles) {
+			lessonNames.push(
+				await admin.insert({
+					doctype: "Course Lesson",
+					title,
+					chapter: chapterName,
+					course: courseName,
+					content: jsonContent("A lesson created for E2E."),
+				})
+			);
+		}
 		lesson = await admin.insert({
 			doctype: "Course Lesson",
-			title: lessonTitle,
-			chapter,
-			course,
+			title: assignmentLessonTitle,
+			chapter: chapterName,
+			course: courseName,
 			body: "Upload any file below.",
 			content: jsonContent("Upload any file below.", assignment),
 		});
-		const chapterDoc = (await admin.get("frappe.client.get", {
-			doctype: "Course Chapter",
-			name: chapter,
-		})) as { lessons?: { lesson: string }[] };
-		await admin.setValue("Course Chapter", chapter, {
-			lessons: [
-				...(chapterDoc.lessons ?? []).map((row) => ({ lesson: row.lesson })),
-				{ lesson },
-			],
+		lessonNames.push(lesson);
+		await admin.setValue("Course Chapter", chapterName, {
+			lessons: lessonNames.map((lesson) => ({ lesson })),
 		});
 		enrollment = await admin.insert({
 			doctype: "LMS Enrollment",
-			course,
+			course: courseName,
 			member: student.name,
 		});
 	});
@@ -157,10 +200,12 @@ test.describe("LMS Student", () => {
 		await loginAs(page, accounts.student);
 
 		await page.goto(`/lms/courses/${course}`);
-		await expect(page.getByRole("heading", { name: "Spot a phishing email" }).first()).toBeVisible({
+		await expect(
+			page.getByRole("heading", { name: courseTitle }).first()
+		).toBeVisible({ timeout: 20000 });
+		await expect(page.getByText(assignmentLessonTitle)).toBeVisible({
 			timeout: 20000,
 		});
-		await expect(page.getByText(lessonTitle)).toBeVisible({ timeout: 20000 });
 	});
 
 	test("opens a reading lesson and completes it", async ({ page }) => {
@@ -168,7 +213,9 @@ test.describe("LMS Student", () => {
 		await page.goto(`/lms/courses/${course}/learn/1-1`);
 
 		await expect(
-			page.getByText("Phishing is the most common way an attack", { exact: false })
+			page.getByText("Phishing is the most common way an attack", {
+				exact: false,
+			})
 		).toBeVisible({ timeout: 20000 });
 
 		// A reading lesson completes on its own once the dwell timer runs out

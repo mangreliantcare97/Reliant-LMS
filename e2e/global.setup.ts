@@ -11,7 +11,7 @@ import { csrfToken } from "./helpers";
 // playwright.config.ts's `e2e` project, and specs that need their own fixtures (a
 // course, a quiz, an instructor) create those themselves in `test.beforeAll`.
 setup("authenticate", async ({ playwright }) => {
-	const user = process.env.PLAYWRIGHT_TEST_USER || "frappe@example.com";
+	const user = process.env.PLAYWRIGHT_TEST_USER || "Administrator";
 	const password = process.env.PLAYWRIGHT_ADMIN_PASSWORD || "admin";
 
 	// Not the `request` fixture: its base URL is the browser's by-name origin,

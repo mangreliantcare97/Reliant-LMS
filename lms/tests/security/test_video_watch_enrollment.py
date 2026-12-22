@@ -17,10 +17,10 @@ class TestVideoWatchEnrollment(BaseTestUtils):
 		cls.enrolled = cls._create_user(f"venr-{hash}@example.com", "Ed", "Enrolled", ["LMS Student"])
 		cls.outsider = cls._create_user(f"vout-{hash}@example.com", "Ozzy", "Outsider", ["LMS Student"])
 
-		cls.course = cls._create_course(title=f"Video Course {hash}", instructor=cls.instructor.email)
+		cls.course = cls._create_course(title=f"Video Course {hash}", instructor=cls.instructor.name)
 		cls.chapter = cls._create_chapter(f"VChapter {hash}", cls.course.name)
 		cls.lesson = cls._create_lesson(f"VLesson {hash}", cls.chapter.name, cls.course.name)
-		cls._create_enrollment(cls.enrolled.email, cls.course.name)
+		cls._create_enrollment(cls.enrolled.name, cls.course.name)
 		cls.videos = [{"source": "https://example.com/v.mp4", "watch_time": 999}]
 
 	def _watch_records(self, member):
@@ -35,9 +35,9 @@ class TestVideoWatchEnrollment(BaseTestUtils):
 
 	def test_non_enrolled_user_cannot_track(self):
 		with self.assertRaises(frappe.PermissionError):
-			self._call(self.outsider.email)
-		self.assertEqual(self._watch_records(self.outsider.email), 0)
+			self._call(self.outsider.name)
+		self.assertEqual(self._watch_records(self.outsider.name), 0)
 
 	def test_enrolled_user_can_track(self):
-		self._call(self.enrolled.email)
-		self.assertEqual(self._watch_records(self.enrolled.email), 1)
+		self._call(self.enrolled.name)
+		self.assertEqual(self._watch_records(self.enrolled.name), 1)

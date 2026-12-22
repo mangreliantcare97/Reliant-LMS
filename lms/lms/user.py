@@ -249,7 +249,6 @@ def sign_up(
 				raise
 			time.sleep(0.1 * (attempt + 1))
 
-	set_country_from_ip(None, user.name)
 	return reply
 
 

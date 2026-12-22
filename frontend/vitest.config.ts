@@ -64,6 +64,7 @@ export default defineConfig({
 		environment: 'jsdom',
 		globals: true,
 		include: ['src/tests/**/*.test.{ts,js}'],
+		maxWorkers: 4,
 		// Registers v-safe-html the way main.js does, so a component test does
 		// not have to know which components use the directive.
 		setupFiles: ['src/tests/setup.ts'],

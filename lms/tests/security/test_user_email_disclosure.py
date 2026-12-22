@@ -359,7 +359,13 @@ class TestUserEmailDisclosure(BaseTestUtils):
 				lambda: api.send_batch_announcement(self.batch, "Hi", "Body", "reply@example.com"),
 			)
 		bcc = set(make.call_args.kwargs["bcc"].split(", "))
-		self.assertEqual(bcc, {self.student, self.other})
+		self.assertEqual(
+			bcc,
+			{
+				frappe.db.get_value("User", self.student, "email"),
+				frappe.db.get_value("User", self.other, "email"),
+			},
+		)
 		self.assertEqual(make.call_args.kwargs["recipients"], "reply@example.com")
 
 	def test_announcement_is_queued_once_while_pending(self):

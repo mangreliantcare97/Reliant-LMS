@@ -26,8 +26,8 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 		cls.instructor = instructor
 		cls.buyer = cls._create_user(f"pcv-buyer-{suffix}@example.com", "Pcv", "Buyer", ["LMS Student"])
 		cls.other = cls._create_user(f"pcv-other-{suffix}@example.com", "Pcv", "Other", ["LMS Student"])
-		cls.course = cls._create_course(f"PCV Course {suffix}", instructor.email)
-		cls.cheap_course = cls._create_course(f"PCV Cheap Course {suffix}", instructor.email)
+		cls.course = cls._create_course(f"PCV Course {suffix}", instructor.name)
+		cls.cheap_course = cls._create_course(f"PCV Cheap Course {suffix}", instructor.name)
 		for course, price in ((cls.course, PRICE), (cls.cheap_course, 10)):
 			course.db_set({"paid_course": 1, "course_price": price, "currency": "GBP"})
 
@@ -36,13 +36,13 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 		patcher = mock_razorpay()
 		self.razorpay = patcher.__enter__()
 		self.addCleanup(patcher.__exit__, None, None, None)
-		frappe.set_user(self.buyer.email)
+		frappe.set_user(self.buyer.name)
 
 	def _payment(self, member=None, course=None, amount=PRICE, currency="GBP"):
 		payment = frappe.new_doc("LMS Payment")
 		payment.update(
 			{
-				"member": member or self.buyer.email,
+				"member": member or self.buyer.name,
 				"billing_name": "Pcv Buyer",
 				"amount": amount,
 				"currency": currency,
@@ -77,7 +77,7 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 	def _enrolled(self, course=None):
 		return bool(
 			frappe.db.exists(
-				"LMS Enrollment", {"member": self.buyer.email, "course": (course or self.course).name}
+				"LMS Enrollment", {"member": self.buyer.name, "course": (course or self.course).name}
 			)
 		)
 
@@ -206,13 +206,13 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 	def test_a_verified_payment_from_another_session_enrolls_its_member(self):
 		"""Razorpay vouches for the money, so the payment's member is enrolled and the
 		session that carried the callback gets nothing."""
-		payment = self._payment(member=self.other.email)
+		payment = self._payment(member=self.other.name)
 		self.razorpay.add_payment("pay_x", receipt=payment.name, amount=PRICE * 100)
 
 		self._callback(payment)
 
 		self.assertEqual(self._paid(payment), 1)
-		self.assertTrue(self._enrolled_member(self.other.email))
+		self.assertTrue(self._enrolled_member(self.other.name))
 		self.assertFalse(self._enrolled())
 
 	def test_a_guest_callback_enrolls_the_member_who_paid(self):
@@ -230,7 +230,7 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 
 	def test_a_guest_callback_marks_the_members_certificate_purchased(self):
 		frappe.set_user("Administrator")
-		enrollment = self._create_enrollment(self.buyer.email, self.course.name)
+		enrollment = self._create_enrollment(self.buyer.name, self.course.name)
 		payment = self._payment()
 		payment.db_set("payment_for_certificate", 1)
 		self.razorpay.add_payment("pay_x", receipt=payment.name, amount=PRICE * 100)
@@ -246,12 +246,12 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 
 	def test_a_guest_callback_enrolls_the_member_in_a_paid_batch(self):
 		frappe.set_user("Administrator")
-		self._create_evaluator(self.instructor.email)
+		self._create_evaluator(self.instructor.name)
 		batch = self._create_batch(
 			self.course.name,
-			instructor=self.instructor.email,
+			instructor=self.instructor.name,
 			title=f"PCV Batch {frappe.generate_hash(length=6)}",
-			evaluator=self.instructor.email,
+			evaluator=self.instructor.name,
 		)
 		batch.db_set({"paid_batch": 1, "amount": PRICE, "currency": "GBP"})
 		payment = self._payment()
@@ -272,9 +272,9 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 
 		self.assertEqual(self._paid(payment), 1)
 		enrollment = frappe.db.get_value(
-			"LMS Batch Enrollment", {"batch": batch.name, "member": self.buyer.email}, ["owner", "payment"]
+			"LMS Batch Enrollment", {"batch": batch.name, "member": self.buyer.name}, ["owner", "payment"]
 		)
-		self.assertEqual(enrollment, (self.buyer.email, payment.name))
+		self.assertEqual(enrollment, (self.buyer.name, payment.name))
 		self.assertFalse(frappe.db.exists("LMS Batch Enrollment", {"batch": batch.name, "member": "Guest"}))
 		# The confirmation is sent for the member, not refused for the Guest session.
 		log_error.assert_not_called()
@@ -282,12 +282,12 @@ class TestPaymentCallbackVerification(BaseTestUtils):
 	def test_an_unverified_gateway_callback_from_another_session_is_refused(self):
 		"""Without a gateway lookup behind it, only the payment's own member may
 		complete a payment."""
-		payment = self._payment(member=self.other.email)
+		payment = self._payment(member=self.other.name)
 
 		self._callback(payment, payment_gateway="PayPal", razorpay_payment_id=None)
 
 		self.assertEqual(self._paid(payment), 0)
-		self.assertFalse(self._enrolled_member(self.other.email))
+		self.assertFalse(self._enrolled_member(self.other.name))
 
 	def test_payment_for_another_course_is_refused(self):
 		cheap = self._payment(course=self.cheap_course, amount=10)

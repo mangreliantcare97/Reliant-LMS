@@ -29,17 +29,17 @@ class TestCourseProgressIDOR(BaseTestUtils):
 		cls.instructor = cls._create_user(
 			f"pinstr-{hash}@example.com", "Pat", "Instr", ["Course Creator", "Moderator"]
 		)
-		cls.course = cls._create_course(title=f"Progress Course {hash}", instructor=cls.instructor.email)
+		cls.course = cls._create_course(title=f"Progress Course {hash}", instructor=cls.instructor.name)
 		cls.chapter = cls._create_chapter(f"PChapter {hash}", cls.course.name)
 		cls.lesson = cls._create_lesson(f"PLesson {hash}", cls.chapter.name, cls.course.name)
 
 	def test_student_cannot_insert_progress_for_another_member(self):
-		frappe.session.user = self.attacker.email
+		frappe.session.user = self.attacker.name
 		try:
 			doc = frappe.get_doc(
 				{
 					"doctype": "LMS Course Progress",
-					"member": self.victim.email,
+					"member": self.victim.name,
 					"course": self.course.name,
 					"lesson": self.lesson.name,
 					"status": "Complete",
@@ -55,7 +55,7 @@ class TestCourseProgressIDOR(BaseTestUtils):
 		# A blank member is filled in from the session, not left for the caller to
 		# supply: enforce_member_ownership sets self.member unconditionally once the
 		# ownership check passes, whether or not the caller supplied a value.
-		frappe.session.user = self.attacker.email
+		frappe.session.user = self.attacker.name
 		try:
 			doc = frappe.get_doc(
 				{
@@ -66,6 +66,6 @@ class TestCourseProgressIDOR(BaseTestUtils):
 				}
 			)
 			doc.insert(ignore_permissions=True)
-			self.assertEqual(doc.member, self.attacker.email)
+			self.assertEqual(doc.member, self.attacker.name)
 		finally:
 			frappe.session.user = "Administrator"

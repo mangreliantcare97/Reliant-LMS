@@ -23,12 +23,12 @@ class TestSaveProgressEnrollmentLifecycle(BaseTestUtils):
 			"wh-instructor@example.com", "Webhook", "Instructor", ["Course Creator"]
 		)
 		cls.student = cls._create_user("wh-student@example.com", "Webhook", "Student", ["LMS Student"])
-		cls.course = cls._create_course(instructor=cls.instructor.email)
+		cls.course = cls._create_course(instructor=cls.instructor.name)
 		cls.chapter = cls._create_chapter("WH Chapter", cls.course.name)
 		cls._create_chapter_reference(cls.course.name, cls.chapter.name)
 		cls.lesson = cls._create_lesson("WH Lesson", cls.chapter.name, cls.course.name)
 		cls._create_lesson_reference(cls.chapter.name, cls.lesson.name)
-		cls.enrollment = cls._create_enrollment(cls.student.email, cls.course.name)
+		cls.enrollment = cls._create_enrollment(cls.student.name, cls.course.name)
 
 		original_capture = course_lesson.capture
 		course_lesson.capture = lambda *a, **k: None
@@ -60,7 +60,7 @@ class TestSaveProgressEnrollmentLifecycle(BaseTestUtils):
 			document.run_webhooks = original_run_webhooks
 
 	def _save_progress_as_student(self):
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 		try:
 			return course_lesson.save_progress(self.lesson.name, self.course.name)
 		finally:
@@ -223,7 +223,7 @@ class TestSaveProgressEnrollmentLifecycle(BaseTestUtils):
 			{
 				"doctype": "LMS Program",
 				"title": "Empty WH Program",
-				"program_members": [{"member": self.student.email}],
+				"program_members": [{"member": self.student.name}],
 			}
 		).insert(ignore_permissions=True)
 
@@ -271,7 +271,7 @@ class TestSaveProgressEnrollmentLifecycle(BaseTestUtils):
 		frappe.get_doc(
 			{
 				"doctype": "LMS Course Progress",
-				"member": self.student.email,
+				"member": self.student.name,
 				"course": self.course.name,
 				"lesson": self.lesson.name,
 				"status": "Complete",
@@ -280,7 +280,7 @@ class TestSaveProgressEnrollmentLifecycle(BaseTestUtils):
 		frappe.db.set_value("LMS Enrollment", self.enrollment.name, "progress", 0, update_modified=False)
 
 		with self._record_enrollment_events() as events:
-			utils.recalculate_course_progress(self.course.name, self.student.email)
+			utils.recalculate_course_progress(self.course.name, self.student.name)
 
 		self.assertIn("on_update", events)
 

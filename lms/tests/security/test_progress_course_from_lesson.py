@@ -26,11 +26,11 @@ class TestProgressCourseFromLesson(BaseTestUtils):
 		cls.course_a, (cls.lesson_a,) = cls._make_course(f"PCL Open {hash}", 1)
 		cls.course_b, cls.lessons_b = cls._make_course(f"PCL Sequential {hash}", 3)
 		frappe.db.set_value("LMS Course", cls.course_b.name, "enforce_lesson_completion", 1)
-		cls._create_enrollment(cls.student.email, cls.course_a.name)
+		cls._create_enrollment(cls.student.name, cls.course_a.name)
 
 	@classmethod
 	def _make_course(cls, title, lesson_count):
-		course = cls._create_course(title=title, instructor=cls.author.email)
+		course = cls._create_course(title=title, instructor=cls.author.name)
 		chapter = cls._create_chapter(f"{title} Chapter", course.name)
 		cls._create_chapter_reference(course.name, chapter.name)
 		lessons = [
@@ -44,17 +44,17 @@ class TestProgressCourseFromLesson(BaseTestUtils):
 		return course, lessons
 
 	def _progress_rows(self, lesson):
-		return frappe.db.count("LMS Course Progress", {"lesson": lesson, "member": self.student.email})
+		return frappe.db.count("LMS Course Progress", {"lesson": lesson, "member": self.student.name})
 
 	def _as_student(self, *args, **kwargs):
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 		try:
 			return save_progress(*args, **kwargs)
 		finally:
 			frappe.set_user("Administrator")
 
 	def _enroll_in_b(self):
-		self._create_enrollment(self.student.email, self.course_b.name)
+		self._create_enrollment(self.student.name, self.course_b.name)
 
 	def test_enrollment_in_another_course_does_not_admit_the_lesson(self):
 		locked = self.lessons_b[1].name
@@ -114,7 +114,7 @@ class TestProgressCourseFromLesson(BaseTestUtils):
 			("no-such-lesson", self.course_a.name, "Invalid lesson"),
 		):
 			with self.subTest(lesson=lesson, course=course):
-				frappe.set_user(self.student.email)
+				frappe.set_user(self.student.name)
 				try:
 					with self.assertRaisesRegex(frappe.ValidationError, message):
 						unvalidated(lesson, course)
@@ -152,7 +152,7 @@ class TestProgressCourseFromLesson(BaseTestUtils):
 		quiz_details = frappe._dict(
 			lesson=self.lesson_a.name, course=self.course_b.name, passing_percentage=0
 		)
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 		try:
 			save_progress_after_quiz(quiz_details)
 		finally:
@@ -178,8 +178,8 @@ class TestUpdateLessonIndexCourseMove(BaseTestUtils):
 		self.owner_b = self._create_user(f"pcl-owner-b-{hash}@example.com", "Owner", "B", ["Course Creator"])
 		self.moderator = self._create_user(f"pcl-mod-{hash}@example.com", "Mod", "Erator", ["Moderator"])
 
-		self.course_a = self._create_course(title=f"PCL Move A {hash}", instructor=self.owner_a.email)
-		self.course_b = self._create_course(title=f"PCL Move B {hash}", instructor=self.owner_b.email)
+		self.course_a = self._create_course(title=f"PCL Move A {hash}", instructor=self.owner_a.name)
+		self.course_b = self._create_course(title=f"PCL Move B {hash}", instructor=self.owner_b.name)
 		self.chapter_a = self._create_chapter(f"PCL Move A Chapter {hash}", self.course_a.name)
 		self.chapter_b = self._create_chapter(f"PCL Move B Chapter {hash}", self.course_b.name)
 		self._create_chapter_reference(self.course_a.name, self.chapter_a.name)
@@ -195,7 +195,7 @@ class TestUpdateLessonIndexCourseMove(BaseTestUtils):
 			frappe.set_user("Administrator")
 
 	def test_a_permitted_move_updates_the_lessons_stored_chapter_and_course(self):
-		self._move(self.moderator.email)
+		self._move(self.moderator.name)
 
 		moved = frappe.get_doc("Course Lesson", self.lesson.name)
 		self.assertEqual(moved.chapter, self.chapter_b.name)
@@ -203,7 +203,7 @@ class TestUpdateLessonIndexCourseMove(BaseTestUtils):
 
 	def test_moving_into_a_course_you_cannot_modify_is_refused(self):
 		with self.assertRaises(frappe.PermissionError):
-			self._move(self.owner_a.email)
+			self._move(self.owner_a.name)
 
 		unmoved = frappe.get_doc("Course Lesson", self.lesson.name)
 		self.assertEqual(unmoved.chapter, self.chapter_a.name)

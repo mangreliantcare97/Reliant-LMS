@@ -11,15 +11,15 @@ class TestCertificateBatch(BaseTestUtils):
 
 	def setUp(self):
 		super().setUp()
-		self._create_user("frappe@example.com", "Frappe", "Admin", ["Moderator", "Course Creator"])
-		self._create_evaluator("frappe@example.com")
+		self.admin = self._create_user("frappe@example.com", "Frappe", "Admin", ["Moderator", "Course Creator"])
+		self._create_evaluator(self.admin.name)
 		self.student = self._create_user("cert-batch@example.com", "Cert", "Batch", ["LMS Student"])
 		self.course = self._create_course(title="Certificate Batch Course")
 		self.second_course = self._create_course(title="Certificate Batch Second Course")
 		for course in (self.course, self.second_course):
 			course.db_set("enable_certification", 1)
 		self.batch = self._create_batch(self.course.name, title="Certificate Batch")
-		self.batch.append("courses", {"course": self.second_course.name, "evaluator": "frappe@example.com"})
+		self.batch.append("courses", {"course": self.second_course.name, "evaluator": self.admin.name})
 		self.batch.save()
 		self._create_batch_enrollment(self.student.name, self.batch.name)
 

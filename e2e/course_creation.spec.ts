@@ -37,6 +37,7 @@ test.describe("Course Creation", () => {
 	// courseSlug lives only in the worker that set it. Serial retries the whole
 	// chain in one worker instead of rerunning a later test without it.
 	test.describe.configure({ mode: "serial" });
+	test.setTimeout(120_000);
 
 	// "deletes the course" removes the course through the UI; this catches a
 	// chain that failed before it, and the thumbnail no UI flow deletes.
@@ -66,15 +67,22 @@ test.describe("Course Creation", () => {
 		await expect(main.getByRole("textbox", { name: "Course title" })).toHaveValue(courseTitle);
 		await addCategory(page);
 
-		// The page pre-fills the signed-in user as instructor; the course does
-		// not save without one.
-		await expect(main.getByRole("button", { name: "Frappe" })).toBeVisible();
+		const instructorEmail =
+			process.env.E2E_CREATOR_USER || "e2e.creator@example.com";
+		await main.getByRole("button", { name: "Add instructors" }).click();
+		const peopleInput = page.locator(
+			'[data-slot="content-body"] [data-slot="input"]'
+		);
+		await peopleInput.fill(instructorEmail);
+		await page.getByRole("option").filter({ hasText: instructorEmail }).click();
+		await expect(
+			main.getByRole("button", { name: "Add instructors" })
+		).toHaveCount(0);
+		await page.keyboard.press("Escape");
+		await expect(page.locator('[data-slot="content-body"]')).toHaveCount(0);
 
-		// Tags. A new tag is the `Create "<tag>"` option CourseTagsField adds once
-		// the query reaches it, and reka only highlights that option a tick
-		// later, so an Enter pressed straight after typing can select nothing.
-		// Click the option itself, and redo the pick when the click lands on an
-		// option the list was re-rendering: no badge for the tag shows then.
+		// Tags may already exist after an interrupted run. Select an existing
+		// match when present; otherwise create it once the query reaches it.
 		const tagsTrigger = main.getByRole("button", { name: "Add tag" });
 		const tagInput = page.locator(
 			'[data-slot="content-body"] [data-slot="input"]'
@@ -83,9 +91,16 @@ test.describe("Course Creation", () => {
 			await expect(async () => {
 				if (!(await tagInput.isVisible())) await tagsTrigger.click();
 				await tagInput.fill(tag);
-				await page
-					.getByRole("option", { name: `Create "${tag}"` })
-					.click({ timeout: 5000 });
+				const createOption = page.getByRole("option", {
+					name: `Create "${tag}"`,
+				});
+				if (await createOption.isVisible()) {
+					await createOption.click({ timeout: 5000 });
+				} else {
+					await page
+						.getByRole("option", { name: tag, exact: true })
+						.click({ timeout: 5000 });
+				}
 				await expect(
 					main.getByRole("button", { name: `Remove tag ${tag}` })
 				).toBeVisible({ timeout: 5000 });

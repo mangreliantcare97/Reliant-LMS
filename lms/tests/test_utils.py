@@ -72,10 +72,10 @@ class TestLMSUtils(BaseTestUtils):
 		self.assertEqual(slugify("Hello World", ["hello-world", "hello-world-2"]), "hello-world-3")
 
 	def test_get_membership(self):
-		membership = get_membership(self.course.name, self.student1.email)
+		membership = get_membership(self.course.name, self.student1.name)
 		self.assertIsNotNone(membership)
 		self.assertEqual(membership.course, self.course.name)
-		self.assertEqual(membership.member, self.student1.email)
+		self.assertEqual(membership.member, self.student1.name)
 
 	def test_get_chapters(self):
 		chapters = get_chapters(self.course.name)
@@ -92,7 +92,7 @@ class TestLMSUtils(BaseTestUtils):
 	def test_get_instructors(self):
 		instructors = get_instructors("LMS Course", self.course.name)
 		self.assertEqual(len(instructors), len(self.course.instructors))
-		self.assertEqual(instructors[0].name, "frappe@example.com")
+		self.assertEqual(instructors[0].name, self.admin.name)
 
 	def test_get_average_rating(self):
 		average_rating = get_average_rating(self.course.name)
@@ -140,7 +140,7 @@ class TestLMSUtils(BaseTestUtils):
 				"description": "A course with no reviews.",
 				"category": self.course.category,
 				"published": 1,
-				"instructors": [{"instructor": "frappe@example.com"}],
+				"instructors": [{"instructor": self.admin.name}],
 			}
 		)
 		course.save()
@@ -158,7 +158,7 @@ class TestLMSUtils(BaseTestUtils):
 			self.assertEqual(get_lesson_url(self.course.name, lesson.number), expected_url)
 
 	def test_is_instructor(self):
-		frappe.session.user = "frappe@example.com"
+		frappe.session.user = self.admin.name
 		self.assertTrue(is_instructor(self.course.name))
 		frappe.session.user = "Administrator"
 		self.assertFalse(is_instructor(self.course.name))
@@ -168,12 +168,12 @@ class TestLMSUtils(BaseTestUtils):
 			(
 				"course_instructor",
 				has_course_instructor_role,
-				["frappe@example.com"],
-				["student1@example.com"],
+				[self.admin.name],
+				[self.student1.name],
 			),
-			("moderator", has_moderator_role, ["frappe@example.com"], ["student2@example.com"]),
-			("evaluator", has_evaluator_role, ["frappe@example.com"], ["student2@example.com"]),
-			("student", has_student_role, ["student1@example.com", "student2@example.com"], []),
+			("moderator", has_moderator_role, [self.admin.name], [self.student2.name]),
+			("evaluator", has_evaluator_role, [self.admin.name], [self.student2.name]),
+			("student", has_student_role, [self.student1.name, self.student2.name], []),
 		]
 		for case, checker, holders, non_holders in cases:
 			with self.subTest(case=case):
@@ -183,16 +183,16 @@ class TestLMSUtils(BaseTestUtils):
 					self.assertIsNone(checker(non_holder))
 
 	def test_is_certified(self):
-		frappe.session.user = self.student1.email
+		frappe.session.user = self.student1.name
 		self.assertIsNotNone(is_certified(self.course.name))
-		frappe.session.user = self.student2.email
+		frappe.session.user = self.student2.name
 		self.assertIsNone(is_certified(self.course.name))
 		frappe.session.user = "Administrator"
 
 	def test_rating_validation(self):
 		student3 = self._create_user("student3@example.com", "Emily", "Cooper", ["LMS Student"])
 		with self.assertRaises(frappe.exceptions.ValidationError):
-			frappe.session.user = student3.email
+			frappe.session.user = student3.name
 			review = frappe.new_doc("LMS Course Review")
 			review.course = self.course.name
 			review.rating = -0.5
@@ -207,7 +207,7 @@ class TestLMSUtils(BaseTestUtils):
 		self._create_enrollment(reviewer.email, self.course.name)
 		review = self._add_rating(self.course.name, reviewer.email, 0.8, "First take")
 
-		frappe.session.user = reviewer.email
+		frappe.session.user = reviewer.name
 		review.review = "Updated my mind, great course"
 		review.rating = 0.6
 		review.save()
@@ -222,7 +222,7 @@ class TestLMSUtils(BaseTestUtils):
 		self._add_rating(self.course.name, reviewer.email, 0.8, "First take")
 
 		with self.assertRaises(frappe.exceptions.ValidationError):
-			frappe.session.user = reviewer.email
+			frappe.session.user = reviewer.name
 			duplicate = frappe.new_doc("LMS Course Review")
 			duplicate.update({"course": self.course.name, "rating": 0.5, "review": "Reviewing again"})
 			duplicate.save()
@@ -237,7 +237,7 @@ class TestLMSUtils(BaseTestUtils):
 		review = self._add_rating(other_course.name, reviewer.email, 0.6, "Second course")
 
 		with self.assertRaises(frappe.exceptions.ValidationError):
-			frappe.session.user = reviewer.email
+			frappe.session.user = reviewer.name
 			review.course = self.course.name
 			review.save()
 		frappe.session.user = "Administrator"
@@ -335,7 +335,7 @@ class TestLMSUtils(BaseTestUtils):
 					"description": "Second course description.",
 					"category": "Marketing",
 					"published": 1,
-					"instructors": [{"instructor": other.email}],
+					"instructors": [{"instructor": other.name}],
 				}
 			)
 			second.save()
@@ -358,7 +358,7 @@ class TestLMSUtils(BaseTestUtils):
 					"description": "Draft description.",
 					"category": "Hidden",
 					"published": 0,
-					"instructors": [{"instructor": "frappe@example.com"}],
+					"instructors": [{"instructor": self.admin.name}],
 				}
 			)
 			draft.save()

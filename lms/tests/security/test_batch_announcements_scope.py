@@ -124,7 +124,12 @@ class TestBatchAnnouncementsScope(BaseTestUtils):
 		frappe.set_user(self.instructor)
 		try:
 			with patch.dict(frappe.local.flags, {"mute_emails": True}):
-				send_batch_announcement(self.batch, "Sent without desk access", "Body", self.instructor)
+				send_batch_announcement(
+					self.batch,
+					"Sent without desk access",
+					"Body",
+					frappe.db.get_value("User", self.instructor, "email"),
+				)
 		finally:
 			frappe.set_user("Administrator")
 
@@ -138,7 +143,13 @@ class TestBatchAnnouncementsScope(BaseTestUtils):
 			["lms_batch_announcement", "bcc"],
 			as_dict=True,
 		)
-		self.assertEqual(communication, {"lms_batch_announcement": 1, "bcc": self.student})
+		self.assertEqual(
+			communication,
+			{
+				"lms_batch_announcement": 1,
+				"bcc": frappe.db.get_value("User", self.student, "email"),
+			},
+		)
 
 	def test_the_patch_marks_past_announcements_only(self):
 		self._mail("Past announcement", user=self.instructor, announcement=0, bcc=self.student)

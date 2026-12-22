@@ -111,9 +111,17 @@ class BaseTestUtils(IntegrationTestCase):
 			)
 
 	@classmethod
+	def _user_name(cls, user):
+		"""The User name for an email or a User name."""
+		if not user or user in frappe.STANDARD_USERS:
+			return user
+		return frappe.db.get_value("User", {"email": user}, "name") or user
+
+	@classmethod
 	def _create_user(cls, email, first_name, last_name, roles, user_type="Website User"):
-		if frappe.db.exists("User", email):
-			return frappe.get_doc("User", email)
+		existing = cls._user_name(email)
+		if existing and existing != email or frappe.db.exists("User", email):
+			return frappe.get_doc("User", existing or email)
 
 		user = frappe.new_doc("User")
 		user.update(
@@ -132,6 +140,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_course(cls, title="Utility Course", instructor="frappe@example.com"):
+		instructor = cls._user_name(instructor)
 		existing = frappe.db.exists("LMS Course", {"title": title})
 		if existing:
 			return frappe.get_doc("LMS Course", existing)
@@ -231,6 +240,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_enrollment(cls, member, course):
+		member = cls._user_name(member)
 		existing = frappe.db.exists("LMS Enrollment", {"course": course, "member": member})
 		if existing:
 			return frappe.get_doc("LMS Enrollment", existing)
@@ -242,6 +252,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_progress(cls, member, course, lesson):
+		member = cls._user_name(member)
 		progress = frappe.new_doc("LMS Course Progress")
 		progress.update({"member": member, "course": course, "lesson": lesson})
 		progress.insert()
@@ -249,6 +260,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_evaluator(cls, evaluator_email="frappe@example.com"):
+		evaluator_email = cls._user_name(evaluator_email)
 		if frappe.db.exists("Course Evaluator", evaluator_email):
 			evaluator = frappe.get_doc("Course Evaluator", evaluator_email)
 			# The window is relative to the day it was written, and this doc
@@ -280,6 +292,7 @@ class BaseTestUtils(IntegrationTestCase):
 		the course, so a fixture skips the paid-certificate validation."""
 		from lms.lms.people import GRADER, add_missing_rows
 
+		evaluator = cls._user_name(evaluator)
 		add_missing_rows("LMS Course", course, [(evaluator, GRADER)])
 		frappe.db.set_value("LMS Course", course, "evaluator", evaluator)
 
@@ -291,6 +304,8 @@ class BaseTestUtils(IntegrationTestCase):
 		title="Utility Training",
 		evaluator="frappe@example.com",
 	):
+		instructor = cls._user_name(instructor)
+		evaluator = cls._user_name(evaluator)
 		existing = frappe.db.exists("LMS Batch", {"title": title})
 		if existing:
 			return frappe.get_doc("LMS Batch", existing)
@@ -317,6 +332,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_batch_enrollment(cls, member, batch):
+		member = cls._user_name(member)
 		existing = frappe.db.exists("LMS Batch Enrollment", {"batch": batch, "member": member})
 		if existing:
 			return frappe.get_doc("LMS Batch Enrollment", existing)
@@ -328,6 +344,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _add_rating(cls, course, member, rating, review_text):
+		member = cls._user_name(member)
 		existing = frappe.db.exists("LMS Course Review", {"course": course, "owner": member})
 		if existing:
 			return frappe.get_doc("LMS Course Review", existing)
@@ -348,6 +365,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_certificate(cls, course, member):
+		member = cls._user_name(member)
 		existing = frappe.db.exists("LMS Certificate", {"course": course, "member": member})
 		if existing:
 			return frappe.get_doc("LMS Certificate", existing)
@@ -414,7 +432,7 @@ class BaseTestUtils(IntegrationTestCase):
 	def _set_authors(cls, doctype: str, name: str, users: list[str]):
 		"""Replace the stored `authors` rows outright, leaving `owner` untouched."""
 		doc = frappe.get_doc(doctype, name)
-		doc.set("authors", [{"author": user} for user in users])
+		doc.set("authors", [{"author": cls._user_name(user)} for user in users])
 		# nosemgrep: lms-unjustified-ignore-permissions - fixture seeding, not the permission under test
 		doc.save(ignore_permissions=True)
 
@@ -573,6 +591,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_lesson_progress(cls, member, course, lesson):
+		member = cls._user_name(member)
 		existing = frappe.db.exists(
 			"LMS Course Progress", {"member": member, "course": course, "lesson": lesson}
 		)
@@ -586,6 +605,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_quiz_submission(cls, member):
+		member = cls._user_name(member)
 		existing = frappe.db.exists("LMS Quiz Submission", {"quiz": cls.quiz.name, "member": member})
 		if existing:
 			return frappe.get_doc("LMS Quiz Submission", existing)
@@ -605,6 +625,7 @@ class BaseTestUtils(IntegrationTestCase):
 
 	@classmethod
 	def _create_assignment_submission(cls, member):
+		member = cls._user_name(member)
 		existing = frappe.db.exists(
 			"LMS Assignment Submission", {"assignment": cls.assignment.name, "member": member}
 		)

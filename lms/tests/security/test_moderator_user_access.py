@@ -83,8 +83,8 @@ class TestModeratorUserAccess(BaseTestUtils):
 		email = f"muanew-{self.hash}@example.com"
 		member = add_member(email, "Nia", "New")
 
-		self.assertEqual(member["name"], email)
-		self.assertEqual(frappe.db.get_value("User", email, "user_type"), "Website User")
+		self.assertEqual(member["email"], email)
+		self.assertEqual(frappe.db.get_value("User", member["name"], "user_type"), "Website User")
 
 	def test_a_new_member_gets_a_password_the_admin_can_send(self):
 		frappe.set_user(self.moderator.name)
@@ -92,17 +92,17 @@ class TestModeratorUserAccess(BaseTestUtils):
 		member = add_member(email, "Pat", "Pass")
 
 		self.assertTrue(member["password"])
-		self.assertEqual(check_password(email, member["password"]), email)
+		self.assertEqual(check_password(member["name"], member["password"]), member["name"])
 
 	def test_a_moderator_resets_a_members_password(self):
 		frappe.set_user(self.moderator.name)
 		email = f"muareset-{self.hash}@example.com"
-		add_member(email, "Rita", "Reset")
+		member = add_member(email, "Rita", "Reset")
 
-		reset = reset_member_password(email)
+		reset = reset_member_password(member["name"])
 
 		self.assertTrue(reset["password"])
-		self.assertEqual(check_password(email, reset["password"]), email)
+		self.assertEqual(check_password(member["name"], reset["password"]), member["name"])
 
 	def test_a_moderator_cannot_reset_a_system_managers_password(self):
 		frappe.set_user(self.moderator.name)
@@ -118,7 +118,7 @@ class TestModeratorUserAccess(BaseTestUtils):
 			profile={"phone": "123", "bio": "<p>Hi</p><form>x</form>", "user_type": "System User"},
 		)
 
-		row = frappe.db.get_value("User", email, ["phone", "bio", "user_type"], as_dict=True)
+		row = frappe.db.get_value("User", {"email": email}, ["phone", "bio", "user_type"], as_dict=True)
 		self.assertEqual(row.phone, "123")
 		self.assertNotIn("<form", row.bio)
 		self.assertEqual(row.user_type, "Website User")
@@ -126,7 +126,7 @@ class TestModeratorUserAccess(BaseTestUtils):
 	def test_adding_an_existing_member_is_refused(self):
 		frappe.set_user(self.moderator.name)
 		with self.assertRaises(frappe.DuplicateEntryError):
-			add_member(self.creator.name, "Cy")
+			add_member(self.creator.email, "Cy")
 
 	def test_only_a_moderator_adds_members(self):
 		frappe.set_user(self.creator.name)
@@ -153,7 +153,7 @@ class TestModeratorUserAccess(BaseTestUtils):
 		)
 
 		row = frappe.db.get_value("User", self.creator.name, ["email", "enabled", "user_type"], as_dict=True)
-		self.assertEqual(row, {"email": self.creator.name, "enabled": 1, "user_type": "Website User"})
+		self.assertEqual(row, {"email": self.creator.email, "enabled": 1, "user_type": "Website User"})
 
 	def test_a_moderator_cannot_edit_a_system_managers_profile(self):
 		frappe.set_user(self.moderator.name)

@@ -32,7 +32,7 @@ class TestQuizAuthorization(BaseTestUtils):
 
 		cls.questions = cls._create_quiz_questions()
 		cls.quiz = cls._create_quiz(cls.questions, title=f"Authz Quiz {hash}")
-		cls.course = cls._create_course(title=f"Quiz Course {hash}", instructor=cls.instructor.email)
+		cls.course = cls._create_course(title=f"Quiz Course {hash}", instructor=cls.instructor.name)
 		cls.chapter = cls._create_chapter(f"QChapter {hash}", cls.course.name)
 		# Link the quiz to the course the way production does: embed it as a content block,
 		# which makes Course Lesson.save_lesson_details_in_quiz set LMS Quiz.course/lesson.
@@ -40,7 +40,7 @@ class TestQuizAuthorization(BaseTestUtils):
 		cls.lesson = cls._create_lesson(
 			f"QLesson {hash}", cls.chapter.name, cls.course.name, _quiz_block_content(cls.quiz.name)
 		)
-		cls._create_enrollment(cls.enrolled.email, cls.course.name)
+		cls._create_enrollment(cls.enrolled.name, cls.course.name)
 
 		# A second quiz never linked to any lesson or batch (e.g. mid-authoring).
 		cls.unlinked_quiz = cls._create_quiz(cls.questions, title=f"Unlinked Quiz {hash}")
@@ -55,11 +55,11 @@ class TestQuizAuthorization(BaseTestUtils):
 
 	def test_allowed_readers_can_read_the_quiz(self):
 		cases = [
-			("enrolled_student_linked_quiz", self.enrolled.email, None),
-			("instructor_linked_quiz", self.instructor.email, None),
+			("enrolled_student_linked_quiz", self.enrolled.name, None),
+			("instructor_linked_quiz", self.instructor.name, None),
 			# Regression: an author/moderator must still reach a quiz not yet
 			# embedded anywhere.
-			("moderator_unlinked_quiz", self.instructor.email, self.unlinked_quiz.name),
+			("moderator_unlinked_quiz", self.instructor.name, self.unlinked_quiz.name),
 		]
 		for case, user, quiz in cases:
 			with self.subTest(case=case):
@@ -74,7 +74,7 @@ class TestQuizAuthorization(BaseTestUtils):
 		for case, quiz in cases:
 			with self.subTest(case=case):
 				with self.assertRaises(frappe.PermissionError):
-					self._call(self.outsider.email, quiz=quiz)
+					self._call(self.outsider.name, quiz=quiz)
 
 	def _check_answer(self, user):
 		frappe.session.user = user
@@ -85,9 +85,9 @@ class TestQuizAuthorization(BaseTestUtils):
 
 	def test_non_enrolled_user_cannot_check_an_answer(self):
 		with self.assertRaises(frappe.PermissionError):
-			self._check_answer(self.outsider.email)
+			self._check_answer(self.outsider.name)
 
 	def test_allowed_readers_can_check_an_answer(self):
-		for case, user in (("enrolled", self.enrolled.email), ("moderator", self.instructor.email)):
+		for case, user in (("enrolled", self.enrolled.name), ("moderator", self.instructor.name)):
 			with self.subTest(case=case):
 				self.assertEqual(len(self._check_answer(user)), 10)

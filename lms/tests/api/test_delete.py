@@ -144,7 +144,7 @@ class TestLessonDeletion(DeletionTestBase):
 	def setUp(self):
 		super().setUp()
 		self.chapter = self._add_chapter("Chapter 1", 1)
-		frappe.set_user(self.instructor.email)
+		frappe.set_user(self.instructor.name)
 
 	def test_removes_lesson_and_its_reference(self):
 		lesson = self._add_lesson(self.chapter, "Lesson 1", 1)
@@ -171,11 +171,11 @@ class TestLessonDeletion(DeletionTestBase):
 		# pattern TestChapterDeletion.test_cleans_up_lesson_backreferences already
 		# uses), then check each cascade as its own subTest row.
 		lesson = self._add_lesson(self.chapter, "Lesson 1", 1)
-		self._create_progress(self.student.email, self.course.name, lesson.name)
+		self._create_progress(self.student.name, self.course.name, lesson.name)
 		frappe.get_doc(
 			{
 				"doctype": "LMS Video Watch Duration",
-				"member": self.student.email,
+				"member": self.student.name,
 				"lesson": lesson.name,
 				"source": "a.mp4",
 				"watch_time": 12,
@@ -183,10 +183,10 @@ class TestLessonDeletion(DeletionTestBase):
 		).insert(ignore_permissions=True)
 		topic, reply = self._create_discussion("Course Lesson", lesson.name)
 		quiz = self._create_quiz_for_lesson(lesson.name)
-		enrollment = self._create_enrollment(self.student.email, self.course.name)
+		enrollment = self._create_enrollment(self.student.name, self.course.name)
 		frappe.db.set_value("LMS Enrollment", enrollment.name, "current_lesson", lesson.name)
-		submission = self._create_assignment_submission_for_lesson(lesson.name, self.student.email)
-		note = self._create_lesson_note(lesson.name, self.student.email)
+		submission = self._create_assignment_submission_for_lesson(lesson.name, self.student.name)
+		note = self._create_lesson_note(lesson.name, self.student.name)
 
 		delete_lesson(lesson.name, self.chapter.name)
 
@@ -212,7 +212,7 @@ class TestLessonDeletion(DeletionTestBase):
 class TestChapterDeletion(DeletionTestBase):
 	def setUp(self):
 		super().setUp()
-		frappe.set_user(self.instructor.email)
+		frappe.set_user(self.instructor.name)
 
 	def test_removes_chapter_with_its_lessons_and_references(self):
 		chapter = self._add_chapter("Chapter 1", 1)
@@ -239,7 +239,7 @@ class TestChapterDeletion(DeletionTestBase):
 		chapter = self._add_chapter("Chapter 1", 1)
 		lesson = self._add_lesson(chapter, "Lesson 1", 1)
 		topic, reply = self._create_discussion("Course Lesson", lesson.name)
-		self._create_progress(self.student.email, self.course.name, lesson.name)
+		self._create_progress(self.student.name, self.course.name, lesson.name)
 
 		delete_chapter(chapter.name)
 
@@ -253,9 +253,9 @@ class TestChapterDeletion(DeletionTestBase):
 		chapter = self._add_chapter("Chapter 1", 1)
 		lesson = self._add_lesson(chapter, "Lesson 1", 1)
 		quiz = self._create_quiz_for_lesson(lesson.name)
-		note = self._create_lesson_note(lesson.name, self.student.email)
-		submission = self._create_assignment_submission_for_lesson(lesson.name, self.student.email)
-		enrollment = self._create_enrollment(self.student.email, self.course.name)
+		note = self._create_lesson_note(lesson.name, self.student.name)
+		submission = self._create_assignment_submission_for_lesson(lesson.name, self.student.name)
+		enrollment = self._create_enrollment(self.student.name, self.course.name)
 		frappe.db.set_value("LMS Enrollment", enrollment.name, "current_lesson", lesson.name)
 
 		delete_chapter(chapter.name)
@@ -330,7 +330,7 @@ class TestCourseDeletion(DeletionTestBase):
 		super().setUp()
 		self.chapter = self._add_chapter("Chapter 1", 1)
 		self.lesson = self._add_lesson(self.chapter, "Lesson 1", 1)
-		frappe.set_user(self.instructor.email)
+		frappe.set_user(self.instructor.name)
 
 	def test_removes_course_with_chapters_and_lessons(self):
 		delete_course(self.course.name)
@@ -342,8 +342,8 @@ class TestCourseDeletion(DeletionTestBase):
 		self.assertFalse(frappe.db.exists("Lesson Reference", {"parent": self.chapter.name}))
 
 	def test_cascades_enrollment_progress_and_review(self):
-		self._create_enrollment(self.student.email, self.course.name)
-		self._create_progress(self.student.email, self.course.name, self.lesson.name)
+		self._create_enrollment(self.student.name, self.course.name)
+		self._create_progress(self.student.name, self.course.name, self.lesson.name)
 
 		delete_course(self.course.name)
 
@@ -351,9 +351,9 @@ class TestCourseDeletion(DeletionTestBase):
 		self.assertFalse(frappe.db.exists("LMS Course Progress", {"course": self.course.name}))
 
 	def test_cascades_reviews_certificates_and_discussions(self):
-		self._create_enrollment(self.student.email, self.course.name)
-		self._add_rating(self.course.name, self.student.email, 4, "Great course")
-		self._create_certificate(self.course.name, self.student.email)
+		self._create_enrollment(self.student.name, self.course.name)
+		self._add_rating(self.course.name, self.student.name, 4, "Great course")
+		self._create_certificate(self.course.name, self.student.name)
 		topic, reply = self._create_discussion("Course Lesson", self.lesson.name)
 
 		delete_course(self.course.name)
@@ -365,8 +365,8 @@ class TestCourseDeletion(DeletionTestBase):
 
 	def test_unlinks_lesson_backreferences(self):
 		quiz = self._create_quiz_for_lesson(self.lesson.name)
-		note = self._create_lesson_note(self.lesson.name, self.student.email)
-		submission = self._create_assignment_submission_for_lesson(self.lesson.name, self.student.email)
+		note = self._create_lesson_note(self.lesson.name, self.student.name)
+		submission = self._create_assignment_submission_for_lesson(self.lesson.name, self.student.name)
 
 		delete_course(self.course.name)
 
@@ -393,7 +393,7 @@ class TestCourseDeletion(DeletionTestBase):
 			{
 				"doctype": "LMS Certificate Request",
 				"course": self.course.name,
-				"member": self.student.email,
+				"member": self.student.name,
 				"date": add_days(nowdate(), 5),
 				"start_time": "10:00:00",
 				"end_time": "11:00:00",
@@ -404,7 +404,7 @@ class TestCourseDeletion(DeletionTestBase):
 			{
 				"doctype": "LMS Certificate Evaluation",
 				"course": self.course.name,
-				"member": self.student.email,
+				"member": self.student.name,
 				"date": add_days(nowdate(), 5),
 				"start_time": "10:00:00",
 				"status": "Pending",
@@ -415,7 +415,7 @@ class TestCourseDeletion(DeletionTestBase):
 			{
 				"doctype": "LMS Course Interest",
 				"course": self.course.name,
-				"user": self.student.email,
+				"user": self.student.name,
 			}
 		).insert(ignore_permissions=True)
 
@@ -423,7 +423,7 @@ class TestCourseDeletion(DeletionTestBase):
 			{
 				"doctype": "LMS Course Mentor Mapping",
 				"course": self.course.name,
-				"mentor": self.student.email,
+				"mentor": self.student.name,
 			}
 		).insert(ignore_permissions=True)
 
@@ -497,7 +497,7 @@ class TestStudentCannotDelete(DeletionTestBase):
 		self.chapter = self._add_chapter("Chapter 1", 1)
 		self.lesson = self._add_lesson(self.chapter, "Lesson 1", 1)
 		self.category = self.course.category
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 
 	def test_student_cannot_delete_at_any_content_level(self):
 		cases = [

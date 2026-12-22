@@ -126,7 +126,7 @@ class TestCourseLaunchEmail(BaseTestUtils):
 		instructor = self._create_user(f"launch-{hash}@example.com", "Lia", "Instr", ["Course Creator"])
 		self.notified = self._create_user(f"notified-{hash}@example.com", "Nia", "Old", ["LMS Student"])
 		self.waiting = self._create_user(f"waiting-{hash}@example.com", "Wes", "New", ["LMS Student"])
-		self.course = self._create_course(title=f"Launch Course {hash}", instructor=instructor.email)
+		self.course = self._create_course(title=f"Launch Course {hash}", instructor=instructor.name)
 		self.course.db_set("upcoming", 1)
 		self.course.reload()
 		for user, sent in ((self.notified, 1), (self.waiting, 0)):
@@ -147,7 +147,7 @@ class TestCourseLaunchEmail(BaseTestUtils):
 			self.course.save()
 
 		recipients = [call.kwargs["recipients"] for call in sendmail.call_args_list]
-		self.assertEqual(recipients, [self.waiting.name])
+		self.assertEqual(recipients, [self.waiting.email])
 
 	def test_a_rolled_back_launch_leaves_users_unmarked(self):
 		"""The email is queued inside the save's transaction, not after it, so it rolls
@@ -156,7 +156,7 @@ class TestCourseLaunchEmail(BaseTestUtils):
 		with patch("frappe.sendmail") as sendmail:
 			self.course.upcoming = 0
 			self.course.save()
-		self.assertEqual([call.kwargs["recipients"] for call in sendmail.call_args_list], [self.waiting.name])
+		self.assertEqual([call.kwargs["recipients"] for call in sendmail.call_args_list], [self.waiting.email])
 
 		frappe.db.rollback(save_point="launch")
 
@@ -197,4 +197,4 @@ class TestCourseLaunchEmail(BaseTestUtils):
 		greetings = {
 			call.kwargs["recipients"]: call.kwargs["args"]["first_name"] for call in sendmail.call_args_list
 		}
-		self.assertEqual(greetings, {self.waiting.name: "Wes", second.name: "Sam"})
+		self.assertEqual(greetings, {self.waiting.email: "Wes", second.email: "Sam"})

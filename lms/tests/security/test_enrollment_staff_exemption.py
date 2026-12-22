@@ -21,11 +21,11 @@ class TestEnrollmentStaffExemption(BaseTestUtils):
 		cls.moderator = cls._ese_user(suffix, "mod", ["Moderator"])
 		cls.student = cls._ese_user(suffix, "stu", ["LMS Student"])
 		cls.other_student = cls._ese_user(suffix, "stu2", ["LMS Student"])
-		cls._create_evaluator(cls.batch_staff.email)
+		cls._create_evaluator(cls.batch_staff.name)
 
 		cls.courses = {}
 		for state in ("paid_course", "unpublished", "disable_self_learning"):
-			course = cls._create_course(f"ESE {state} {suffix}", cls.instructor.email).name
+			course = cls._create_course(f"ESE {state} {suffix}", cls.instructor.name).name
 			cls.courses[state] = course
 		frappe.db.set_value(
 			"LMS Course",
@@ -35,25 +35,25 @@ class TestEnrollmentStaffExemption(BaseTestUtils):
 		frappe.db.set_value("LMS Course", cls.courses["unpublished"], "published", 0)
 		frappe.db.set_value("LMS Course", cls.courses["disable_self_learning"], "disable_self_learning", 1)
 
-		free_course = cls._create_course(f"ESE free {suffix}", cls.instructor.email).name
+		free_course = cls._create_course(f"ESE free {suffix}", cls.instructor.name).name
 		cls.restricted_batch = cls._create_batch(
-			free_course, cls.batch_staff.email, f"ESE restricted {suffix}", cls.batch_staff.email
+			free_course, cls.batch_staff.name, f"ESE restricted {suffix}", cls.batch_staff.name
 		).name
 		cls.paid_course_batch = cls._create_batch(
 			cls.courses["paid_course"],
-			cls.batch_staff.email,
+			cls.batch_staff.name,
 			f"ESE paid course {suffix}",
-			cls.batch_staff.email,
+			cls.batch_staff.name,
 		).name
 		all_courses_batch = cls._create_batch(
 			cls.courses["paid_course"],
-			cls.batch_staff.email,
+			cls.batch_staff.name,
 			f"ESE all courses {suffix}",
-			cls.batch_staff.email,
+			cls.batch_staff.name,
 		)
 		for state in ("unpublished", "disable_self_learning"):
 			all_courses_batch.append(
-				"courses", {"course": cls.courses[state], "evaluator": cls.batch_staff.email}
+				"courses", {"course": cls.courses[state], "evaluator": cls.batch_staff.name}
 			)
 		all_courses_batch.save()
 		cls.all_courses_batch = all_courses_batch.name
@@ -90,45 +90,45 @@ class TestEnrollmentStaffExemption(BaseTestUtils):
 		}
 		for user in (self.creator, self.evaluator):
 			for state, refusal in refusals.items():
-				with self.subTest(user=user.email, state=state):
+				with self.subTest(user=user.name, state=state):
 					with self.assertRaisesRegex(frappe.ValidationError, refusal):
-						self._enroll_in_course(user.email, self.courses[state])
+						self._enroll_in_course(user.name, self.courses[state])
 
 	def test_course_instructor_and_moderator_skip_course_checks(self):
 		"""Narrowing #1922's role list must keep the course's own staff exempt. Added in this PR."""
 		for user in (self.instructor, self.moderator):
 			for state, course in self.courses.items():
-				with self.subTest(user=user.email, state=state):
-					self.assertEqual(self._enroll_in_course(user.email, course).member, user.email)
+				with self.subTest(user=user.name, state=state):
+					self.assertEqual(self._enroll_in_course(user.name, course).member, user.name)
 
 	def test_unrelated_staff_roles_cannot_self_enroll_in_restricted_batch(self):
 		"""#1937 let any Course Creator or Batch Evaluator self-enroll in a batch closed
 		to self-enrollment. Added in this PR (ticket 78761)."""
 		for user in (self.creator, self.evaluator):
-			with self.subTest(user=user.email):
+			with self.subTest(user=user.name):
 				with self.assertRaisesRegex(frappe.ValidationError, "restricted"):
-					self._enroll_in_batch(user.email, self.restricted_batch)
+					self._enroll_in_batch(user.name, self.restricted_batch)
 
 	def test_batch_staff_self_enroll_in_restricted_batch(self):
 		"""Narrowing #1937's role list must keep the batch's tagged staff exempt. Added in this PR."""
-		doc = self._enroll_in_batch(self.batch_staff.email, self.restricted_batch)
-		self.assertEqual(doc.member, self.batch_staff.email)
+		doc = self._enroll_in_batch(self.batch_staff.name, self.restricted_batch)
+		self.assertEqual(doc.member, self.batch_staff.name)
 
 	def test_batch_evaluator_enrolls_others_through_a_batch(self):
 		"""Enrolling someone else stays with validate_owner, and the batch's course rows
 		must not refuse its paid course. Added in this PR."""
 		for batch in (self.restricted_batch, self.paid_course_batch):
 			with self.subTest(batch=batch):
-				doc = self._enroll_in_batch(self.student.email, batch, owner=self.evaluator.email)
-				self.assertEqual(doc.member, self.student.email)
+				doc = self._enroll_in_batch(self.student.name, batch, owner=self.evaluator.name)
+				self.assertEqual(doc.member, self.student.name)
 
 	def test_client_cannot_enroll_another_member(self):
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 		with self.assertRaises(frappe.PermissionError):
 			frappe.client.insert(
 				{
 					"doctype": "LMS Enrollment",
-					"member": self.other_student.email,
+					"member": self.other_student.name,
 					"course": self.courses["paid_course"],
 					"enrollment_from_batch": self.all_courses_batch,
 				}
@@ -141,14 +141,14 @@ class TestEnrollmentStaffExemption(BaseTestUtils):
 			"unpublished": "unpublished course",
 			"disable_self_learning": "self-learning is disabled",
 		}
-		frappe.set_user(self.student.email)
+		frappe.set_user(self.student.name)
 		for state, refusal in refusals.items():
 			with self.subTest(state=state):
 				with self.assertRaisesRegex(frappe.ValidationError, refusal):
 					frappe.client.insert(
 						{
 							"doctype": "LMS Enrollment",
-							"member": self.student.email,
+							"member": self.student.name,
 							"course": self.courses[state],
 							"enrollment_from_batch": self.all_courses_batch,
 							"flags": {"via_batch_enrollment": True},

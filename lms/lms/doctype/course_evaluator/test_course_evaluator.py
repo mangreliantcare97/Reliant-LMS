@@ -171,7 +171,7 @@ class TestTodaysSlots(BaseTestUtils):
 		email = f"today.evaluator.{frappe.generate_hash(length=8)}@example.com"
 		cls._create_user(email, "Today", "Evaluator", ["Batch Evaluator"])
 		evaluator = frappe.new_doc("Course Evaluator")
-		evaluator.evaluator = email
+		evaluator.evaluator = frappe.db.get_value("User", {"email": email}, "name")
 		today = cls.today.strftime("%A")
 		evaluator.append("schedule", {"day": today, "start_time": "09:00:00", "end_time": "10:00:00"})
 		evaluator.append("schedule", {"day": today, "start_time": "16:00:00", "end_time": "17:00:00"})
@@ -341,39 +341,39 @@ class TestEvaluatorRoleCRUD(BaseTestUtils):
 
 	def test_add_evaluator_role_creates_both(self):
 		"""save_role with value=1 should create Has Role AND Course Evaluator."""
-		frappe.set_user("frappe@example.com")
-		save_role(self.test_user.email, "Batch Evaluator", 1)
+		frappe.set_user(self.admin.name)
+		save_role(self.test_user.name, "Batch Evaluator", 1)
 		frappe.set_user("Administrator")
 
-		self.assertTrue(self._has_batch_evaluator_role(self.test_user.email))
-		self.assertTrue(self._has_course_evaluator(self.test_user.email))
+		self.assertTrue(self._has_batch_evaluator_role(self.test_user.name))
+		self.assertTrue(self._has_course_evaluator(self.test_user.name))
 
 	def test_remove_evaluator_role_removes_both(self):
 		"""save_role with value=0 should remove Has Role AND Course Evaluator."""
-		frappe.set_user("frappe@example.com")
-		save_role(self.test_user.email, "Batch Evaluator", 1)
-		save_role(self.test_user.email, "Batch Evaluator", 0)
+		frappe.set_user(self.admin.name)
+		save_role(self.test_user.name, "Batch Evaluator", 1)
+		save_role(self.test_user.name, "Batch Evaluator", 0)
 		frappe.set_user("Administrator")
 
-		self.assertFalse(self._has_batch_evaluator_role(self.test_user.email))
-		self.assertFalse(self._has_course_evaluator(self.test_user.email))
+		self.assertFalse(self._has_batch_evaluator_role(self.test_user.name))
+		self.assertFalse(self._has_course_evaluator(self.test_user.name))
 
 	def test_remove_evaluator_role_no_error_when_missing(self):
 		"""Removing role that doesn't exist should not raise an error."""
-		frappe.set_user("frappe@example.com")
-		save_role(self.test_user.email, "Batch Evaluator", 0)
+		frappe.set_user(self.admin.name)
+		save_role(self.test_user.name, "Batch Evaluator", 0)
 		frappe.set_user("Administrator")
 
-		self.assertFalse(self._has_batch_evaluator_role(self.test_user.email))
+		self.assertFalse(self._has_batch_evaluator_role(self.test_user.name))
 
 	def test_reject_non_lms_role(self):
 		"""Assigning a role outside LMS_ROLES should raise PermissionError."""
-		frappe.set_user("frappe@example.com")
-		self.assertRaises(frappe.PermissionError, save_role, self.test_user.email, "System Manager", 1)
+		frappe.set_user(self.admin.name)
+		self.assertRaises(frappe.PermissionError, save_role, self.test_user.name, "System Manager", 1)
 		frappe.set_user("Administrator")
 
 	def test_non_moderator_cannot_save_role(self):
 		"""[A non-moderator user should not be able to assign roles.]"""
-		frappe.set_user(self.test_user.email)
-		self.assertRaises(frappe.PermissionError, save_role, self.test_user.email, "Course Creator", 1)
+		frappe.set_user(self.test_user.name)
+		self.assertRaises(frappe.PermissionError, save_role, self.test_user.name, "Course Creator", 1)
 		frappe.set_user("Administrator")

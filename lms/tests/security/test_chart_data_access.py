@@ -30,6 +30,12 @@ class TestChartDataAccess(BaseTestUtils):
 		cls.public_chart = cls._make_chart(f"Probe Public {suffix}", is_public=1)
 		cls.private_chart = cls._make_chart(f"Probe Private {suffix}", is_public=0)
 
+	def setUp(self):
+		super().setUp()
+		previous = frappe.db.get_single_value("LMS Settings", "allow_guest_access")
+		self._set_guest_access(1)
+		self.addCleanup(self._set_guest_access, previous)
+
 	@classmethod
 	def _make_chart(cls, name, is_public):
 		chart = frappe.new_doc("Dashboard Chart")
@@ -103,9 +109,9 @@ class TestChartDataAccess(BaseTestUtils):
 
 	def test_new_signups_still_counts_users(self):
 		email = f"chart-signup-{frappe.generate_hash(length=8)}@example.com"
-		self._create_user(email, "Chart", "Signup", ["LMS Student"])
+		user = self._create_user(email, "Chart", "Signup", ["LMS Student"])
 		backdated = add_days(nowdate(), -5)
-		frappe.db.set_value("User", email, "creation", backdated, update_modified=False)
+		frappe.db.set_value("User", user.name, "creation", backdated, update_modified=False)
 		self._as("Guest")
 		rows = get_chart_data(chart_name="New Signups")
 		counts = {str(row["date"])[:10]: row["count"] for row in rows}

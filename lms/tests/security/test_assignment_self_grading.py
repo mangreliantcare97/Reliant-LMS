@@ -17,12 +17,12 @@ class TestAssignmentSelfGrading(BaseTestUtils):
 		# assessment_submission_has_permission requires an evaluator to be tagged on
 		# a batch that actually runs this assignment; a bystander role grants nothing.
 		course = cls._create_course(title=f"Grade Course {hash}", instructor="Administrator")
-		cls._create_evaluator(cls.evaluator.email)
+		cls._create_evaluator(cls.evaluator.name)
 		batch = cls._create_batch(
 			course.name,
 			title=f"Grade Batch {hash}",
 			instructor="Administrator",
-			evaluator=cls.evaluator.email,
+			evaluator=cls.evaluator.name,
 		)
 		batch.append(
 			"assessment", {"assessment_type": "LMS Assignment", "assessment_name": cls.assignment.name}
@@ -49,12 +49,12 @@ class TestAssignmentSelfGrading(BaseTestUtils):
 			frappe.session.user = "Administrator"
 
 	def test_student_cannot_pass_own_submission_on_create(self):
-		name = self._make_submission(self.student.email, status="Pass")
+		name = self._make_submission(self.student.name, status="Pass")
 		self.assertEqual(frappe.db.get_value("LMS Assignment Submission", name, "status"), "Not Graded")
 
 	def test_student_cannot_grade_own_submission_on_update(self):
-		name = self._make_submission(self.student.email)
-		frappe.session.user = self.student.email
+		name = self._make_submission(self.student.name)
+		frappe.session.user = self.student.name
 		try:
 			doc = frappe.get_doc("LMS Assignment Submission", name)
 			doc.status = "Pass"
@@ -65,8 +65,8 @@ class TestAssignmentSelfGrading(BaseTestUtils):
 		self.assertEqual(frappe.db.get_value("LMS Assignment Submission", name, "status"), "Not Graded")
 
 	def test_evaluator_can_grade_submission(self):
-		name = self._make_submission(self.student.email)
-		frappe.session.user = self.evaluator.email
+		name = self._make_submission(self.student.name)
+		frappe.session.user = self.evaluator.name
 		try:
 			doc = frappe.get_doc("LMS Assignment Submission", name)
 			doc.status = "Pass"

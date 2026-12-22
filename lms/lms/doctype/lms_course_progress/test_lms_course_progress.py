@@ -23,30 +23,30 @@ class TestLMSCourseProgress(BaseTestUtils):
 				cls._create_lesson_reference(chapter.name, lesson.name)
 				cls.lessons.append(lesson)
 
-		cls.enrollment = cls._create_enrollment(cls.student.email, cls.course.name)
+		cls.enrollment = cls._create_enrollment(cls.student.name, cls.course.name)
 
 	def test_manual_progress_recalculates_enrollment(self):
 		"""Creating a course progress (desk) must update the enrollment progress"""
-		self._create_lesson_progress(self.student.email, self.course.name, self.lessons[0].name)
-		self._create_lesson_progress(self.student.email, self.course.name, self.lessons[1].name)
+		self._create_lesson_progress(self.student.name, self.course.name, self.lessons[0].name)
+		self._create_lesson_progress(self.student.name, self.course.name, self.lessons[1].name)
 
 		self.enrollment.reload()
 		self.assertEqual(self.enrollment.progress, 50)
 
-		self._create_lesson_progress(self.student.email, self.course.name, self.lessons[2].name)
-		self._create_lesson_progress(self.student.email, self.course.name, self.lessons[3].name)
+		self._create_lesson_progress(self.student.name, self.course.name, self.lessons[2].name)
+		self._create_lesson_progress(self.student.name, self.course.name, self.lessons[3].name)
 
 		self.enrollment.reload()
 		self.assertEqual(self.enrollment.progress, 100)
 
 	def test_duplicate_progress_is_rejected(self):
 		"""Duplicate progress row for the same (member, lesson) not allowed"""
-		self._create_lesson_progress(self.student.email, self.course.name, self.lessons[0].name)
+		self._create_lesson_progress(self.student.name, self.course.name, self.lessons[0].name)
 
 		lms_course_progress = frappe.new_doc("LMS Course Progress")
 		lms_course_progress.update(
 			{
-				"member": self.student.email,
+				"member": self.student.name,
 				"course": self.course.name,
 				"lesson": self.lessons[0].name,
 				"status": "Complete",
@@ -57,7 +57,7 @@ class TestLMSCourseProgress(BaseTestUtils):
 
 		count = frappe.db.count(
 			"LMS Course Progress",
-			{"member": self.student.email, "lesson": self.lessons[0].name},
+			{"member": self.student.name, "lesson": self.lessons[0].name},
 		)
 		self.assertEqual(count, 1)
 
