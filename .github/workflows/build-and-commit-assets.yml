@@ -25,14 +25,14 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=4096
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: apps/lms
 
       # frontend/package.json links `@framework/ui` to ../../frappe/ui, so the
       # SPA does not build without the package beside it. Only that directory is
       # needed, and only from `develop`: ConditionBuilder is on no v16 tag.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: frappe/frappe
           ref: develop
@@ -75,10 +75,19 @@ jobs:
       - name: Install gh
         # frappe-arc runners have no gh CLI.
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends gh
-      - name: Upload to rolling release
+      - name: Upload to commit release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="assets-${GITHUB_REF_NAME//\//-}"
-          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --title "Assets: $GITHUB_REF_NAME" --notes "" 2>/dev/null || true
+          # One immutable release per commit. Never move a shared assets-<branch> tag.
+          BRANCH="${GITHUB_REF_NAME//\//-}"
+          TAG="assets-${BRANCH}-${GITHUB_SHA}"
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "Assets: $GITHUB_REF_NAME @ ${GITHUB_SHA::7}" \
+              --notes ""
+          fi
+          # Re-running this job only refreshes the asset for this same commit.
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" lms-assets.tar.gz --clobber
