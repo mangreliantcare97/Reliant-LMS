@@ -6,6 +6,7 @@ from frappe.core.doctype.user.user import get_signup_limit
 from frappe.model.naming import append_number_if_name_exists
 from frappe.rate_limiter import rate_limit
 from frappe.utils import cint, escape_html, random_string
+from frappe.website.doctype.website_settings.website_settings import get_signup_roles
 from frappe.website.utils import cleanup_page_name, is_signup_disabled
 
 from lms.lms.people import ADMIN_SITE_ROLES, STAFF_SITE_ROLES
@@ -35,17 +36,18 @@ STAFF_ROLES = {"Moderator", "Course Creator", "Batch Evaluator", "System Manager
 PRIVILEGE_FIELDS = ("roles", "user_type", "enabled", "signup_pending")
 
 
-def signup_role(default_role: str | None) -> str:
-	"""The role a sign-up gets. Portal Settings' default role is an admin's choice
+def signup_role(signup_roles: list[str] | None) -> str:
+	"""The role a sign-up gets. Website Settings' signup roles are an admin's choice
 	and can point at a staff role, but self-registration makes learners: anything
 	with desk access, or any staff role, falls back to LMS Student."""
-	if (
-		default_role
-		and default_role not in STAFF_ROLES
-		and frappe.db.exists("Role", default_role)
-		and not frappe.db.get_value("Role", default_role, "desk_access")
-	):
-		return default_role
+	for role in signup_roles or ():
+		if (
+			role
+			and role not in STAFF_ROLES
+			and frappe.db.exists("Role", role)
+			and not frappe.db.get_value("Role", role, "desk_access")
+		):
+			return role
 	return "LMS Student"
 
 
@@ -95,7 +97,7 @@ def password_error(password: str | None) -> str | None:
 def create_pending_user(
 	email: str,
 	full_name: str,
-	default_role: str | None = None,
+	signup_roles: list[str] | None = None,
 	password: str | None = None,
 	**values,
 ) -> "frappe.model.document.Document":
@@ -125,7 +127,7 @@ def create_pending_user(
 	# The fallback password is meant to be unguessable, not to pass the policy;
 	# a chosen one is checked by `password_error` before we get here.
 	user.flags.ignore_password_policy = True
-	user.append_roles(signup_role(default_role))
+	user.append_roles(signup_role(signup_roles))
 	user.insert()
 	return user
 
@@ -224,15 +226,15 @@ def sign_up(
 	if frappe.db.get("User", {"email": email}):
 		return reply
 
-	default_role = frappe.db.get_single_value("Portal Settings", "default_role")
+	signup_roles = get_signup_roles()
 
 	# Concurrent signups deadlock on User insert (Frappe doesn't retry 1213); retry, and append roles pre-insert to keep it to one transaction.
 	for attempt in range(3):
 		try:
-			user = create_pending_user(
+			create_pending_user(
 				email,
 				full_name,
-				default_role=default_role,
+				signup_roles=signup_roles,
 				password=password,
 				verify_terms=verify_terms,
 				user_category=user_category,
@@ -318,8 +320,8 @@ def framework_sign_up(email: str, full_name: str, redirect_to: str | None = None
 			title=_("Temporarily Disabled"),
 		)
 
-	default_role = frappe.db.get_single_value("Portal Settings", "default_role")
-	user = create_pending_user(email, full_name, default_role=default_role)
+	signup_roles = get_signup_roles()
+	user = create_pending_user(email, full_name, signup_roles=signup_roles)
 	if redirect_to:
 		frappe.cache.hset("redirect_after_login", user.name, sanitize_redirect(redirect_to))
 	return signed_up_reply()

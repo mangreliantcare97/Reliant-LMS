@@ -5,6 +5,11 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from frappe.website.doctype.website_settings.website_settings import (
+	add_signup_role,
+	get_signup_roles,
+	remove_signup_role,
+)
 
 from lms.lms.user import (
 	approve_signup,
@@ -165,12 +170,17 @@ class TestSignupApproval(IntegrationTestCase):
 		approve_signup(name)
 		self.assertTrue(frappe.utils.password.check_password(name, "Learner@123"))
 
-	def test_a_staff_role_as_the_portal_default_does_not_make_a_signup_staff(self):
-		"""Portal Settings' default role is an admin's choice, but a sign-up makes
+	def _set_signup_roles(self, roles):
+		for role in get_signup_roles():
+			remove_signup_role(role)
+		for role in roles:
+			add_signup_role(role)
+
+	def test_a_staff_role_as_the_signup_role_does_not_make_a_signup_staff(self):
+		"""Website Settings' signup roles are an admin's choice, but a sign-up makes
 		learners: a site pointed at Moderator must not turn them into moderators."""
-		original = frappe.db.get_single_value("Portal Settings", "default_role")
-		self.addCleanup(frappe.db.set_single_value, "Portal Settings", "default_role", original)
-		frappe.db.set_single_value("Portal Settings", "default_role", "Moderator")
+		self.addCleanup(self._set_signup_roles, get_signup_roles())
+		self._set_signup_roles(["Moderator"])
 
 		self.sign_up_with_password("Learner@123")
 		roles = frappe.get_roles(name_of(PENDING_EMAIL))
