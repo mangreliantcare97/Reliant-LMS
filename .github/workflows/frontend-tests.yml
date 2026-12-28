@@ -99,6 +99,12 @@ jobs:
         working-directory: apps/lms/frontend
         run: yarn install --frozen-lockfile
 
+      # @framework/ui resolves through node_modules/@framework/ui, so its
+      # relative ../../../../frappe imports resolve under @framework/frappe.
+      - name: Link framework files for @framework/ui
+        working-directory: apps/lms/frontend
+        run: ln -s ../../../../frappe node_modules/@framework/frappe
+
       # A PR that changes only vitest files runs just those. Any other change,
       # a setup file or helper included, runs the whole suite.
       - name: Select tests

@@ -67,6 +67,12 @@ jobs:
         working-directory: apps/lms
         run: yarn install --frozen-lockfile
 
+      # @framework/ui resolves through node_modules/@framework/ui, so its
+      # relative ../../../../frappe imports resolve under @framework/frappe.
+      - name: Link framework files for @framework/ui
+        working-directory: apps/lms/frontend
+        run: ln -s ../../../../frappe node_modules/@framework/frappe
+
       - name: Build lms SPA
         working-directory: apps/lms
         run: yarn build
