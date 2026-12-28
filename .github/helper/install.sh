@@ -8,6 +8,11 @@
 set -eo pipefail
 
 FRAPPE_BRANCH="${FRAPPE_BRANCH:-develop}"
+if [[ "$FRAPPE_BRANCH" == version-* ]]; then
+  PAYMENTS_BRANCH="$FRAPPE_BRANCH"
+else
+  PAYMENTS_BRANCH="develop"
+fi
 SITE="${SITE:-frappe.local}"
 BENCH_NAME="frappe-bench"
 BENCH_PATH="$HOME/pilot/benches/$BENCH_NAME"
@@ -43,7 +48,7 @@ mariadb --host "$DB_HOST" --port "$DB_PORT" -u root -p"$DB_ROOT_PASSWORD" -e "SE
 mariadb --host "$DB_HOST" --port "$DB_PORT" -u root -p"$DB_ROOT_PASSWORD" -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 
 # shellcheck disable=SC2086
-pilot get-app https://github.com/frappe/payments --skip-assets
+pilot get-app https://github.com/frappe/payments --branch "$PAYMENTS_BRANCH" --skip-assets
 # shellcheck disable=SC2086
 pilot new-site "$SITE" --admin-password admin --apps frappe payments --skip-assets
 config="sites/$SITE/site_config.json"
