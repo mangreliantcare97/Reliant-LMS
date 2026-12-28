@@ -103,7 +103,7 @@ jobs:
       # relative ../../../../frappe imports resolve under @framework/frappe.
       - name: Link framework files for @framework/ui
         working-directory: apps/lms/frontend
-        run: ln -s ../../../../frappe node_modules/@framework/frappe
+        run: ln -s ../../../../frappe/frappe node_modules/@framework/frappe
 
       # A PR that changes only vitest files runs just those. Any other change,
       # a setup file or helper included, runs the whole suite.
