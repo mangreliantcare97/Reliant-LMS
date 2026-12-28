@@ -22,6 +22,24 @@ jobs:
       - name: Setup dependencies
         run: |
           npm install @semantic-release/git @semantic-release/exec --no-save
+      # assets-* tags are rolling tags shared by the asset publishers, so a
+      # local tag can legitimately differ from the tag on the remote.
+      # semantic-release fetches tags from the repository URL in package.json
+      # without force, and git refuses to replace an existing local tag that
+      # points at another commit. Drop only local assets-* tags immediately
+      # before the release so semantic-release fetches their current values.
+      # Version tags remain untouched and are never force-overwritten.
+      - name: Drop local rolling asset tags
+        run: |
+          set -euo pipefail
+          # Capture the list first so a failure listing tags fails the step
+          # instead of being swallowed by a process substitution.
+          asset_tags="$(git tag --list 'assets-*')"
+          if [ -n "$asset_tags" ]; then
+            while IFS= read -r tag; do
+              git tag -d -- "$tag"
+            done <<< "$asset_tags"
+          fi
       - name: Create Release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
