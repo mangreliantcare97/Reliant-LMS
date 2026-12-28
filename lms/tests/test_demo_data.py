@@ -61,12 +61,13 @@ class TestDemoData(BaseTestUtils):
 				["member", "progress", "passed_on", "started_on", "score"],
 			)
 		}
-		passed = [m for m, row in rows.items() if row.passed_on]
+		by_email = {frappe.db.get_value("User", member, "email"): row for member, row in rows.items()}
+		passed = [email for email, row in by_email.items() if row.passed_on]
 		self.assertEqual(sorted(passed), ["anika.rao@example.com", "daniel.okafor@example.com"])
-		stuck = rows["sofia.marin@example.com"]
+		stuck = by_email["sofia.marin@example.com"]
 		self.assertTrue(stuck.started_on and not stuck.passed_on)
-		self.assertTrue(rows["kabir.shah@example.com"].started_on)
-		self.assertFalse(rows["lena.fischer@example.com"].started_on)
+		self.assertTrue(by_email["kabir.shah@example.com"].started_on)
+		self.assertFalse(by_email["lena.fischer@example.com"].started_on)
 		self.assertEqual(
 			frappe.db.count("LMS Batch Enrollment", {"batch": demo_batch()}), len(phishing.LEARNERS)
 		)

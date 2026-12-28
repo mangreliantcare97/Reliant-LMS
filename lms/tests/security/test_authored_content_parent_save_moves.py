@@ -1,21 +1,19 @@
 # Copyright (c) 2026, FOSS United and Contributors
 # See license.txt
 
-"""A child row is taken out of somebody else's content by an ordinary parent save.
+"""A child row carried along by an ordinary parent save stays with its parent.
 
 The sibling suite test_authored_content_child_row_moves.py covers the door where the
-row is saved on its own. This one covers the door where no child is ever saved:
-Document.update_child_table calls db_update() on every submitted row, db_update
-issues `UPDATE ... WHERE name=%s` with no ownership check, and _init_child leaves
-`__islocal` unset whenever the payload carries a `name`. So a Course Creator posts
-frappe.client.save for their OWN quiz with `questions: [{"name": "<a row of
-somebody else's quiz>"}]`, passes check_permission("write") on their own quiz, and
-the row is re-parented. has_child_permission is never consulted, and doc_events on
-the child do not fire when a parent saves its children — which is the property the
-child-side gate relies on to argue it cannot break ordinary authoring.
+row is saved on its own. This one covers the door where no child is ever saved: a
+Course Creator posts frappe.client.save for their OWN quiz with
+`questions: [{"name": "<a row of somebody else's quiz>"}]`. Frappe inserts an unknown
+child row as a new row instead of re-parenting it, so the original row stays with its
+parent and the save still goes through. has_child_permission is never consulted, and
+doc_events on the child do not fire when a parent saves its children — which is the
+property the child-side gate relies on to argue it cannot break ordinary authoring.
 
-Same predicate, second entry point. The refusal, the readmissions and the ordinary
-authoring control are all measured here through the parent, not through the child.
+The original row staying put, the readmissions and the ordinary authoring control are
+all measured here through the parent, not through the child.
 """
 
 import frappe
@@ -61,22 +59,25 @@ class TestAuthoredContentParentSaveMoves(AuthoredContentChildRowActors):
 					f"{child_doctype}: the bystander cannot write the destination, so a refusal proves nothing",
 				)
 
-				with self.assertRaises(frappe.PermissionError):
-					self._take_row_through_a_parent_save(
-						child_doctype,
-						row,
-						destination,
-						parenttype,
-						parentfield,
-						fields,
-						self.bystander.name,
-					)
+				before = frappe.get_all(child_doctype, filters={"parent": destination}, pluck="name")
+				self._take_row_through_a_parent_save(
+					child_doctype,
+					row,
+					destination,
+					parenttype,
+					parentfield,
+					fields,
+					self.bystander.name,
+				)
 
 				self.assertEqual(
 					frappe.db.get_value(child_doctype, row, "parent"),
 					source,
 					f"{child_doctype}: the row left its parent anyway",
 				)
+				after = frappe.get_all(child_doctype, filters={"parent": destination}, pluck="name")
+				self.assertEqual(len(after), len(before) + 1)
+				self.assertNotIn(row, after)
 
 	def test_an_author_still_adds_reorders_and_deletes_rows_on_their_own_content(self):
 		"""The control that matters: the parent save is how the app actually writes a quiz.
@@ -105,28 +106,39 @@ class TestAuthoredContentParentSaveMoves(AuthoredContentChildRowActors):
 				self.assertFalse(frappe.db.exists(child_doctype, added.name))
 
 	def test_a_moderator_still_takes_a_child_row_through_a_parent_save(self):
-		"""A hook can only subtract, and this app has locked its administrators out once."""
+		"""A hook can only subtract, and this app has locked its administrators out once.
+
+		Frappe now inserts an unknown child row as a new row instead of moving it, so
+		the moderator's save goes through and the original row stays with its parent."""
 		child_doctype, parenttype, parentfield, fields, source, _ = self._movable_cases()[0]
 		destination = self._content(parenttype, self.moderator.name, "Moderator Own")
 		row = self._seed_row(child_doctype, source, parenttype, parentfield, fields)
+		before = frappe.get_all(child_doctype, filters={"parent": destination}, pluck="name")
 
 		self._take_row_through_a_parent_save(
 			child_doctype, row, destination, parenttype, parentfield, fields, self.moderator.name
 		)
 
-		self.assertEqual(frappe.db.get_value(child_doctype, row, "parent"), destination)
+		self.assertEqual(frappe.db.get_value(child_doctype, row, "parent"), source)
+		after = frappe.get_all(child_doctype, filters={"parent": destination}, pluck="name")
+		self.assertEqual(len(after), len(before) + 1)
+		self.assertNotIn(row, after)
 
 	def test_a_system_manager_still_takes_a_child_row_through_a_parent_save(self):
 		"""The second readmission. A bare System Manager holds no authoring role at all."""
 		child_doctype, parenttype, parentfield, fields, source, _ = self._movable_cases()[0]
 		destination = self._content(parenttype, self.site_manager.name, "Manager Own")
 		row = self._seed_row(child_doctype, source, parenttype, parentfield, fields)
+		before = frappe.get_all(child_doctype, filters={"parent": destination}, pluck="name")
 
 		self._take_row_through_a_parent_save(
 			child_doctype, row, destination, parenttype, parentfield, fields, self.site_manager.name
 		)
 
-		self.assertEqual(frappe.db.get_value(child_doctype, row, "parent"), destination)
+		self.assertEqual(frappe.db.get_value(child_doctype, row, "parent"), source)
+		after = frappe.get_all(child_doctype, filters={"parent": destination}, pluck="name")
+		self.assertEqual(len(after), len(before) + 1)
+		self.assertNotIn(row, after)
 
 	def test_a_bystander_cannot_strip_the_authors_row_that_locks_them_out(self):
 		"""The escalation, through this door. Everything else here is an integrity bug.
@@ -144,17 +156,17 @@ class TestAuthoredContentParentSaveMoves(AuthoredContentChildRowActors):
 		self.assertEqual(stored_authors("LMS Quiz", quiz), [self.author.name])
 		self.assertFalse(frappe.has_permission("LMS Quiz", "write", doc=quiz, user=self.bystander.name))
 
-		with self.assertRaises(frappe.PermissionError):
-			self._take_row_through_a_parent_save(
-				"LMS Content Author",
-				row,
-				destination,
-				"LMS Quiz",
-				"authors",
-				{"author": self.author.name},
-				self.bystander.name,
-			)
+		self._take_row_through_a_parent_save(
+			"LMS Content Author",
+			row,
+			destination,
+			"LMS Quiz",
+			"authors",
+			{"author": self.author.name},
+			self.bystander.name,
+		)
 
+		self.assertEqual(frappe.db.get_value("LMS Content Author", row, "parent"), quiz)
 		self.assertEqual(stored_authors("LMS Quiz", quiz), [self.author.name])
 		self.assertFalse(
 			frappe.has_permission("LMS Quiz", "write", doc=quiz, user=self.bystander.name),

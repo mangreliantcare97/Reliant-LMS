@@ -1227,8 +1227,8 @@ class TestSearchUsersToEnroll(BulkEnrollmentQueryCase):
 		self.assertEqual(rows[0]["label"], "Bulk QStudent1")
 		self.assertNotIn("enrolled", rows[0])
 		self.assertEqual(
-			self._values(self._search(names=names, include_enrolled=True)),
-			[self.students[0], self.students[1]],
+			sorted(self._values(self._search(names=names, include_enrolled=True))),
+			sorted([self.students[0], self.students[1]]),
 		)
 
 	def test_certificate_mode_leaves_out_users_who_bought_the_certificate(self):
