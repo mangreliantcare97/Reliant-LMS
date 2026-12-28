@@ -218,7 +218,7 @@ def create_user(
 	validate_email_address(email, True)
 	existing_user = get_user_by_email(email)
 	if existing_user:
-		return frappe.get_doc("User", existing_user.name)
+		return frappe.get_doc("User", existing_user)
 
 	first_name, last_name, full_name = process_user_names(first_name, last_name, full_name)
 	user_doc = create_user_document(
