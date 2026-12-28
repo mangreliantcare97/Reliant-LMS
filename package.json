@@ -12,7 +12,7 @@
 	"private": true,
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/frappe/lms.git"
+		"url": "git+https://github.com/mangreliantcare97/Reliant-LMS.git"
 	},
 	"author": "Frappe",
 	"license": "AGPL-3.0-or-later",
