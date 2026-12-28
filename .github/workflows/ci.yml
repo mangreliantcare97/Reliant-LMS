@@ -107,7 +107,7 @@ jobs:
       - name: Setup Pilot bench
         shell: bash
         env:
-          FRAPPE_BRANCH: develop
+          FRAPPE_BRANCH: version-16
           SITE: frappe.local
         run: bash ${GITHUB_WORKSPACE}/.github/helper/install.sh
 
