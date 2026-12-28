@@ -1,5 +1,6 @@
 {
 	"branches": ["main"],
+	"repositoryUrl": "https://github.com/mangreliantcare97/Reliant-LMS.git",
 	"plugins": [
 		"@semantic-release/commit-analyzer", {
 			"preset": "angular"
