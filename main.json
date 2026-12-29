@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "label": "main",
-  "message": "UI failing",
-  "color": "red"
+  "message": "passing",
+  "color": "brightgreen"
 }
