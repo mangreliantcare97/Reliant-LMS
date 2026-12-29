@@ -41,9 +41,9 @@ jobs:
 
       - name: Set Branch
         run: |
-          export APPS_JSON='[{"url": "https://github.com/frappe/payments","branch": "version-16"},{"url": "https://github.com/'"$GITHUB_REPOSITORY"'.git","branch": "main"}]'
+          export APPS_JSON='[{"url": "https://github.com/frappe/payments","branch": "develop"},{"url": "https://github.com/'"$GITHUB_REPOSITORY"'.git","branch": "main"}]'
           echo "APPS_JSON=$APPS_JSON" >> $GITHUB_ENV
-          echo "FRAPPE_BRANCH=version-16" >> $GITHUB_ENV
+          echo "FRAPPE_BRANCH=develop" >> $GITHUB_ENV
 
       - name: Set Image Tag
         run: |

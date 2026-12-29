@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - branch: main
-            frappe_branch: version-16
+            frappe_branch: develop
     permissions:
       contents: write
       pull-requests: write
