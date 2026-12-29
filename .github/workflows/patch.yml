@@ -263,11 +263,13 @@ jobs:
           develop_version=17
           max_version=18
 
-          # main and main-hotfix are lms's v15 line under its old name. An
-          # unrecognised base is treated as develop rather than failing the job.
+          # main is this fork's production line and tracks Frappe v17/develop.
+          # main-hotfix is lms's old v15 line. An unrecognised base is treated
+          # as develop rather than failing the job.
           base="${GITHUB_BASE_REF:-develop}"
           case "$base" in
-            main|main-hotfix) base_version=15 ;;
+            main) base_version="$develop_version" ;;
+            main-hotfix) base_version=15 ;;
             version-[0-9]*)
               base_version="${base#version-}"
               base_version="${base_version%%-*}"
