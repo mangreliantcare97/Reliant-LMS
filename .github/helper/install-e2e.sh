@@ -25,12 +25,29 @@ pilot new "$BENCH_NAME" --frappe-branch "$FRAPPE_BRANCH"
 # Assets are built once before the tests; the watcher's island rebuild reloads
 # the web process mid-run and fails in-flight browser requests.
 pilot -b "$BENCH_NAME" set-bench-config watch_apps_js false
+pilot -b "$BENCH_NAME" set-bench-config reload_python false
 pilot -b "$BENCH_NAME" set-bench-config admin_allow_site_to_pilot_communication false
 pilot -b "$BENCH_NAME" set-bench-config mariadb_existing true
 pilot -b "$BENCH_NAME" set-bench-config mariadb_host "$DB_HOST"
 pilot -b "$BENCH_NAME" set-bench-config mariadb_port "$DB_PORT"
 pilot -b "$BENCH_NAME" set-bench-config mariadb_admin_user root
 pilot -b "$BENCH_NAME" set-bench-config mariadb_password "$DB_ROOT_PASSWORD"
+# The full role suite issues more than the default 5,000 web requests; the
+# runner recycles at that limit and refuses in-flight connections during
+# re-exec. Let this short-lived bench run without recycling mid-suite.
+python3 - "$BENCH_PATH/bench.toml" <<'EOF'
+import re
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+text = path.read_text()
+for key in ("restart_after_requests", "restart_after_jobs"):
+	text, count = re.subn(rf"(?m)^{key}\s*=.*$", f"{key} = 0", text)
+	if count == 0:
+		text = text.replace("[lite_mode]\n", f"[lite_mode]\n{key} = 0\n", 1)
+path.write_text(text)
+EOF
 pilot -b "$BENCH_NAME" init
 
 cd "$BENCH_PATH"
