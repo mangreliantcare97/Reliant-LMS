@@ -46,6 +46,9 @@ mariadb --host "$DB_HOST" --port "$DB_PORT" -u root -p"$DB_ROOT_PASSWORD" -e "SE
 pilot get-app https://github.com/frappe/payments --skip-assets
 # shellcheck disable=SC2086
 pilot get-app "${GITHUB_WORKSPACE}" --branch "${GITHUB_SHA}" --skip-assets
+# @framework/ui resolves through node_modules/@framework/ui, so its relative
+# ../../../../frappe imports resolve under @framework/frappe.
+ln -s ../../../../frappe/frappe apps/lms/frontend/node_modules/@framework/frappe
 # shellcheck disable=SC2086
 pilot new-site "$SITE" --admin-password admin --apps frappe payments --skip-assets
 SITE_NAME="$SITE" python3 - <<'EOF'
