@@ -17,6 +17,15 @@ jobs:
       - name: Checkout Entire Repository
         uses: actions/checkout@v5
 
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache /usr/local/share/boost \
+            /usr/share/swift /opt/microsoft /usr/local/share/chromium /opt/google
+          sudo apt-get clean
+          docker system prune -af --volumes || true
+          df -h /
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -33,10 +42,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set Branch
-        env:
-          REPO_TOKEN: ${{ github.token }}
         run: |
-          export APPS_JSON='[{"url": "https://github.com/frappe/payments","branch": "version-16"},{"url": "https://x-access-token:'"$REPO_TOKEN"'@github.com/'"$GITHUB_REPOSITORY"'.git","branch": "main"}]'
+          export APPS_JSON='[{"url": "https://github.com/frappe/payments","branch": "version-16"},{"url": "https://github.com/'"$GITHUB_REPOSITORY"'.git","branch": "main"}]'
           echo "APPS_JSON=$APPS_JSON" >> $GITHUB_ENV
           echo "FRAPPE_BRANCH=version-16" >> $GITHUB_ENV
 
