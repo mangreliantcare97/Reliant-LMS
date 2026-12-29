@@ -34,7 +34,16 @@ git add lms/locale/main.pot
 git commit -m "chore: update POT file"
 
 gh auth setup-git
-git push -u upstream "${branch_name}"
+if git ls-remote --exit-code --heads upstream "${branch_name}" >/dev/null 2>&1; then
+  git fetch upstream "${branch_name}"
+  git push --force-with-lease="refs/heads/${branch_name}:FETCH_HEAD" -u upstream "${branch_name}"
+else
+  git push -u upstream "${branch_name}"
+fi
 
 echo "Creating a PR..."
-gh pr create --fill --base "${BASE_BRANCH}" --head "${branch_name}" -R "${GITHUB_REPOSITORY}"
+if gh pr list --repo "${GITHUB_REPOSITORY}" --head "${branch_name}" --state open --json number --jq '.[0].number' | grep -q .; then
+  echo "PR already exists for ${branch_name}"
+else
+  gh pr create --fill --base "${BASE_BRANCH}" --head "${branch_name}" -R "${GITHUB_REPOSITORY}"
+fi

@@ -22,6 +22,9 @@ printf '%s\n' "$HOME/pilot/bin" "$HOME/.local/bin" >> "$GITHUB_PATH"
 curl -fsSL "https://raw.githubusercontent.com/frappe/pilot/develop/install.sh" | sh -s -- --ci
 
 pilot new "$BENCH_NAME" --frappe-branch "$FRAPPE_BRANCH"
+# Assets are built once before the tests; the watcher's island rebuild reloads
+# the web process mid-run and fails in-flight browser requests.
+pilot -b "$BENCH_NAME" set-bench-config watch_apps_js false
 pilot -b "$BENCH_NAME" set-bench-config admin_allow_site_to_pilot_communication false
 pilot -b "$BENCH_NAME" set-bench-config mariadb_existing true
 pilot -b "$BENCH_NAME" set-bench-config mariadb_host "$DB_HOST"
