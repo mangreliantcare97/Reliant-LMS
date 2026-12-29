@@ -1,6 +1,6 @@
 """
-Run the full server, UI and frontend suites on develop, version-16-hotfix and version-16 after each push to
-develop and every three hours, and post a status on the
+Run the full server, UI and frontend suites on main, develop, version-16-hotfix and version-16 after each
+push to main or develop and every three hours, and post a status on the
 pull requests waiting to land there. Pull requests skip those suites, so this status is how they
 see the branch: failing while the latest full run on it failed, unless the pull request carries
 the fix label and the failing suites passed on it.
@@ -37,6 +37,7 @@ FIX_LABEL = "fixes-develop"
 # version-16-hotfix reaches version-16 only with the next release, so its status shows the
 # hotfix branch, the first one listed for its base.
 BRANCHES = {
+	"main": ("main",),
 	"develop": ("develop",),
 	"version-16-hotfix": ("version-16-hotfix",),
 	"version-16": ("version-16-hotfix",),
@@ -81,6 +82,10 @@ def gh(path, method="GET", body=None, params=None, attempts=3):
 			with urllib.request.urlopen(request, timeout=60) as response:
 				payload = response.read()
 				return json.loads(payload) if payload else None
+		except urllib.error.HTTPError as e:
+			if e.code < 500 or attempt == attempts - 1:
+				raise
+			time.sleep(10)
 		except (urllib.error.URLError, TimeoutError):
 			if attempt == attempts - 1:
 				raise
@@ -228,7 +233,13 @@ def needs_suite(workflow, files):
 
 def start(force):
 	for branch in BRANCHES:
-		head = gh(f"repos/{REPO}/commits/{branch}")["sha"]
+		try:
+			head = gh(f"repos/{REPO}/commits/{branch}")["sha"]
+		except urllib.error.HTTPError as e:
+			if e.code in (404, 422):
+				print(f"{branch}: branch not found, skipping")
+				continue
+			raise
 		for workflow in SUITES:
 			last = next(iter(branch_runs(workflow, branch)), None)
 			if not force and last:

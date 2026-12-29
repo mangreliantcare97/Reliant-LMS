@@ -16,9 +16,9 @@ on:
   schedule:
     - cron: "23 */3 * * *"
   push:
-    branches: [develop]
+    branches: [main, develop]
   pull_request_target:
-    branches: [develop, version-16-hotfix]
+    branches: [main, develop, version-16-hotfix]
     types: [opened, synchronize, reopened, labeled, unlabeled, closed]
   workflow_run:
     workflows: [Server Tests, UI Tests, Frontend Tests]
