@@ -115,9 +115,7 @@ def search(course: str, query: str, limit: int = 6) -> list[dict]:
 	for row in rows:
 		text = f" {row.content.lower()} "
 		score = sum(
-			(len(rows) / counts[word])
-			for word in words
-			if f" {word} " in text or f" {word}s " in text
+			(len(rows) / counts[word]) for word in words if f" {word} " in text or f" {word}s " in text
 		)
 		if score:
 			scored.append((score, row))
@@ -125,10 +123,7 @@ def search(course: str, query: str, limit: int = 6) -> list[dict]:
 		return []
 
 	scored.sort(key=lambda pair: (-pair[0], pair[1].chunk_index))
-	return [
-		{"source": row.source_title, "content": row.content}
-		for _, row in scored[:limit]
-	]
+	return [{"source": row.source_title, "content": row.content} for _, row in scored[:limit]]
 
 
 def split(text: str, size: int = CHUNK_SIZE) -> list[str]:
@@ -142,7 +137,9 @@ def split(text: str, size: int = CHUNK_SIZE) -> list[str]:
 	while start < len(text):
 		end = min(start + size, len(text))
 		if end < len(text):
-			cut = max(text.rfind(". ", start, end), text.rfind("! ", start, end), text.rfind("? ", start, end))
+			cut = max(
+				text.rfind(". ", start, end), text.rfind("! ", start, end), text.rfind("? ", start, end)
+			)
 			# Only honour a sentence end that leaves a usable passage.
 			if cut > start + size // 2:
 				end = cut + 1

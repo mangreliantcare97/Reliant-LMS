@@ -101,7 +101,11 @@
 						{{ __('Password') }}
 					</div>
 					<p class="text-p-base text-ink-gray-6">
-						{{ __('Generate a new password to send to this user. Their current password stops working.') }}
+						{{
+							__(
+								'Generate a new password to send to this user. Their current password stops working.'
+							)
+						}}
 					</p>
 					<Button
 						data-testid="reset-password"
@@ -312,7 +316,10 @@ const resetPassword = async () => {
 		const reset = await call('lms.lms.api.reset_member_password', {
 			user: record.value,
 		})
-		credentials.value = { email: reset.email ?? record.value, password: reset.password }
+		credentials.value = {
+			email: reset.email ?? record.value,
+			password: reset.password,
+		}
 		credentialsOpen.value = true
 	} catch (error: any) {
 		toast.error(memberError(error, __('Unable to reset password')))

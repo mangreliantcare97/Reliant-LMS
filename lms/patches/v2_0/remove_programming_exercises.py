@@ -46,11 +46,7 @@ def strip_program_blocks():
 		if not isinstance(content, dict) or not isinstance(content.get("blocks"), list):
 			continue
 		blocks = content["blocks"]
-		kept = [
-			block
-			for block in blocks
-			if not (isinstance(block, dict) and block.get("type") == "program")
-		]
+		kept = [block for block in blocks if not (isinstance(block, dict) and block.get("type") == "program")]
 		if len(kept) == len(blocks):
 			continue
 		content["blocks"] = kept

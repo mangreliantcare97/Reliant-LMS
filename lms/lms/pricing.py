@@ -72,9 +72,7 @@ def validate_prices(doc, amount: float, currency: str | None) -> None:
 		if row.price_type == FIXED:
 			row.percent_off = 0
 			row.currency = row.currency or currency or PLATFORM_CURRENCY
-			validate_currency(
-				row.currency, _("Row {0}: the price for {1}").format(row.idx, row.country)
-			)
+			validate_currency(row.currency, _("Row {0}: the price for {1}").format(row.idx, row.country))
 			if flt(row.amount) <= 0:
 				frappe.throw(
 					_("Row {0}: the price for {1} must be more than zero.").format(row.idx, row.country)

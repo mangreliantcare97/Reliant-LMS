@@ -76,9 +76,9 @@ def run():
 	batch = batch[0] if batch else None
 	if batch:
 		if not frappe.db.exists("LMS Batch Enrollment", {"batch": batch, "member": learner}):
-			frappe.get_doc(
-				{"doctype": "LMS Batch Enrollment", "batch": batch, "member": learner}
-			).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "LMS Batch Enrollment", "batch": batch, "member": learner}).insert(
+				ignore_permissions=True
+			)
 		from lms.lms.people import GRADER, add_missing_rows
 
 		add_missing_rows("LMS Batch", batch, [(evaluator, GRADER)])

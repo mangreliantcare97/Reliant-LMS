@@ -93,15 +93,11 @@ def call_openrouter(
 			title=_("AI Key Refused"),
 		)
 	if response.status_code == 429:
-		frappe.throw(
-			_("The AI is busy right now. Wait a minute, then try again."), title=_("AI Busy")
-		)
+		frappe.throw(_("The AI is busy right now. Wait a minute, then try again."), title=_("AI Busy"))
 	if response.status_code >= 400:
 		# The status and the provider's own words, never the request headers.
 		frappe.log_error("OpenRouter refused a request", _refusal(response))
-		frappe.throw(
-			_("The AI could not answer this time. Try again in a moment."), title=_("AI Error")
-		)
+		frappe.throw(_("The AI could not answer this time. Try again in a moment."), title=_("AI Error"))
 
 	try:
 		content = response.json()["choices"][0]["message"]["content"]

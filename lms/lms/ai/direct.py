@@ -61,6 +61,6 @@ def text_of(value) -> str:
 	"""One line of text from a value a model may have sent in another shape."""
 	if isinstance(value, str):
 		return value.strip()
-	if isinstance(value, (int, float)):
+	if isinstance(value, int | float):
 		return str(value)
 	return ""

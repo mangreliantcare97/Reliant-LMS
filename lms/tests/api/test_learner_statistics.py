@@ -13,9 +13,7 @@ class TestLearnerStatistics(BaseTestUtils):
 		instructor = cls._create_user(
 			"ls-instructor@example.com", "Stats", "Instructor", ["Course Creator"]
 		).name
-		cls.learner = cls._create_user(
-			"ls-learner@example.com", "Stats", "Learner", ["LMS Student"]
-		)
+		cls.learner = cls._create_user("ls-learner@example.com", "Stats", "Learner", ["LMS Student"])
 		cls.other = cls._create_user("ls-other@example.com", "Other", "Learner", ["LMS Student"])
 		cls.course = cls._create_course("Statistics Course One", instructor=instructor)
 		cls.other_course = cls._create_course("Statistics Course Two", instructor=instructor)

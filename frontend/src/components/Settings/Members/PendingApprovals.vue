@@ -7,7 +7,10 @@
 			)
 		"
 	>
-		<p v-if="pending.loading && !pending.data" class="text-p-sm text-ink-gray-6">
+		<p
+			v-if="pending.loading && !pending.data"
+			class="text-p-sm text-ink-gray-6"
+		>
 			{{ __('Loading…') }}
 		</p>
 		<div
@@ -29,10 +32,7 @@
 				<div class="min-w-0 flex-1">
 					<p class="truncate text-base text-ink-gray-8">{{ row.full_name }}</p>
 					<p class="truncate text-p-sm text-ink-gray-6">{{ row.email }}</p>
-					<p
-						v-if="row.password_set"
-						class="truncate text-p-sm text-ink-gray-6"
-					>
+					<p v-if="row.password_set" class="truncate text-p-sm text-ink-gray-6">
 						{{ __('Password set — activate to sign in') }}
 					</p>
 				</div>

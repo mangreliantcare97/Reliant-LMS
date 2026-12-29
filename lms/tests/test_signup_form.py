@@ -91,7 +91,7 @@ class TestSignupForm(UnitTestCase):
 		sets the password here instead of being mailed one."""
 		soup = BeautifulSoup(self.render(), "html.parser")
 		for field in ("signup_password", "signup_confirm_password"):
-			self.assertEqual(soup.select_one(f'input#{field}')["type"], "password")
+			self.assertEqual(soup.select_one(f"input#{field}")["type"], "password")
 		self.assertIn('"password": password', self.source())
 
 	def test_does_not_reuse_the_framework_signup_class(self):

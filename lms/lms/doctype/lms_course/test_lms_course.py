@@ -156,7 +156,9 @@ class TestCourseLaunchEmail(BaseTestUtils):
 		with patch("frappe.sendmail") as sendmail:
 			self.course.upcoming = 0
 			self.course.save()
-		self.assertEqual([call.kwargs["recipients"] for call in sendmail.call_args_list], [self.waiting.email])
+		self.assertEqual(
+			[call.kwargs["recipients"] for call in sendmail.call_args_list], [self.waiting.email]
+		)
 
 		frappe.db.rollback(save_point="launch")
 

@@ -106,11 +106,7 @@ import { injectCourseForm } from '@/composables/useRecordForm'
 import { chaptersToCreate } from '@/composables/useCourseDraft'
 import { computed, inject, watch } from 'vue'
 import { createResource } from 'frappe-ui'
-import type {
-	CourseDetails,
-	OutlineChapter,
-	Resource,
-} from '@/types'
+import type { CourseDetails, OutlineChapter, Resource } from '@/types'
 import CourseCardOverlay from '@/components/CourseCardOverlay.vue'
 import CourseOutline from '@/components/CourseOutline.vue'
 import SkeletonLoader from '@/components/SkeletonLoader.vue'

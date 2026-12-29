@@ -18,13 +18,9 @@ class TestEnrolledProgressFilter(BaseTestUtils):
 	def setUpClass(cls):
 		super().setUpClass()
 		cls.course = cls._create_course("Progress Filter Course", instructor="Administrator")
-		cls.other_course = cls._create_course(
-			"Other Progress Filter Course", instructor="Administrator"
-		)
+		cls.other_course = cls._create_course("Other Progress Filter Course", instructor="Administrator")
 		cls.learner = cls._create_user("progress.filter@example.com", "Pat", "Learner", ["LMS Student"])
-		cls.other_learner = cls._create_user(
-			"progress.other@example.com", "Sam", "Learner", ["LMS Student"]
-		)
+		cls.other_learner = cls._create_user("progress.other@example.com", "Sam", "Learner", ["LMS Student"])
 		cls._create_enrollment(cls.learner.name, cls.course.name)
 		cls._create_enrollment(cls.learner.name, cls.other_course.name)
 		cls._create_enrollment(cls.other_learner.name, cls.course.name)

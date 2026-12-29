@@ -33,9 +33,7 @@ class TestCourseImportScope(BaseTestUtils):
 			f"cis-student-{cls.hash}@example.com", "Stu", "Dent", ["LMS Student"]
 		).name
 
-	def _archive(
-		self, instructor=None, evaluator=None, evaluator_fields=None
-	):
+	def _archive(self, instructor=None, evaluator=None, evaluator_fields=None):
 		tag = frappe.generate_hash(length=6).lower()
 		instructor = instructor or self.course_creator
 		instructors = [{"instructor": instructor}]

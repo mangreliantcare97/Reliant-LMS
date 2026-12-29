@@ -452,9 +452,7 @@ def get_learner_statistics():
 	someone else's and never the site-wide totals the admin Statistics page shows.
 	"""
 	member = frappe.session.user
-	enrollments = frappe.get_all(
-		"LMS Enrollment", filters={"member": member}, fields=["course", "progress"]
-	)
+	enrollments = frappe.get_all("LMS Enrollment", filters={"member": member}, fields=["course", "progress"])
 	course_names = [row.course for row in enrollments if row.course]
 	titles = (
 		dict(
@@ -485,9 +483,7 @@ def get_learner_statistics():
 		"courses": len(my_courses),
 		"in_progress": sum(1 for value in progress if 0 < value < 100),
 		"completed": sum(1 for value in progress if value >= 100),
-		"lessons_completed": frappe.db.count(
-			"LMS Course Progress", {"member": member, "status": "Complete"}
-		),
+		"lessons_completed": frappe.db.count("LMS Course Progress", {"member": member, "status": "Complete"}),
 		"certifications": frappe.db.count("LMS Certificate", {"member": member}),
 		"average_progress": round(sum(progress) / len(progress), 1) if progress else 0,
 		# Enough for the page without turning it into a second course list.
@@ -1764,9 +1760,7 @@ def get_member_stats() -> dict:
 		roles[row.role] = cint(row.count)
 
 	return {
-		"total": frappe.db.count(
-			"User", {"enabled": 1, "name": ["not in", ["Administrator", "Guest"]]}
-		),
+		"total": frappe.db.count("User", {"enabled": 1, "name": ["not in", ["Administrator", "Guest"]]}),
 		"pending": frappe.db.count(
 			"User",
 			{
@@ -3060,9 +3054,7 @@ def reset_member_password(user: str) -> dict:
 		frappe.throw(_("Member {0} does not exist.").format(user), frappe.DoesNotExistError)
 	check_can_manage_member(user)
 	if user == frappe.session.user:
-		frappe.throw(
-			_("Change your own password from your profile settings."), frappe.ValidationError
-		)
+		frappe.throw(_("Change your own password from your profile settings."), frappe.ValidationError)
 
 	password = random_string(12)
 	# Straight to the password store, and sessions end with it: a reset by an
@@ -4573,6 +4565,7 @@ def get_course_assignment_progress(course: str, member: str):
 			)
 
 	return submissions
+
 
 def get_assessment_from_lesson(course: str, assessment_type: str):
 	assessments = []

@@ -312,11 +312,7 @@ def _demo_answer(question, correct: bool) -> str:
 		return question.possibility_1 if correct else "not sure"
 	options = [i for i in range(1, 11) if question.get(f"option_{i}")]
 	if correct:
-		return ", ".join(
-			question.get(f"option_{i}")
-			for i in options
-			if question.get(f"is_correct_{i}")
-		)
+		return ", ".join(question.get(f"option_{i}") for i in options if question.get(f"is_correct_{i}"))
 	wrong = next((i for i in options if not question.get(f"is_correct_{i}")), None)
 	return question.get(f"option_{wrong}") if wrong else ""
 

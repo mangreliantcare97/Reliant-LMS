@@ -168,4 +168,3 @@ class TestCourseDashboardAPI(BaseTestUtils):
 			self._add_rating(self.course, member, rating, "Review")
 		summary = course_review_summary(self.course)
 		self.assertEqual((summary["responses"], summary["low_responses"], summary["average"]), (3, 1, 2.5))
-

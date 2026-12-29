@@ -247,7 +247,9 @@
 								<div
 									v-if="completionHint"
 									class="mt-2 flex w-fit items-center gap-1.5 text-p-sm"
-									:class="nextHeld ? 'rounded-4 bg-surface-red-2 px-2 py-1' : ''"
+									:class="
+										nextHeld ? 'rounded-4 bg-surface-red-2 px-2 py-1' : ''
+									"
 									:role="
 										nextHeld ? 'alert' : lessonIsComplete ? 'status' : undefined
 									"
@@ -1225,9 +1227,12 @@ const assignmentDue = computed(
 const completionBlocker = computed(() => {
 	if (!completionDeclined.value) return ''
 	if (quizDue.value && assignmentDue.value)
-		return __('Finish the quiz and submit the assignment to complete this lesson.')
+		return __(
+			'Finish the quiz and submit the assignment to complete this lesson.'
+		)
 	if (quizDue.value) return __('Finish the quiz to complete this lesson.')
-	if (assignmentDue.value) return __('Submit the assignment to complete this lesson.')
+	if (assignmentDue.value)
+		return __('Submit the assignment to complete this lesson.')
 	return ''
 })
 // Blank for a preview or a guest (no membership), and once the timer has run

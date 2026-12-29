@@ -1,5 +1,10 @@
 <template>
-	<FileUploader :fileTypes="['.pdf']" :private="true" @success="attach" @failure="onFailure">
+	<FileUploader
+		:fileTypes="['.pdf']"
+		:private="true"
+		@success="attach"
+		@failure="onFailure"
+	>
 		<template #default="{ uploading, progress, openFileSelector }">
 			<Button
 				size="sm"
@@ -38,7 +43,9 @@ const saving = createResource({ url: 'lms.lms.api.attach_custom_certificate' })
 
 const buttonLabel = (uploading: boolean, progress: number): string => {
 	if (uploading) return __('Uploading {0}%').format(String(progress))
-	return props.certificate ? __('Replace certificate PDF') : __('Upload certificate (PDF)')
+	return props.certificate
+		? __('Replace certificate PDF')
+		: __('Upload certificate (PDF)')
 }
 
 const attach = (file: { file_url: string }): void => {
