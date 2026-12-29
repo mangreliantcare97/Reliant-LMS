@@ -12,9 +12,7 @@ class TestDisableLoginWithEmailLink(IntegrationTestCase):
 
 	def setUp(self):
 		original = frappe.db.get_single_value("System Settings", "login_with_email_link")
-		self.addCleanup(
-			frappe.db.set_single_value, "System Settings", "login_with_email_link", original
-		)
+		self.addCleanup(frappe.db.set_single_value, "System Settings", "login_with_email_link", original)
 
 	def test_the_patch_turns_the_option_off(self):
 		frappe.db.set_single_value("System Settings", "login_with_email_link", 1)

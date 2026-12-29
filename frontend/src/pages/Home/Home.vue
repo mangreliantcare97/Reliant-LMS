@@ -19,7 +19,10 @@
 					:aria-label="__('View learning streak: {0} days').format(streak)"
 					@click="showStreakModal = true"
 				>
-					<span class="lucide-flame size-4 text-ink-amber-7" aria-hidden="true" />
+					<span
+						class="lucide-flame size-4 text-ink-amber-7"
+						aria-hidden="true"
+					/>
 					{{ streak }}
 				</button>
 			</div>

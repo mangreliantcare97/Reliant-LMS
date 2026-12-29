@@ -15,7 +15,7 @@ reports what is already there instead of duplicating it.
 import json
 
 import frappe
-from frappe.utils import add_days, nowdate, now_datetime
+from frappe.utils import add_days, now_datetime, nowdate
 
 PASSWORD = "CareQA#2026"
 CATEGORY = "Health & Social Care"
@@ -190,7 +190,11 @@ COURSES = [
 				},
 				{
 					"text": "What is your first duty when you believe an adult is at immediate risk?",
-					"options": ["Investigate the allegation yourself", "Make the person safe", "Wait for your next shift"],
+					"options": [
+						"Investigate the allegation yourself",
+						"Make the person safe",
+						"Wait for your next shift",
+					],
 					"correct": [1],
 				},
 				{
@@ -200,7 +204,11 @@ COURSES = [
 				},
 				{
 					"text": "Whistleblowing against your own employer is protected by which Act?",
-					"options": ["Public Interest Disclosure Act 1998", "Health and Safety at Work Act 1974", "Data Protection Act 2018"],
+					"options": [
+						"Public Interest Disclosure Act 1998",
+						"Health and Safety at Work Act 1974",
+						"Data Protection Act 2018",
+					],
 					"correct": [0],
 				},
 				{
@@ -297,7 +305,11 @@ COURSES = [
 				},
 				{
 					"text": "A resident refuses their tablets. What do you do first?",
-					"options": ["Crush them into the pudding", "Respect the refusal and record it", "Leave them on the bedside table"],
+					"options": [
+						"Crush them into the pudding",
+						"Respect the refusal and record it",
+						"Leave them on the bedside table",
+					],
 					"correct": [1],
 				},
 				{
@@ -307,12 +319,20 @@ COURSES = [
 				},
 				{
 					"text": "You give the wrong dose. What is the first step?",
-					"options": ["Write it in the diary tomorrow", "Check the person's condition", "Wait to see if they notice"],
+					"options": [
+						"Write it in the diary tomorrow",
+						"Check the person's condition",
+						"Wait to see if they notice",
+					],
 					"correct": [1],
 				},
 				{
 					"text": "Covert administration of medication is:",
-					"options": ["Always acceptable", "Only lawful with a best-interest decision", "A matter for the carer's judgement"],
+					"options": [
+						"Always acceptable",
+						"Only lawful with a best-interest decision",
+						"A matter for the carer's judgement",
+					],
 					"correct": [1],
 				},
 			],
@@ -400,7 +420,11 @@ COURSES = [
 				},
 				{
 					"text": "Which is the first of the WHO five moments?",
-					"options": ["Before touching a person", "After removing gloves", "Before leaving the building"],
+					"options": [
+						"Before touching a person",
+						"After removing gloves",
+						"Before leaving the building",
+					],
 					"correct": [0],
 				},
 				{
@@ -410,7 +434,11 @@ COURSES = [
 				},
 				{
 					"text": "When should gloves be worn?",
-					"options": ["For every task", "For contact with blood or body fluids", "Only when the manager is watching"],
+					"options": [
+						"For every task",
+						"For contact with blood or body fluids",
+						"Only when the manager is watching",
+					],
 					"correct": [1],
 				},
 				{
@@ -523,17 +551,29 @@ COURSES = [
 				},
 				{
 					"text": "Which approach is person-centred?",
-					"options": ["Ask 'do you remember?'", "Learn the person's history and preferences", "Correct their mistakes"],
+					"options": [
+						"Ask 'do you remember?'",
+						"Learn the person's history and preferences",
+						"Correct their mistakes",
+					],
 					"correct": [1],
 				},
 				{
 					"text": "A resident becomes agitated at bathtime. What do you check first?",
-					"options": ["Whether they are in pain or frightened", "Whether they are being difficult", "Whether the rota allows more time"],
+					"options": [
+						"Whether they are in pain or frightened",
+						"Whether they are being difficult",
+						"Whether the rota allows more time",
+					],
 					"correct": [0],
 				},
 				{
 					"text": "Which is good communication practice?",
-					"options": ["Several instructions at once", "Short sentences, one idea at a time", "Finishing their sentences for them"],
+					"options": [
+						"Several instructions at once",
+						"Short sentences, one idea at a time",
+						"Finishing their sentences for them",
+					],
 					"correct": [1],
 				},
 				{
@@ -639,7 +679,11 @@ COURSES = [
 				},
 				{
 					"text": "A near miss should be:",
-					"options": ["Ignored if no one was hurt", "Reported and recorded", "Mentioned at the Christmas party"],
+					"options": [
+						"Ignored if no one was hurt",
+						"Reported and recorded",
+						"Mentioned at the Christmas party",
+					],
 					"correct": [1],
 				},
 				{
@@ -662,9 +706,7 @@ def seed():
 
 	learners = {}
 	for spec in LEARNERS:
-		name = ensure_user(
-			{**spec, "roles": ["LMS Student"], "user_type": "Website User"}
-		)
+		name = ensure_user({**spec, "roles": ["LMS Student"], "user_type": "Website User"})
 		learners[spec["key"]] = name
 		summary["learners"].append(
 			{"key": spec["key"], "email": spec["email"], "user": name, "scenario": spec["scenario"]}
@@ -676,9 +718,7 @@ def seed():
 	for spec in COURSES:
 		course = ensure_course(spec, admin)
 		courses.append(course)
-		summary["courses"].append(
-			{"name": course.name, "title": course.title, "image": course.image}
-		)
+		summary["courses"].append({"name": course.name, "title": course.title, "image": course.image})
 
 	batch = ensure_batch(admin, courses)
 	summary["batch"] = {"name": batch.name, "title": batch.title}
@@ -726,9 +766,7 @@ def ensure_user(spec):
 def ensure_category():
 	if not frappe.db.exists("LMS Category", CATEGORY):
 		# The category's name is the category, so a duplicate insert fails on the primary key.
-		frappe.get_doc({"doctype": "LMS Category", "category": CATEGORY}).insert(
-			ignore_permissions=True
-		)
+		frappe.get_doc({"doctype": "LMS Category", "category": CATEGORY}).insert(ignore_permissions=True)
 	return CATEGORY
 
 
@@ -804,8 +842,7 @@ def ensure_chapter(course, chapter_spec, quiz, admin):
 		chapter.insert(ignore_permissions=True)
 
 	lesson_names = [
-		ensure_lesson(course, chapter, lesson_spec, quiz, admin)
-		for lesson_spec in chapter_spec["lessons"]
+		ensure_lesson(course, chapter, lesson_spec, quiz, admin) for lesson_spec in chapter_spec["lessons"]
 	]
 	chapter.reload()
 	chapter.set("lessons", [{"lesson": lesson} for lesson in lesson_names])
@@ -863,9 +900,7 @@ def assignment_content(lesson_spec, assignment):
 		{"type": "paragraph", "data": {"text": lesson_spec["intro"]}},
 		{"type": "assignment", "data": {"assignment": assignment}},
 	]
-	return json.dumps(
-		{"time": int(now_datetime().timestamp() * 1000), "blocks": blocks, "version": "2.29.0"}
-	)
+	return json.dumps({"time": int(now_datetime().timestamp() * 1000), "blocks": blocks, "version": "2.29.0"})
 
 
 def ensure_assignment(course, config, admin):
@@ -938,21 +973,15 @@ def ensure_batch(admin, courses):
 	assessments = [
 		{
 			"assessment_type": "LMS Quiz",
-			"assessment_name": frappe.db.get_value(
-				"LMS Quiz", {"course": courses[0].name}, "name"
-			),
+			"assessment_name": frappe.db.get_value("LMS Quiz", {"course": courses[0].name}, "name"),
 		},
 		{
 			"assessment_type": "LMS Assignment",
-			"assessment_name": frappe.db.get_value(
-				"LMS Assignment", {"course": courses[0].name}, "name"
-			),
+			"assessment_name": frappe.db.get_value("LMS Assignment", {"course": courses[0].name}, "name"),
 		},
 		{
 			"assessment_type": "LMS Quiz",
-			"assessment_name": frappe.db.get_value(
-				"LMS Quiz", {"course": courses[2].name}, "name"
-			),
+			"assessment_name": frappe.db.get_value("LMS Quiz", {"course": courses[2].name}, "name"),
 		},
 	]
 	assessments = [row for row in assessments if row["assessment_name"]]
@@ -962,11 +991,7 @@ def ensure_batch(admin, courses):
 		# A re-run adds content the batch predates, so top it up rather than skip.
 		batch = frappe.get_doc("LMS Batch", existing)
 		have = {(row.assessment_type, row.assessment_name) for row in batch.assessment}
-		missing = [
-			row
-			for row in assessments
-			if (row["assessment_type"], row["assessment_name"]) not in have
-		]
+		missing = [row for row in assessments if (row["assessment_type"], row["assessment_name"]) not in have]
 		if missing:
 			batch.reload()
 			for row in missing:
@@ -1011,7 +1036,7 @@ def ensure_batch(admin, courses):
 
 
 def apply_scenarios(learners, courses, batch, admin):
-	safeguarding, medication, ipc, dementia = courses[0], courses[1], courses[2], courses[3]
+	safeguarding, medication, _ipc, dementia = courses[0], courses[1], courses[2], courses[3]
 
 	# L4 is enrolled but has not started; the batch brings the course with it.
 	enroll(safeguarding.name, learners["L4"])
@@ -1063,8 +1088,8 @@ def apply_scenarios(learners, courses, batch, admin):
 		incident_lesson,
 		learners["L1"],
 		(
-			"<p>At 14:10 on 9 December 2026 the resident told me: \"The night carer "
-			"took forty pounds from my purse.\" Her purse was on the bed and open. "
+			'<p>At 14:10 on 9 December 2026 the resident told me: "The night carer '
+			'took forty pounds from my purse." Her purse was on the bed and open. '
 			"I stayed with her, recorded her words exactly, informed the duty manager "
 			"at 14:20 and completed an incident form. The manager notified the "
 			"safeguarding lead the same afternoon.</p>"
@@ -1264,9 +1289,7 @@ def grade(course, member, score, passed):
 
 
 def issue_certificate(member, course, batch):
-	existing = frappe.db.get_value(
-		"LMS Certificate", {"member": member, "course": course.name}, "name"
-	)
+	existing = frappe.db.get_value("LMS Certificate", {"member": member, "course": course.name}, "name")
 	if existing:
 		return existing
 	doc = frappe.get_doc(

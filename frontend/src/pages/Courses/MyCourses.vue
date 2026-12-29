@@ -9,7 +9,11 @@
 		v-model:page-length="pageLength"
 		:empty-name="__('Courses')"
 		empty-icon="lucide-book-open"
-		:empty-title="tab === 'completed' ? __('No completed courses yet') : __('No courses in progress')"
+		:empty-title="
+			tab === 'completed'
+				? __('No completed courses yet')
+				: __('No courses in progress')
+		"
 		:empty-description="emptyDescription"
 		@load-more="courses.next()"
 	>
@@ -40,7 +44,12 @@
 	</ListPage>
 </template>
 <script setup>
-import { Button, createListResource, createResource, TabButtons } from 'frappe-ui'
+import {
+	Button,
+	createListResource,
+	createResource,
+	TabButtons,
+} from 'frappe-ui'
 import ListPage from '@/components/Layouts/pages/ListPage.vue'
 import CourseCard from '@/components/CourseCard.vue'
 import CardSkeleton from '@/components/Skeletons/CardSkeleton.vue'
@@ -66,7 +75,9 @@ const breadcrumbs = computed(() => [
 const emptyDescription = computed(() =>
 	tab.value === 'completed'
 		? __('Finish a course and it moves here.')
-		: __('Courses you are enrolled in show up here. Find one in the catalogue on Home.')
+		: __(
+				'Courses you are enrolled in show up here. Find one in the catalogue on Home.'
+		  )
 )
 
 const filters = computed(() => ({

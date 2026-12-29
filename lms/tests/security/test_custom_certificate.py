@@ -29,12 +29,8 @@ class TestCustomCertificate(BaseTestUtils):
 	def setUpClass(cls):
 		super().setUpClass()
 		hash = frappe.generate_hash(length=6)
-		cls.creator = cls._create_user(
-			f"cccr-{hash}@example.com", "Cara", "Creator", ["Course Creator"]
-		)
-		cls.evaluator = cls._create_user(
-			f"ccev-{hash}@example.com", "Evan", "Evaluator", ["Batch Evaluator"]
-		)
+		cls.creator = cls._create_user(f"cccr-{hash}@example.com", "Cara", "Creator", ["Course Creator"])
+		cls.evaluator = cls._create_user(f"ccev-{hash}@example.com", "Evan", "Evaluator", ["Batch Evaluator"])
 		cls._create_evaluator(cls.evaluator.name)
 		cls.course = cls._create_course(title=f"Custom Cert {hash}", instructor=cls.creator.name)
 		cls._set_evaluator(cls.course.name, cls.evaluator.name)
@@ -44,12 +40,8 @@ class TestCustomCertificate(BaseTestUtils):
 		super().setUp()
 		frappe.set_user("Administrator")
 		hash = frappe.generate_hash(length=6)
-		self.learner = self._create_user(
-			f"cclrn-{hash}@example.com", "Lee", "Learner", ["LMS Student"]
-		)
-		self.outsider = self._create_user(
-			f"ccout-{hash}@example.com", "Ola", "Outsider", ["LMS Student"]
-		)
+		self.learner = self._create_user(f"cclrn-{hash}@example.com", "Lee", "Learner", ["LMS Student"])
+		self.outsider = self._create_user(f"ccout-{hash}@example.com", "Ola", "Outsider", ["LMS Student"])
 		self._create_enrollment(self.learner.name, self.course.name)
 		frappe.db.set_value(
 			"LMS Enrollment",

@@ -157,9 +157,7 @@ PLAN = {
 				{
 					"idea": 0,
 					"type": "multiple",
-					"question": (
-						"Which of these are signs of a phishing message? Select all that apply."
-					),
+					"question": ("Which of these are signs of a phishing message? Select all that apply."),
 					"options": [
 						"A sender domain that is slightly wrong",
 						"Pressure to act within minutes",

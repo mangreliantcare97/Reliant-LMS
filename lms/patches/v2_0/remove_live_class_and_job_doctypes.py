@@ -40,9 +40,7 @@ def execute():
 		frappe.delete_doc("Web Form", "job-opportunity", force=True, ignore_permissions=True)
 
 	for fieldname in USER_FIELDS:
-		name = frappe.db.exists(
-			"Custom Field", {"dt": "User", "fieldname": fieldname, "module": "LMS"}
-		)
+		name = frappe.db.exists("Custom Field", {"dt": "User", "fieldname": fieldname, "module": "LMS"})
 		if name:
 			frappe.delete_doc("Custom Field", name, force=True, ignore_permissions=True)
 

@@ -1281,7 +1281,6 @@ def assignment_query_conditions(user: str | None = None) -> str:
 	return _assessment_query_conditions("LMS Assignment", user)
 
 
-
 def _assessment_query_conditions(doctype: str, user: str | None = None) -> str:
 	"""``can_access_assessment`` as SQL, for the list read a has_permission hook
 	never sees. The sequential lesson lock is deliberately absent: it is not a
@@ -1331,7 +1330,6 @@ def quiz_submission_query_conditions(user: str | None = None) -> str:
 
 def assignment_submission_query_conditions(user: str | None = None) -> str:
 	return _assessment_submission_query_conditions("LMS Assignment Submission", user)
-
 
 
 def _assessment_submission_query_conditions(doctype: str, user: str | None = None) -> str:

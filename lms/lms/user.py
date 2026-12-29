@@ -134,9 +134,7 @@ def create_pending_user(
 
 def over_signup_limit() -> bool:
 	"""The sitewide hourly cap, read the same by both sign-up entry points."""
-	max_signups_allowed_per_hour = cint(
-		frappe.get_system_settings("max_signups_allowed_per_hour") or 300
-	)
+	max_signups_allowed_per_hour = cint(frappe.get_system_settings("max_signups_allowed_per_hour") or 300)
 	return frappe.db.get_creation_count("User", 60) >= max_signups_allowed_per_hour
 
 

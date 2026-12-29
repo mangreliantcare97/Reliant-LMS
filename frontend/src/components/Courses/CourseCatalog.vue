@@ -171,12 +171,7 @@
 <script setup>
 import CategoryChips from '@/components/CategoryChips.vue'
 import { useTabCategories } from '@/composables/useTabCategories'
-import {
-	Button,
-	createListResource,
-	createResource,
-	Dropdown,
-} from 'frappe-ui'
+import { Button, createListResource, createResource, Dropdown } from 'frappe-ui'
 import FilterSelect from '@/components/Controls/FilterSelect.vue'
 import ListToolbar from '@/components/Controls/ListToolbar.vue'
 import ListPage from '@/components/Layouts/pages/ListPage.vue'

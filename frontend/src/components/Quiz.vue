@@ -1846,22 +1846,22 @@ const attempts = createResource<QuizAttempt[]>({
 	},
 })
 
-	watch(
-		() => quiz.data,
-		() => {
-			if (quiz.data) {
-				populateQuestions()
-			}
-			if (quiz.data) {
-				// Loaded even without an attempt cap: a pass is enough to retire the
-				// quiz, and only these rows say whether this learner already has one.
-				attempts.reload()
-			}
-			if (quiz.data && quiz.data.max_attempts) {
-				resetQuiz()
-			}
+watch(
+	() => quiz.data,
+	() => {
+		if (quiz.data) {
+			populateQuestions()
 		}
-	)
+		if (quiz.data) {
+			// Loaded even without an attempt cap: a pass is enough to retire the
+			// quiz, and only these rows say whether this learner already has one.
+			attempts.reload()
+		}
+		if (quiz.data && quiz.data.max_attempts) {
+			resetQuiz()
+		}
+	}
+)
 
 const quizSubmission = createResource<QuizSubmissionResult>({
 	url: 'lms.lms.doctype.lms_quiz.lms_quiz.submit_quiz',
@@ -2148,7 +2148,10 @@ const alreadyPassed = computed(() => {
 })
 
 const bestAttemptPercentage = computed(() =>
-	Math.max(0, ...(attempts.data ?? []).map((attempt) => Number(attempt.percentage) || 0))
+	Math.max(
+		0,
+		...(attempts.data ?? []).map((attempt) => Number(attempt.percentage) || 0)
+	)
 )
 
 // Anything that closes the start screen: no attempts left, or a pass in hand.

@@ -19,7 +19,6 @@ from frappe.utils import (
 )
 from pypika import functions as fn
 
-
 DASHBOARD_STAGES = ("not_started", "in_progress", "completed", "certified")
 
 

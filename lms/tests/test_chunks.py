@@ -15,9 +15,7 @@ class TestCourseChunks(BaseTestUtils):
 		super().setUp()
 		frappe.set_user("Administrator")
 		hash = frappe.generate_hash(length=6)
-		author = self._create_user(
-			f"chunks-{hash}@example.com", "Cara", "Creator", ["Course Creator"]
-		)
+		author = self._create_user(f"chunks-{hash}@example.com", "Cara", "Creator", ["Course Creator"])
 		self.course = self._create_course(title=f"Chunks {hash}", instructor=author.name)
 
 	def _rows(self):

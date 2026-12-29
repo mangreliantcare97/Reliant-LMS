@@ -934,7 +934,9 @@ class TestEvaluatorCalendarSettings(BaseTestUtils):
 	def test_a_sign_in_from_before_state_is_refused_cleanly(self):
 		"""Stored as the calendar name alone, before `state` existed."""
 		frappe.session.user = self.EVALUATOR_NAME
-		frappe.cache.set_value(f"{EVALUATOR_CALENDAR_CACHE}:{self.EVALUATOR_NAME}", ensure_evaluator_calendar())
+		frappe.cache.set_value(
+			f"{EVALUATOR_CALENDAR_CACHE}:{self.EVALUATOR_NAME}", ensure_evaluator_calendar()
+		)
 
 		with self.assertRaises(frappe.PermissionError):
 			google_calendar_callback(code="code", state="s")

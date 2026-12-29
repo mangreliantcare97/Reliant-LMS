@@ -14,7 +14,11 @@
 	>
 		<div class="space-y-4">
 			<p class="text-p-base text-ink-gray-6">
-				{{ __('Send these to the user. The password is shown only once and cannot be recovered.') }}
+				{{
+					__(
+						'Send these to the user. The password is shown only once and cannot be recovered.'
+					)
+				}}
 			</p>
 			<div
 				class="space-y-1 rounded border border-outline-gray-2 p-3 font-mono text-p-base text-ink-gray-8"

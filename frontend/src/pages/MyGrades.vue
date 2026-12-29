@@ -11,9 +11,7 @@
 		empty-icon="lucide-clipboard-check"
 		:empty-title="__('No grades yet')"
 		:empty-description="
-			__(
-				'Take a quiz or submit an assignment and its result shows up here.'
-			)
+			__('Take a quiz or submit an assignment and its result shows up here.')
 		"
 	>
 		<template #cell="{ column, row }">

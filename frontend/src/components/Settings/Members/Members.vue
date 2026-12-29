@@ -16,10 +16,7 @@
 	>
 		<template #header-bottom>
 			<div class="flex items-center gap-3">
-				<div
-					data-testid="member-stats"
-					class="text-p-sm text-ink-gray-6"
-				>
+				<div data-testid="member-stats" class="text-p-sm text-ink-gray-6">
 					{{ __('{0} admins').format(adminCount) }}
 					<span aria-hidden="true">·</span>
 					{{ __('{0} users').format(totalCount) }}

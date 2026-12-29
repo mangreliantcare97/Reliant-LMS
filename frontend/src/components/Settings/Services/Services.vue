@@ -171,7 +171,9 @@ const DEFAULT_OPENROUTER_MODEL = 'nvidia/llama-3.1-nemotron-ultra-253b-v1:free'
 // A saved Password field loads as Frappe's dummy mask, never blank. The input lives
 // outside `doc` so a save only carries a key the admin actually typed.
 const openrouterKeyInput = ref<string>('')
-const hasSavedOpenRouterKey = computed(() => Boolean(lmsSource.doc?.openrouter_api_key))
+const hasSavedOpenRouterKey = computed(() =>
+	Boolean(lmsSource.doc?.openrouter_api_key)
+)
 
 // Truthy the moment a secret has ever been set: a never-set Password field
 // loads null/empty, and a set one loads the dummy mask, never blank.

@@ -85,7 +85,6 @@ class TestBatchAuthoringScope(BaseTestUtils):
 		cls.other_quiz = cls._create_quiz(cls._create_quiz_questions(), title=f"BAS Other Quiz {hash}")
 		cls._set_authors("LMS Quiz", cls.other_quiz.name, [cls.other_author.name])
 
-
 	def _can(self, user, doctype, name, ptype):
 		return frappe.has_permission(doctype, ptype, doc=frappe.get_doc(doctype, name), user=user)
 

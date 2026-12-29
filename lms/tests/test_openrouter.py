@@ -21,9 +21,7 @@ class TestOpenRouter(BaseTestUtils):
 
 	def _reply(self, text="A reply from the model."):
 		response = Mock(status_code=200)
-		response.json.return_value = {
-			"choices": [{"message": {"role": "assistant", "content": text}}]
-		}
+		response.json.return_value = {"choices": [{"message": {"role": "assistant", "content": text}}]}
 		response.text = "{}"
 		return response
 
@@ -87,9 +85,7 @@ class TestOpenRouter(BaseTestUtils):
 	def test_an_unreachable_host_is_not_a_stack_trace(self):
 		with (
 			patch.object(openrouter, "api_key", return_value="sk-secret"),
-			patch.object(
-				openrouter.requests, "post", side_effect=openrouter.requests.ConnectionError
-			),
+			patch.object(openrouter.requests, "post", side_effect=openrouter.requests.ConnectionError),
 			self.assertRaises(frappe.ValidationError) as caught,
 		):
 			openrouter.call_openrouter([{"role": "user", "content": "Hi"}])

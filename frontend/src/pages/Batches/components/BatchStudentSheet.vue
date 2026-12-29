@@ -26,7 +26,9 @@
 				v-if="student?.member"
 				:member="student.member"
 				:batch-name="batchName"
-				:certificate="student.certificate || student.evaluation_detail?.certificate?.name"
+				:certificate="
+					student.certificate || student.evaluation_detail?.certificate?.name
+				"
 				@uploaded="load"
 			/>
 		</template>
@@ -181,7 +183,6 @@
 					</template>
 				</div>
 			</section>
-
 
 			<section
 				ref="coursesSection"

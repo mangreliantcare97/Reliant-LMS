@@ -599,9 +599,7 @@ def count_completed_lessons_locked(course: str, member: str, lessons: list[str])
 	# Lock through the member index. MariaDB can choose the course-only index for
 	# the combined filter and lock other learners' rows, deadlocking concurrent
 	# completions in the same course.
-	rows = locked_get_all(
-		"LMS Course Progress", {"member": member}, ["course", "lesson", "status"]
-	)
+	rows = locked_get_all("LMS Course Progress", {"member": member}, ["course", "lesson", "status"])
 	outline = set(lessons)
 	return sum(
 		1 for row in rows if row.course == course and row.lesson in outline and row.status == "Complete"
@@ -1552,7 +1550,9 @@ def resolve_page_length(limit_page_length=None, default: int = DEFAULT_PAGE_LENG
 	return min(max(page_length, 1), MAX_PAGE_LENGTH)
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(list)
 def get_courses(
@@ -1607,7 +1607,9 @@ def get_courses(
 	return courses
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(int)
 def get_course_count(filters: dict = None) -> int:
@@ -1915,7 +1917,9 @@ def get_course_fields():
 	]
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(dict)
 @answers_as_student("LMS Course")
@@ -2011,7 +2015,9 @@ def get_categorized_courses(courses: list) -> dict:
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(list)
 @answers_as_student("LMS Course")
@@ -2279,7 +2285,9 @@ def _gate_redirect(course: str) -> dict:
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(dict)
 @answers_as_student("LMS Course")
@@ -2470,7 +2478,9 @@ def can_view_batch(batch: str) -> bool:
 	return can_author_batch(batch)
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(dict)
 @answers_as_student("LMS Batch")
@@ -4099,7 +4109,9 @@ BATCH_CARD_FIELDS = [
 ]
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(list)
 def get_batches(
@@ -4153,7 +4165,9 @@ def update_batch_filters(filters: dict) -> None:
 		del filters["created"]
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"])  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
+@frappe.whitelist(
+	allow_guest=True, methods=["GET", "POST"]
+)  # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method
 @rate_limit(limit=500, seconds=60 * 60)
 @guest_access_required(int)
 def get_batch_count(filters: dict = None) -> int:
@@ -4508,8 +4522,6 @@ def get_editorjs_blocks(content):
 			continue
 		valid_blocks.append(block)
 	return valid_blocks
-
-
 
 
 # EditorJS nests a handful of levels, and a nested list adds two per level.

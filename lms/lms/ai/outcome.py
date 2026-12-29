@@ -82,9 +82,7 @@ def _suggest_direct(goal) -> str:
 	from lms.lms.ai import prompts
 
 	session = frappe.generate_hash(length=12)
-	options = _options_from(
-		direct.ask_json(prompts.OUTCOME_WRITER, _request(goal, ""), OUTCOME_SCHEMA)
-	)
+	options = _options_from(direct.ask_json(prompts.OUTCOME_WRITER, _request(goal, ""), OUTCOME_SCHEMA))
 	if not options:
 		frappe.throw(_("No suggestion came through. Try again."), title=_("No Suggestion"))
 	offer(goal.name, session, options)
@@ -134,6 +132,7 @@ def state(session: str) -> dict:
 	from frappe.flow.lib.session import sync_with_retry
 
 	from lms.lms.ai.setup import friendly_error
+
 	sync_with_retry(frappe.get_doc("Flow Session", session))
 	run = frappe.db.get_value(
 		"Flow Run",

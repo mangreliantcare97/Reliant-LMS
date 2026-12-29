@@ -335,7 +335,9 @@ class TestBatchBulkEnrollment(BaseTestUtils):
 
 	def test_a_member_address_replaces_the_common_one_entirely(self):
 		a, b = self.students[:2]
-		common = self._address(address_line2="Salford", state="Greater Manchester", pincode="M1 1AE", phone="+44 20 7946 0000")
+		common = self._address(
+			address_line2="Salford", state="Greater Manchester", pincode="M1 1AE", phone="+44 20 7946 0000"
+		)
 		own = {"address_line1": "10 Downing St", "city": "London", "country": "United Kingdom"}
 		self._enroll_with(
 			[a, b], details={**self._details(), "address": common}, per_member={a: {"address": own}}
@@ -788,7 +790,11 @@ class TestCourseBulkEnrollment(BaseTestUtils):
 					a: {
 						"amount": 100,
 						"billing_name": "Alice Pay",
-						"address": {"address_line1": "1 Main St", "city": "Manchester", "country": "United Kingdom"},
+						"address": {
+							"address_line1": "1 Main St",
+							"city": "Manchester",
+							"country": "United Kingdom",
+						},
 					}
 				}
 			),

@@ -77,12 +77,7 @@ def ai_status() -> dict:
 	state = connect.status()
 	# Search is Flow's knowledge base. An OpenRouter key does not set it up, so this
 	# must not enqueue a job that starts by importing Flow.
-	if (
-		state["ready"]
-		and not state["search"]
-		and state.get("provider") == "flow"
-		and is_learning_admin()
-	):
+	if state["ready"] and not state["search"] and state.get("provider") == "flow" and is_learning_admin():
 		# Chat set up in Flow directly: bring search along from a key it already holds, in a job,
 		# since providers are called over the network.
 		frappe.enqueue(
