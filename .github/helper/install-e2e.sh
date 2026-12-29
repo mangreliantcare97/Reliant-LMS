@@ -46,9 +46,6 @@ mariadb --host "$DB_HOST" --port "$DB_PORT" -u root -p"$DB_ROOT_PASSWORD" -e "SE
 pilot get-app https://github.com/frappe/payments --skip-assets
 # shellcheck disable=SC2086
 pilot get-app "${GITHUB_WORKSPACE}" --branch "${GITHUB_SHA}" --skip-assets
-# @framework/ui resolves through node_modules/@framework/ui, so its relative
-# ../../../../frappe imports resolve under @framework/frappe.
-ln -s ../../../../frappe/frappe apps/lms/frontend/node_modules/@framework/frappe
 # shellcheck disable=SC2086
 pilot new-site "$SITE" --admin-password admin --apps frappe payments --skip-assets
 SITE_NAME="$SITE" python3 - <<'EOF'
@@ -74,6 +71,9 @@ with open(path, "w") as f:
     json.dump(config, f, indent=1)
 EOF
 pilot install-app "$SITE" lms
+# @framework/ui resolves through node_modules/@framework/ui, so its relative
+# ../../../../frappe imports resolve under @framework/frappe.
+ln -s ../../../../frappe/frappe apps/lms/frontend/node_modules/@framework/frappe
 # Never prebuilt: e2e must exercise this checkout's frontend, not a download.
 pilot build --apps lms --force
 curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors \
