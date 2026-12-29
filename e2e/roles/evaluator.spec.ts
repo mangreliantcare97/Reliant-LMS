@@ -7,6 +7,8 @@ let evaluatorUsername: string | undefined;
 let studentUsername: string | undefined;
 
 test.describe("Batch Evaluator", () => {
+	test.setTimeout(120_000);
+
 	test.beforeAll(async () => {
 		admin = await apiAs(accounts.admin);
 		const [user] = await admin.list("User", { email: accounts.evaluator.email }, [

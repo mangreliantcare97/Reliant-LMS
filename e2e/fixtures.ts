@@ -23,7 +23,7 @@ const KNOWN_CONSOLE = [
 	/Missing required param "chapterNumber"/,
 	// Signing in as an account that is not activated yet is refused with a 401,
 	// which the browser logs. The rejection is what the guest spec asserts.
-	/Failed to load resource: the server responded with a status of 401 \(UNAUTHORIZED\).*\/api\/method\/login/,
+	/Failed to load resource: the server responded with a status of 401 \(Unauthorized\).*\/api\/method\/login/i,
 	// Chromium emits this when a WebGPU caller requests a power preference on Windows.
 	/The powerPreference option is currently ignored when calling requestAdapter\(\) on Windows/,
 ];

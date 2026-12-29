@@ -126,6 +126,7 @@ jobs:
           pilot frappe --site lms.test execute frappe.tests.ui_test_helpers.create_test_user
           pilot frappe --site lms.test set-password frappe@example.com admin
           pilot frappe --site lms.test execute lms.lms.utils.persona_captured
+          SITE=lms.test env/bin/python "$GITHUB_WORKSPACE/.github/helper/seed-e2e.py"
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4

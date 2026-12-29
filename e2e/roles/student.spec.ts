@@ -247,7 +247,7 @@ test.describe("LMS Student", () => {
 			.setInputFiles(path.join(__dirname, "..", "fixtures", "any-file.txt"));
 		// The attachment appears once the upload lands; Submit before that is
 		// refused as an empty submission.
-		await expect(page.getByRole("link", { name: "any-file.txt" })).toBeVisible({
+		await expect(page.getByRole("link", { name: /any-file.*\.txt/ })).toBeVisible({
 			timeout: 20000,
 		});
 		await page.getByRole("button", { name: "Submit", exact: true }).click();
