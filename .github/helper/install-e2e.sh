@@ -71,6 +71,9 @@ with open(path, "w") as f:
     json.dump(config, f, indent=1)
 EOF
 pilot install-app "$SITE" lms
+# Install JS dependencies before linking, so pilot build sees them installed and
+# does not re-run yarn install over the link.
+(cd apps/lms && yarn install --frozen-lockfile)
 # @framework/ui resolves through node_modules/@framework/ui, so its relative
 # ../../../../frappe imports resolve under @framework/frappe.
 ln -s ../../../../frappe/frappe apps/lms/frontend/node_modules/@framework/frappe
