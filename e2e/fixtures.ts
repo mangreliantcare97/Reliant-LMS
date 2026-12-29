@@ -73,7 +73,10 @@ export const test = base.extend({
 			if (msg.type() !== "error" && msg.type() !== "warning") return;
 			const text = msg.text();
 			const source = msg.location().url;
-			if (IGNORED.test(text) || KNOWN_CONSOLE.some((re) => re.test(text))) {
+			if (
+				IGNORED.test(text) ||
+				KNOWN_CONSOLE.some((re) => re.test(`${text} (${source})`))
+			) {
 				return;
 			}
 			if (

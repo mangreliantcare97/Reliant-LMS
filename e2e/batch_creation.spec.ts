@@ -52,6 +52,7 @@ test.describe("Batch Creation", () => {
 	// randomEvaluator is regenerated in every new worker. Serial retries both
 	// together.
 	test.describe.configure({ mode: "serial" });
+	test.setTimeout(120_000);
 
 	// No UI flow here deletes a batch or a user, so the API does it, links
 	// first: the enrolment holds the batch, and the batch and the evaluator

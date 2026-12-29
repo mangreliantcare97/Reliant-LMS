@@ -5,6 +5,9 @@ import { accounts, apiAs, removeQuietly } from "./session";
 // A visitor with no session: /lms is closed to them, sign-up makes an account
 // that waits for staff, and the sign-in page offers no email-link login.
 test.describe("Guest", () => {
+	// The sign-up, refusal and activation tests share the account made by the
+	// first; a retry must rerun the chain with the same worker state.
+	test.describe.configure({ mode: "serial" });
 	// No session at all: the e2e project ships the staff storage state, and a
 	// guest is the one role that must run without it.
 	test.use({ storageState: { cookies: [], origins: [] } });
