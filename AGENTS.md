@@ -85,7 +85,7 @@ yarn test-local       # Playwright with its UI
 
 ## Browser
 
-- Use Google Chrome Canary instead of regular Google Chrome when opening or testing the app in a browser.
+- Use Chromium when opening or testing the app in a browser.
 
 ---
 
