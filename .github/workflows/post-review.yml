@@ -33,7 +33,10 @@ on:
         type: string
         default: ""
 
-permissions: {}
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
 
 concurrency:
   group: post-review-${{ inputs.pr }}-${{ inputs.post_key || github.run_id }}
@@ -46,7 +49,7 @@ jobs:
     steps:
       - name: Post or update review as frappe-pr-bot
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr }}
           REVIEW_B64: ${{ inputs.review }}
           REVIEW_ID: ${{ inputs.review_id }}

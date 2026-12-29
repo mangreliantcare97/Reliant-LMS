@@ -10,7 +10,8 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
 
 jobs:
   download-translations:
@@ -20,18 +21,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # l10n_branch is the branch Crowdin opens its PR from. develop keeps
-          # the name the old GitHub integration used, so PR history stays under
-          # one head branch. A new branch here needs its own explicit name.
-          - branch: develop
-            l10n_branch: l10n_develop2
-          - branch: version-16-hotfix
-            l10n_branch: l10n_crowdin_version-16-hotfix
-          - branch: version-15-hotfix
-            l10n_branch: l10n_crowdin_version-15-hotfix
+          # l10n_branch is the branch Crowdin opens its PR from. A new branch
+          # here needs its own explicit name.
+          - branch: main
+            l10n_branch: l10n_main
 
     steps:
+      - name: Check Crowdin credentials
+        id: credentials
+        env:
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+        run: |
+          if [ -n "$CROWDIN_PROJECT_ID" ] && [ -n "$CROWDIN_PERSONAL_TOKEN" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Crowdin credentials are not configured; skipping translation sync."
+          fi
+
       - name: Checkout ${{ matrix.branch }}
+        if: steps.credentials.outputs.configured == 'true'
         uses: actions/checkout@v6
         with:
           ref: ${{ matrix.branch }}
@@ -39,6 +49,7 @@ jobs:
           persist-credentials: false
 
       - name: Download translations and open PR
+        if: steps.credentials.outputs.configured == 'true'
         uses: crowdin/github-action@v2.17.1
         with:
           config: crowdin.yml
@@ -52,9 +63,7 @@ jobs:
           pull_request_base_branch_name: ${{ matrix.branch }}
           commit_message: "chore: sync translations from crowdin"
           pull_request_title: "chore: sync translations from crowdin (${{ matrix.branch }})"
-          pull_request_labels: "translation"
-          pull_request_reviewers: raizasafeel
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
           CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}

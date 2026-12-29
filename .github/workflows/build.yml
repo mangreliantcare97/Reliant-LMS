@@ -9,11 +9,8 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        arch: [amd64, arm64]
-
     permissions:
+      contents: read
       packages: write
 
     steps:
@@ -26,22 +23,26 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
         with:
-          platforms: linux/${{ matrix.arch }}
+          platforms: linux/amd64,linux/arm64
+
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v2
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-          
+
       - name: Set Branch
+        env:
+          REPO_TOKEN: ${{ github.token }}
         run: |
-          export APPS_JSON='[{"url": "https://github.com/frappe/payments","branch": "version-15"},{"url": "https://github.com/frappe/lms","branch": "main"}]'
-          echo "APPS_JSON_BASE64=$(echo $APPS_JSON | base64 -w 0)" >> $GITHUB_ENV
+          export APPS_JSON='[{"url": "https://github.com/frappe/payments","branch": "version-16"},{"url": "https://x-access-token:'"$REPO_TOKEN"'@github.com/'"$GITHUB_REPOSITORY"'.git","branch": "main"}]'
+          echo "APPS_JSON=$APPS_JSON" >> $GITHUB_ENV
           echo "FRAPPE_BRANCH=version-16" >> $GITHUB_ENV
 
       - name: Set Image Tag
         run: |
+          echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY,,}" >> $GITHUB_ENV
           echo "IMAGE_TAG=stable" >> $GITHUB_ENV
       - uses: actions/checkout@v5
         with:
@@ -54,9 +55,11 @@ jobs:
           push: true
           context: builds
           file: builds/images/layered/Containerfile
-          tags: >
-            ghcr.io/${{ github.repository }}:${{ github.ref_name }},
-            ghcr.io/${{ github.repository }}:${{ env.IMAGE_TAG }}
+          platforms: linux/amd64,linux/arm64
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+            ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
           build-args: |
             "FRAPPE_BRANCH=${{ env.FRAPPE_BRANCH }}"
-            "APPS_JSON_BASE64=${{ env.APPS_JSON_BASE64 }}"
+          secrets: |
+            apps_json=${{ env.APPS_JSON }}

@@ -129,7 +129,9 @@ jobs:
           # local ref before get-app clones the workspace; fetching an unadvertised
           # raw SHA from a local Git remote is rejected by upload-pack.
           git -C "$GITHUB_WORKSPACE" update-ref refs/heads/ci-pr-head "$PR_HEAD_SHA"
-          bench get-app --skip-assets --branch v2.0.0 lms "${GITHUB_WORKSPACE}"
+          # Seed from upstream: this fork's main is the production line, so the
+          # upstream release tags it migrated from need not exist in the workspace.
+          bench get-app --skip-assets --branch v2.0.0 lms https://github.com/frappe/lms
 
           # bench init clones frappe and payments with their remote named upstream.
           # Keep LMS upstream pointed at the canonical repository for stable rungs,
