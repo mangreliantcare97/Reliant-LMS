@@ -15,6 +15,12 @@
 					<BatchOverlay v-else :batch="batch" />
 				</div>
 
+				<BatchSchedule
+					v-if="doc || batch.data.is_student"
+					:batchName="batch.data.name"
+					:editable="Boolean(doc)"
+				/>
+
 				<BatchCourseList
 					v-model:draft="draftCourses"
 					v-model:count="courseCount"
@@ -76,6 +82,7 @@ import BatchAssessmentList from '@/pages/Batches/components/overview/BatchAssess
 import BatchCourseList from '@/pages/Batches/components/overview/BatchCourseList.vue'
 import BatchEnrollCardEditor from '@/pages/Batches/components/overview/BatchEnrollCardEditor.vue'
 import BatchHeading from '@/pages/Batches/components/overview/BatchHeading.vue'
+import BatchSchedule from '@/pages/Batches/components/overview/BatchSchedule.vue'
 import { useStudentView } from '@/composables/useStudentView'
 import type { StudentViewMode } from '@/composables/useStudentView'
 import { injectBatchForm } from '@/pages/Batches/composables/useBatchForm'

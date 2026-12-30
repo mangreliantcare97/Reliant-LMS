@@ -286,7 +286,9 @@ const tabs = computed(() => {
 			label: __('Overview'),
 			component: markRaw(BatchOverview),
 			icon: 'lucide-list',
-			when: enrolled,
+			// An unenrolled visitor still needs the overview's Enroll Now card,
+			// even when live classes add a Classes tab beside it.
+			when: Boolean(batch.data) || enrolled,
 			flow: true,
 			rendersHeading: true,
 		},

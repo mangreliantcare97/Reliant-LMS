@@ -17,6 +17,9 @@ export function useAssessmentAuthors(
 	const resource = createResource<AssessmentAuthorsInfo>({
 		url: 'lms.lms.api.get_assessment_authors',
 		makeParams: () => ({ doctype, name: toValue(name) }),
+		// A reviewer without reach over this assessment sees no authors, not
+		// an uncaught rejection from the page header.
+		onError() {},
 	})
 
 	watch(

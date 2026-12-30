@@ -1025,6 +1025,18 @@ def can_administer_assessment(doctype: str, name: str, *, user: str | None = Non
 	return _assessment_answer(doctype, name, user, include_members=False)
 
 
+def can_review_assessment(doctype: str, name: str, *, user: str | None = None) -> bool:
+	"""Who may read an assessment's staff details, such as its authors: anyone who
+	administers it, or a course's Grader for an assessment its student-visible
+	lessons place. Enrolled learners are not included."""
+	if can_administer_assessment(doctype, name, user=user):
+		return True
+	if doctype not in ASSESSMENT_DOCTYPES or not isinstance(name, str) or not name:
+		return False
+	placements = _course_placements(doctype, name)
+	return bool(placements and _graded_courses(user or frappe.session.user, set(placements)))
+
+
 def can_author_assessment(doctype: str, name: str, *, user: str | None = None) -> bool:
 	"""Who may change an assessment: its `authors`, a Moderator or a site admin.
 	Placing it in a lesson or a batch never counts."""

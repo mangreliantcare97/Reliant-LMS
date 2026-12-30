@@ -18,6 +18,27 @@ class LMSEnrollment(Document):
 	def on_trash(self):
 		# A learner's results in a course built with AI link the enrollment, so they go with it.
 		frappe.db.delete("LMS Lesson Evidence", {"enrollment": self.name})
+		# Removing a learner from a course removes their progress and submissions;
+		# the confirmation dialog promises progress removal and access goes with it.
+		from lms.lms.student_view import get_course_assessments
+
+		for assessment in get_course_assessments(self.course):
+			submission = {
+				"LMS Quiz": ("LMS Quiz Submission", "quiz"),
+				"LMS Assignment": ("LMS Assignment Submission", "assignment"),
+			}.get(assessment.assessment_type)
+			if submission:
+				doctype, field = submission
+				frappe.db.delete(
+					doctype, {field: assessment.assessment_name, "member": self.member}
+				)
+		for doctype in (
+			"LMS Course Progress",
+			"LMS Video Watch Duration",
+			"LMS Quiz Submission",
+			"LMS Assignment Submission",
+		):
+			frappe.db.delete(doctype, {"course": self.course, "member": self.member})
 
 	def before_insert(self):
 		self.enforce_member_ownership()

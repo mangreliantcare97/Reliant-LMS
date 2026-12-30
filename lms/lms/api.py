@@ -92,10 +92,10 @@ from lms.lms.html_sanitizer import sanitize_rich_text
 from lms.lms.people import is_grader
 from lms.lms.permissions import (
 	ASSESSMENT_DOCTYPES,
-	can_administer_assessment,
 	can_author_assessment,
 	can_author_course,
 	can_instruct_batch,
+	can_review_assessment,
 	is_site_administrator,
 	stored_authors,
 )
@@ -4703,7 +4703,7 @@ def get_assessment_authors(doctype: str, name: str) -> dict:
 		frappe.throw(_("Invalid assessment type"))
 	if not isinstance(name, str) or not name:
 		frappe.throw(_("Invalid assessment"))
-	if not can_administer_assessment(doctype, name):
+	if not can_review_assessment(doctype, name):
 		frappe.throw(_("You do not have permission to view this assessment"), frappe.PermissionError)
 
 	authors = stored_authors(doctype, name) or [frappe.db.get_value(doctype, name, "owner")]

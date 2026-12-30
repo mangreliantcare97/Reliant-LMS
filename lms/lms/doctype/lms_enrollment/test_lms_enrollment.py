@@ -4,6 +4,7 @@ import unittest
 
 import frappe
 
+from lms.lms.doctype.lms_certificate.lms_certificate import create_certificate
 from lms.lms.test_helpers import BaseTestUtils
 
 
@@ -82,3 +83,98 @@ class TestLMSEnrollment(BaseTestUtils):
 		frappe.delete_doc("LMS Enrollment", enrollment.name, force=True)
 		after_delete = frappe.db.get_value("LMS Course", self.course.name, "enrollments")
 		self.assertEqual(after_delete, after_insert - 1)
+
+	def _cleanup_fixture(self):
+		student = self._new_student()
+		hash = frappe.generate_hash(length=6)
+		chapter = self._create_chapter(f"Cleanup Chapter {hash}", self.course.name)
+		self._create_chapter_reference(self.course.name, chapter.name)
+		lesson = self._create_lesson(f"Cleanup Lesson {hash}", chapter.name, self.course.name)
+		self._create_lesson_reference(chapter.name, lesson.name)
+		enrollment = self._create_enrollment(student.email, self.course.name)
+		return student, hash, lesson, enrollment
+
+	def test_removing_enrollment_clears_progress_and_submissions(self):
+		student, hash, lesson, enrollment = self._cleanup_fixture()
+		progress = self._create_lesson_progress(student.name, self.course.name, lesson.name)
+		watch = frappe.get_doc(
+			{
+				"doctype": "LMS Video Watch Duration",
+				"lesson": lesson.name,
+				"member": student.name,
+				"source": "youtube",
+				"watch_time": "12",
+			}
+		).insert(ignore_permissions=True)
+		quiz = self._create_quiz(self._create_quiz_questions(), title=f"Cleanup Quiz {hash}")
+		frappe.db.set_value("LMS Quiz", quiz.name, "course", self.course.name)
+		quiz_submission = frappe.get_doc(
+			{
+				"doctype": "LMS Quiz Submission",
+				"quiz": quiz.name,
+				"member": student.name,
+				"course": self.course.name,
+				"score": 0,
+				"score_out_of": 1,
+				"percentage": 0,
+				"passing_percentage": 70,
+			}
+		).insert(ignore_permissions=True)
+		assignment = self._create_assignment(title=f"Cleanup Assignment {hash}")
+		assignment_submission = frappe.get_doc(
+			{
+				"doctype": "LMS Assignment Submission",
+				"assignment": assignment.name,
+				"member": student.name,
+				"course": self.course.name,
+				"answer": "<p>Cleanup answer.</p>",
+				"status": "Not Graded",
+			}
+		).insert(ignore_permissions=True)
+
+		frappe.delete_doc("LMS Enrollment", enrollment.name, force=True)
+
+		for doctype, name in (
+			("LMS Course Progress", progress.name),
+			("LMS Video Watch Duration", watch.name),
+			("LMS Quiz Submission", quiz_submission.name),
+			("LMS Assignment Submission", assignment_submission.name),
+		):
+			with self.subTest(doctype=doctype):
+				self.assertFalse(frappe.db.exists(doctype, name))
+
+	def test_reenrollment_starts_fresh_and_can_claim_a_certificate(self):
+		student, hash, lesson, enrollment = self._cleanup_fixture()
+		frappe.db.set_value("LMS Course", self.course.name, "enable_certification", 1)
+		self._create_lesson_progress(student.name, self.course.name, lesson.name)
+		self.assertEqual(
+			frappe.db.get_value("LMS Enrollment", enrollment.name, "progress"), 100
+		)
+
+		frappe.delete_doc("LMS Enrollment", enrollment.name, force=True)
+		reenrolled = self._create_enrollment(student.name, self.course.name)
+		self.assertEqual(
+			frappe.db.get_value("LMS Enrollment", reenrolled.name, "progress") or 0, 0
+		)
+		self.assertFalse(
+			frappe.db.exists(
+				"LMS Course Progress", {"course": self.course.name, "member": student.name}
+			)
+		)
+
+		frappe.set_user(student.name)
+		try:
+			with self.assertRaises(frappe.ValidationError):
+				create_certificate(self.course.name)
+		finally:
+			frappe.set_user("Administrator")
+
+		self._create_lesson_progress(student.name, self.course.name, lesson.name)
+		frappe.set_user(student.name)
+		try:
+			certificate = create_certificate(self.course.name)
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(certificate.course, self.course.name)
+		self.assertEqual(certificate.member, student.name)
+		self.assertTrue(frappe.db.exists("LMS Certificate", certificate.name))

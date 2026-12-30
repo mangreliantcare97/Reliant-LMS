@@ -78,11 +78,15 @@ class TestGetAssessmentAuthors(BaseTestUtils):
 		)
 		self.moderator = self._create_user(f"gaa-m-{suffix}@example.com", "Mo", "Derator", ["Moderator"])
 		self.student = self._create_user(f"gaa-s-{suffix}@example.com", "Sal", "Student", ["LMS Student"])
+		self.grader = self._create_user(
+			f"gaa-g-{suffix}@example.com", "Gina", "Grader", ["Batch Evaluator"]
+		)
 		self.quiz = self._create_quiz(self._create_quiz_questions(), title=f"GAA Quiz {suffix}").name
 		self._set_authors("LMS Quiz", self.quiz, [self.author.name])
-		course = self._create_course(f"GAA Placer Course {suffix}", instructor=self.placer.name)
-		self._place_in_lesson(course.name, "LMS Quiz", self.quiz)
-		self._create_enrollment(self.student.name, course.name)
+		self.course = self._create_course(f"GAA Placer Course {suffix}", instructor=self.placer.name)
+		self._place_in_lesson(self.course.name, "LMS Quiz", self.quiz)
+		self._create_enrollment(self.student.name, self.course.name)
+		self._set_evaluator(self.course.name, self.grader.name)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
@@ -102,6 +106,23 @@ class TestGetAssessmentAuthors(BaseTestUtils):
 			[{"name": self.author.name, "full_name": "Ann Author", "user_image": None}],
 		)
 		self.assertFalse(result["can_edit"])
+
+	def test_a_course_grader_sees_the_authors_but_cannot_edit_them(self):
+		result = self._read_as(self.grader.name)
+		self.assertEqual(
+			result["authors"],
+			[{"name": self.author.name, "full_name": "Ann Author", "user_image": None}],
+		)
+		self.assertFalse(result["can_edit"])
+
+	def test_a_course_grader_does_not_see_instructor_only_authors(self):
+		hidden = self._create_quiz(
+			self._create_quiz_questions(), title=f"GAA Hidden Quiz {frappe.generate_hash(length=6)}"
+		).name
+		self._set_authors("LMS Quiz", hidden, [self.author.name])
+		self._place_in_lesson(self.course.name, "LMS Quiz", hidden, instructor_only=True)
+		with self.assertRaises(frappe.PermissionError):
+			self._read_as(self.grader.name, name=hidden)
 
 	def test_an_author_and_a_moderator_may_edit(self):
 		for user in (self.author.name, self.moderator.name):

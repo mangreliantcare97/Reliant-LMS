@@ -1,12 +1,12 @@
 <template>
-	<section v-if="classes.length || editable || isPending">
+	<section v-if="entries.length || editable || isPending">
 		<div class="mb-4 flex items-baseline justify-between gap-4">
 			<div class="flex items-center gap-1.5">
 				<h2 class="text-3xl-semibold text-ink-gray-9">{{ __('Schedule') }}</h2>
 				<InfoTip
-					v-if="editable && !isPending && !classes.length"
+					v-if="editable && !isPending && !entries.length"
 					:label="__('About the schedule')"
-					:text="__('Shown to enrolled learners once you add classes')"
+					:text="__('Shown to enrolled learners once you add timetable entries or classes')"
 				/>
 			</div>
 			<SkeletonText
@@ -16,18 +16,18 @@
 				class="w-24 motion-safe:animate-pulse"
 				aria-hidden="true"
 			/>
-			<span v-else-if="classes.length" class="text-p-base text-ink-gray-6">
+			<span v-else-if="entries.length" class="text-p-base text-ink-gray-6">
 				{{ countLabel }}
 			</span>
 		</div>
 		<ListSkeleton
 			v-if="isPending"
-			:rows="needsProvider ? 1 : SHOWN"
+			:rows="1"
 			:columns="2"
 			bordered
 		/>
 		<OverviewEmptyTile
-			v-else-if="!classes.length"
+			v-else-if="!entries.length"
 			icon="lucide-calendar-plus"
 			:title="emptyState.title"
 			:description="emptyState.description"
@@ -55,32 +55,31 @@
 			class="divide-y divide-outline-gray-1 overflow-hidden rounded-5 border border-outline-gray-2"
 		>
 			<li
-				v-for="liveClass in nextClasses"
-				:key="liveClass.name"
+				v-for="entry in entries"
+				:key="entry.name"
 				class="flex items-center gap-4 px-4 py-2.5 text-p-base"
 			>
 				<span class="w-24 shrink-0 text-p-sm text-ink-gray-6">
-					{{ dayjs(liveClass.date).format('ddd, D MMM') }}
+					{{ entry.date ? dayjs(entry.date).format('ddd, D MMM') : '' }}
 				</span>
-				<span class="min-w-0 flex-1 truncate text-ink-gray-8">
-					{{ liveClass.title }}
-				</span>
-			</li>
-			<li v-if="classes.length > nextClasses.length">
-				<router-link
-					:to="{ hash: '#classes' }"
-					class="block px-4 py-2 text-p-sm text-ink-gray-6 hover:bg-surface-gray-1"
+				<a
+					v-if="entry.url"
+					:href="entry.url"
+					class="min-w-0 flex-1 truncate text-ink-gray-8 hover:underline"
 				>
-					{{ __('Show all {0} classes').format(classes.length) }}
-				</router-link>
+					{{ entry.title || entry.reference_docname }}
+				</a>
+				<span v-else class="min-w-0 flex-1 truncate text-ink-gray-8">
+					{{ entry.title || entry.reference_docname }}
+				</span>
 			</li>
 		</ul>
 	</section>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Button, createListResource } from 'frappe-ui'
+import { computed, watch } from 'vue'
+import { Button, createResource } from 'frappe-ui'
 import InfoTip from '@/components/InfoTip.vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from '@/utils/dayjs'
@@ -90,50 +89,55 @@ import OverviewEmptyTile from '@/pages/Batches/components/overview/OverviewEmpty
 import ListSkeleton from '@/components/Skeletons/ListSkeleton.vue'
 import SkeletonText from '@/components/Skeletons/SkeletonText.vue'
 
-interface LiveClassRow {
+interface TimetableEntry {
 	name: string
-	title: string
-	date: string
+	title?: string
+	date?: string
+	start_time?: string
+	end_time?: string
+	reference_doctype?: string
+	reference_docname?: string
+	url?: string
+	completed?: boolean
 }
-
-const SHOWN = 4
 
 const route = useRoute()
 const router = useRouter()
 const form = injectBatchForm()
 
-/** The batch's next live classes, with a link to the Classes tab. */
+/** The batch's timetable entries, including live classes when the batch shows them. */
 const props = defineProps<{
-	/** Unset for a batch not saved yet, which has no classes. */
+	/** Unset for a batch not saved yet, which has no schedule. */
 	batchName?: string
-	/** Editors see the empty schedule; learners see nothing until classes exist. */
+	/** Editors see the empty schedule; learners see nothing until entries exist. */
 	editable?: boolean
 }>()
 
-const liveClasses = createListResource({
-	doctype: 'LMS Live Class',
-	filters: { batch_name: props.batchName },
-	fields: ['name', 'title', 'date'],
-	orderBy: 'date asc, time asc',
-	pageLength: 500,
-	auto: Boolean(props.batchName),
+const timetable = createResource({
+	url: 'lms.lms.doctype.lms_batch.lms_batch.get_batch_timetable',
+	makeParams: () => ({ batch: props.batchName }),
+	auto: false,
+	onError() {},
 })
 
-const classes = computed<LiveClassRow[]>(() => liveClasses.data || [])
+watch(
+	() => props.batchName,
+	(name) => {
+		if (!name) return
+		timetable.abort()
+		timetable.reload()
+	},
+	{ immediate: true }
+)
+
+const entries = computed<TimetableEntry[]>(
+	() => (timetable.data as TimetableEntry[] | null) || []
+)
 
 const isPending = computed<boolean>(
 	() =>
-		Boolean(props.batchName) && liveClasses.list.loading && !liveClasses.data
+		Boolean(props.batchName) && timetable.loading && !timetable.data
 )
-
-// Upcoming first; once the batch is over, its last few.
-const nextClasses = computed<LiveClassRow[]>(() => {
-	const today = dayjs().format('YYYY-MM-DD')
-	const upcoming = classes.value.filter((row) => row.date >= today)
-	return upcoming.length
-		? upcoming.slice(0, SHOWN)
-		: classes.value.slice(-SHOWN)
-})
 
 // The same check as the Classes tab: a class needs a Zoom or Google Meet account.
 const needsProvider = computed<boolean>(() => {
@@ -153,16 +157,16 @@ const emptyState = computed(() =>
 				),
 		  }
 		: {
-				title: __('No classes scheduled'),
+				title: __('No schedule yet'),
 				description: __(
-					'Schedule a live class and learners get an invite with the joining link.'
+					'Timetable entries and live classes will appear here.'
 				),
 		  }
 )
 
 const countLabel = computed<string>(() =>
-	classes.value.length === 1
-		? __('1 live class')
-		: __('{0} live classes').format(classes.value.length)
+	entries.value.length === 1
+		? __('1 scheduled item')
+		: __('{0} scheduled items').format(entries.value.length)
 )
 </script>
