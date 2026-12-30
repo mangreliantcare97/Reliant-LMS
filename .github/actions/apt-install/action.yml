@@ -23,7 +23,7 @@ runs:
 
     - name: Restore apt packages
       id: cache
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: ~/apt-cache
         key: ${{ steps.key.outputs.key }}
@@ -51,7 +51,7 @@ runs:
 
     - name: Save apt packages
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v6
       with:
         path: ~/apt-cache
         key: ${{ steps.key.outputs.key }}
