@@ -21,6 +21,8 @@ const courseTitle = `Test Course ${Date.now()}`;
 let courseSlug: string;
 // The thumbnail is uploaded unattached, so deleting the course leaves it.
 let thumbnailFile: string;
+// The category is created inline by the course form and has no UI delete here.
+let categoryName: string | undefined;
 const description =
 	"Test Course Description. I need a very big description to test the UI. This is a very big description. It contains more than once sentence. Its meant to be this long as this is a UI test. Its unbearably long and I'm not sure why I'm typing this much. I'm just going to keep typing until I feel like its long enough. I think its long enough now. I'm going to stop typing now.";
 
@@ -45,6 +47,7 @@ test.describe("Course Creation", () => {
 		await deleteLeftovers([
 			{ method: "lms.lms.api.delete_course", args: { course: courseSlug } },
 			{ doctype: "File", name: thumbnailFile },
+			{ doctype: "LMS Category", name: categoryName },
 		]);
 	});
 
@@ -65,7 +68,7 @@ test.describe("Course Creation", () => {
 		// A new course first asks how to build it; writing it yourself opens the course page.
 		await main.getByRole("button", { name: /Write it yourself/ }).click();
 		await expect(main.getByRole("textbox", { name: "Course title" })).toHaveValue(courseTitle);
-		await addCategory(page);
+		categoryName = await addCategory(page);
 
 		const instructorEmail =
 			process.env.E2E_CREATOR_USER || "e2e.creator@example.com";

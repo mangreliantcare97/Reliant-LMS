@@ -6,12 +6,14 @@ import {
 	deleteLeftovers,
 	waitForApiCall,
 } from "./helpers";
+import { accounts, apiAs, usernameOf } from "./roles/session";
 
 const dateNow = Date.now();
 const randomEvaluator = `evaluator${dateNow}@example.com`;
 // Set by the batch test, for afterAll to clean up.
 let randomStudent: string | undefined;
 let batchName: string | undefined;
+let categoryName: string | undefined;
 
 // Settings > Users renders its own member form, whose placeholders are not
 // the standalone /lms member form's. The label is the stable handle:
@@ -55,15 +57,27 @@ test.describe("Batch Creation", () => {
 	test.setTimeout(120_000);
 
 	// No UI flow here deletes a batch or a user, so the API does it, links
-	// first: the enrolment holds the batch, and the batch and the evaluator
-	// record hold the users.
+	// first: the enrolment holds the batch, the evaluator record holds the
+	// evaluator's User, and User documents are named by generated ids.
 	test.afterAll(async () => {
+		const admin = await apiAs(accounts.admin);
+		let evaluatorName: string | undefined;
+		let studentName: string | undefined;
+		try {
+			evaluatorName = (await usernameOf(admin, randomEvaluator))?.name;
+			if (randomStudent) {
+				studentName = (await usernameOf(admin, randomStudent))?.name;
+			}
+		} finally {
+			await admin.dispose();
+		}
 		await deleteLeftovers([
 			{ doctype: "LMS Batch Enrollment", filters: { batch: batchName } },
 			{ doctype: "LMS Batch", name: batchName },
-			{ doctype: "Course Evaluator", name: randomEvaluator },
-			{ doctype: "User", name: randomEvaluator },
-			{ doctype: "User", name: randomStudent },
+			{ doctype: "Course Evaluator", name: evaluatorName },
+			{ doctype: "User", name: evaluatorName },
+			{ doctype: "User", name: studentName },
+			{ doctype: "LMS Category", name: categoryName },
 		]);
 	});
 
@@ -164,7 +178,7 @@ test.describe("Batch Creation", () => {
 		// edited in place, saved once with Save.
 		const main = page.getByRole("main");
 		await main.getByRole("textbox", { name: "Batch title" }).fill("Test Batch");
-		await addCategory(page);
+		categoryName = await addCategory(page);
 		await main
 			.getByRole("textbox", { name: /^Short description/ })
 			.fill("Test Batch Short Description to test the UI");

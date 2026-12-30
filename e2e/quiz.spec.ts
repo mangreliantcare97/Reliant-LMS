@@ -51,6 +51,13 @@ async function selectOnlyRow(page: Page) {
 	await checkboxes.first().click();
 }
 
+async function selectAllRows(page: Page) {
+	const checkboxes = page.locator('input[type="checkbox"]');
+	await expect(checkboxes.first()).toBeVisible();
+	await expect.poll(async () => checkboxes.count()).toBeGreaterThan(1);
+	await checkboxes.first().click();
+}
+
 test.describe("Quiz", () => {
 	// Each test builds on the one before, down to deleting what they made, and
 	// quizName lives only in the worker whose beforeAll set it. Serial retries
@@ -195,10 +202,12 @@ test.describe("Quiz", () => {
 		});
 
 		// LMS Quiz refuses to delete while a submission links to it
-		// (LinkExistsError), so the one the test above made goes first.
+		// (LinkExistsError), so the attempts the tests above made go first.
+		// Leaving the active quiz in "starts the quiz" records a browser_closed
+		// attempt in addition to the manually submitted one, so delete every row.
 		test("deletes the submission", async ({ page }) => {
 			await page.goto(`/lms/quizzes/submissions?quiz=${quizName}`);
-			await selectOnlyRow(page);
+			await selectAllRows(page);
 			await button(page, "Delete").click();
 			await expect(
 				page.getByText("Submissions deleted successfully")

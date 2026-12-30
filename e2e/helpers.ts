@@ -1,6 +1,6 @@
 import { expect, request as playwrightRequest } from "@playwright/test";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { apiBaseURL, authFile, benchHeaders } from "./config";
+import { apiBaseURL, benchHeaders } from "./config";
 
 export function button(page: Page, name: string | RegExp) {
 	return page.getByRole("button", { name });
@@ -18,6 +18,7 @@ export async function addCategory(page: Page) {
 	// The picker stays open after creating; the next field's popover reuses its input selector.
 	await page.keyboard.press("Escape");
 	await expect(page.locator('[data-slot="content-body"]')).toHaveCount(0);
+	return name;
 }
 
 // Ported from cypress's cy.intercept().as() + cy.wait('@alias') pairs.
@@ -58,9 +59,20 @@ export async function deleteLeftovers(leftovers: Leftover[]) {
 		// Node reaches the bench on loopback and names the site in the header.
 		baseURL: apiBaseURL,
 		extraHTTPHeaders: benchHeaders,
-		storageState: authFile,
 	});
 	try {
+		// The browser storage state's cookies name lms.localhost, which this
+		// loopback context would not send, so authenticate here directly.
+		const user = process.env.PLAYWRIGHT_TEST_USER || "Administrator";
+		const password = process.env.PLAYWRIGHT_ADMIN_PASSWORD || "admin";
+		const login = await api.post("/api/method/login", {
+			form: { usr: user, pwd: password },
+		});
+		if (!login.ok()) {
+			throw new Error(
+				`Cleanup login as ${user} failed: ${login.status()} ${await login.text()}`
+			);
+		}
 		const headers = { "X-Frappe-CSRF-Token": await csrfToken(api) };
 		const post = (method: string, form: Record<string, string>) =>
 			api.post(`/api/method/${method}`, { headers, form });
