@@ -1,0 +1,742 @@
+{%- set member_name = (doc.member_name or frappe.db.get_value("User", doc.member, "full_name") or doc.member or "") | string -%}
+{%- set course_name = (doc.course_title or frappe.db.get_value("LMS Course", doc.course, "title") or doc.course or "") | string -%}
+{%- set issue_date = frappe.utils.format_date(doc.issue_date, "d MMMM yyyy") if doc.issue_date else "" -%}
+{%- set completion_date = issue_date -%}
+{%- set certificate_id = (doc.name or "") | string -%}
+{%- set logo_path = "/assets/lms/images/reliant-care-logo.png" -%}
+{%- set name_length = member_name | length -%}
+{%- set title_length = course_name | length -%}
+{%- if name_length <= 22 -%}
+  {%- set name_class = "recipient-name--xl" -%}
+{%- elif name_length <= 34 -%}
+  {%- set name_class = "recipient-name--lg" -%}
+{%- elif name_length <= 48 -%}
+  {%- set name_class = "recipient-name--md" -%}
+{%- elif name_length <= 70 -%}
+  {%- set name_class = "recipient-name--sm" -%}
+{%- else -%}
+  {%- set name_class = "recipient-name--xs" -%}
+{%- endif -%}
+{%- if title_length <= 34 -%}
+  {%- set title_class = "course-name--xl" -%}
+{%- elif title_length <= 54 -%}
+  {%- set title_class = "course-name--lg" -%}
+{%- elif title_length <= 80 -%}
+  {%- set title_class = "course-name--md" -%}
+{%- elif title_length <= 110 -%}
+  {%- set title_class = "course-name--sm" -%}
+{%- else -%}
+  {%- set title_class = "course-name--xs" -%}
+{%- endif -%}
+<style>
+.print-format {
+  page-size: A4;
+  orientation: landscape;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  background: #edf1f5;
+  color: #122d53;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+.certificate,
+.certificate * {
+  box-sizing: border-box;
+}
+
+.certificate {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1120px;
+  aspect-ratio: 297 / 210;
+  overflow: hidden;
+  padding: 16mm 22mm 14mm;
+  border: none;
+  border-radius: 0;
+  background-color: #fdfaf3;
+  box-shadow: 0 18px 48px rgba(8, 35, 72, 0.14);
+}
+
+.certificate__inner-frame {
+  position: absolute;
+  z-index: 0;
+  inset: 10.5mm;
+  border: 0.25mm solid #c8dce8;
+  border-radius: 3.5mm;
+  pointer-events: none;
+}
+
+.corner-shape {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.corner-shape--top-blue {
+  top: 8mm;
+  right: 8mm;
+  width: 46mm;
+  height: 40mm;
+  background: #d7e3eb;
+  border-radius: 0 5mm 0 6mm;
+}
+
+.corner-shape--top-coral {
+  top: 8mm;
+  right: 8mm;
+  width: 22mm;
+  height: 25mm;
+  background: #dd827a;
+  border-radius: 0 5mm 0 4.5mm;
+}
+
+.corner-shape--bottom-blue {
+  bottom: 8mm;
+  left: 8mm;
+  width: 46mm;
+  height: 56mm;
+  background: #d7e3eb;
+  border-radius: 0 6mm 0 5mm;
+}
+
+.corner-shape--bottom-coral {
+  bottom: 8mm;
+  left: 8mm;
+  width: 19mm;
+  height: 24mm;
+  background: #dd827a;
+  border-radius: 0 4.5mm 0 5mm;
+}
+
+.certificate__frame {
+  position: absolute;
+  z-index: 3;
+  inset: 8mm;
+  border: 0.45mm solid #092957;
+  border-radius: 5mm;
+  pointer-events: none;
+}
+
+.certificate__header,
+.certificate__body,
+.certificate__footer {
+  position: relative;
+  z-index: 2;
+}
+
+.certificate__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.brand__logo {
+  display: block;
+  width: clamp(76px, 9vw, 112px);
+  height: auto;
+  max-height: 76px;
+  object-fit: contain;
+}
+
+.brand__details p {
+  margin: 0;
+}
+
+.brand__name {
+  color: #092957;
+  font-size: clamp(22px, 3vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.brand__address {
+  margin-top: 7px !important;
+  color: #122d53;
+  font-size: clamp(10px, 1.2vw, 15px);
+  line-height: 1.35;
+}
+
+.certificate-meta {
+  flex: 0 0 auto;
+  min-width: 205px;
+  text-align: center;
+}
+
+.certificate-meta p {
+  margin: 0;
+}
+
+.certificate-meta__id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1.5px solid #092957;
+  border-radius: 10px;
+  background: #fdfaf3;
+  color: #092957;
+  font-size: clamp(9px, 1vw, 12px);
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+
+.certificate-meta__id span {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.certificate-meta__id strong {
+  font-weight: 800;
+}
+
+.certificate-meta__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px !important;
+  color: #122d53;
+  font-size: clamp(11px, 1.2vw, 15px);
+}
+
+.meta-label,
+.footer-label {
+  color: #53657c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.certificate__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 2.6% 3% 1.8%;
+  text-align: center;
+}
+
+.certificate-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  color: #092957;
+  font-size: clamp(38px, 5.6vw, 70px);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.certificate-title__accent {
+  color: #c6282d;
+  font-size: 0.78em;
+  letter-spacing: -0.025em;
+}
+
+.title-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 74%;
+  max-width: 640px;
+  margin: 17px 0 10px;
+}
+
+.title-divider__line {
+  height: 2px;
+  flex: 1;
+}
+
+.title-divider__line svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.title-divider__star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  background: #c6282d;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.recipient-intro,
+.course-intro {
+  margin: 0;
+  color: #122d53;
+  font-size: clamp(15px, 2vw, 24px);
+  line-height: 1.35;
+}
+
+.recipient-name {
+  max-width: 100%;
+  margin: 5px 0 12px;
+  padding: 0 18px 7px;
+  border-bottom: 2px solid #092957;
+  color: #092957;
+  font-size: clamp(32px, 4.8vw, 58px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+}
+
+.course-name {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  max-width: 82%;
+  margin: 9px 0 0;
+  padding: 10px 32px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background-color: #092957;
+  background-image: linear-gradient(110deg, #06234b, #123c70);
+  box-shadow: 0 3px 0 rgba(6, 35, 75, 0.12);
+  color: #fff;
+  font-size: clamp(23px, 3.6vw, 43px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+}
+
+.course-name__bg {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.course-name__text {
+  position: relative;
+  z-index: 1;
+}
+
+.certificate__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  min-height: 58px;
+  padding: 0 2.5% 0 10mm;
+}
+
+.signature-block,
+.completion-date {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 210px;
+}
+
+.signature-block__line {
+  display: block;
+  width: 190px;
+  max-width: 100%;
+  height: 22px;
+  border-bottom: 1.5px solid #092957;
+}
+
+.completion-date {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.completion-date strong {
+  color: #092957;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 700;
+}
+
+/* Smaller screens: retain the layout but allow the certificate to grow vertically. */
+@media screen and (max-width: 760px) {
+  .print-format {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .certificate {
+    width: 100%;
+    min-height: 720px;
+    aspect-ratio: auto;
+    padding: 34px 24px 28px;
+    border-radius: 0;
+  }
+
+  .certificate__frame {
+    inset: 4mm;
+    border-radius: 3mm;
+  }
+
+  .certificate__inner-frame {
+    inset: 6mm;
+    border-radius: 2.5mm;
+  }
+
+  .corner-shape--top-blue {
+    top: 4mm;
+    right: 4mm;
+    width: 28mm;
+    height: 24mm;
+    border-radius: 0 3mm 0 4mm;
+  }
+
+  .corner-shape--top-coral {
+    top: 4mm;
+    right: 4mm;
+    width: 13mm;
+    height: 15mm;
+    border-radius: 0 3mm 0 3mm;
+  }
+
+  .corner-shape--bottom-blue {
+    bottom: 4mm;
+    left: 4mm;
+    width: 28mm;
+    height: 34mm;
+    border-radius: 0 4mm 0 3mm;
+  }
+
+  .corner-shape--bottom-coral {
+    bottom: 4mm;
+    left: 4mm;
+    width: 12mm;
+    height: 15mm;
+    border-radius: 0 3mm 0 3mm;
+  }
+
+  .certificate__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .certificate-meta {
+    align-self: flex-end;
+    min-width: 0;
+    text-align: right;
+  }
+
+  .certificate-meta__id {
+    flex-wrap: wrap;
+  }
+
+  .certificate__body {
+    padding: 48px 0;
+  }
+
+  .certificate-title {
+    font-size: clamp(36px, 9vw, 58px);
+  }
+
+  .title-divider {
+    width: 86%;
+  }
+
+  .recipient-name {
+    font-size: clamp(30px, 7vw, 48px);
+  }
+
+  .course-name {
+    max-width: 100%;
+    border-radius: 18px;
+  }
+
+  .certificate__footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 24px;
+    padding: 0;
+  }
+
+  .completion-date {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* A4 landscape output. Enable background graphics in the browser print dialog. */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 297mm;
+    height: 210mm;
+    min-height: 210mm;
+    margin: 0;
+    padding: 0;
+    background: #fdfaf3;
+  }
+
+  body {
+    display: block;
+  }
+
+  .print-format-gutter {
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-format {
+    display: block;
+    width: 297mm;
+    height: 210mm;
+    min-height: 210mm;
+    margin: 0;
+    padding: 0;
+    background: #fdfaf3;
+    overflow: hidden;
+    border-radius: 0;
+  }
+
+  .certificate {
+    width: 297mm;
+    height: 210mm;
+    min-height: 210mm;
+    margin: 0;
+    padding: 16mm 22mm 14mm;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: #fdfaf3;
+    page-break-after: avoid;
+    break-after: avoid-page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .brand__logo {
+    width: 27mm;
+    max-height: 20mm;
+  }
+
+  .brand__name {
+    font-size: 25pt;
+  }
+
+  .brand__address {
+    font-size: 9pt;
+  }
+
+  .certificate-meta__id {
+    font-size: 8pt;
+  }
+
+  .certificate-meta__date {
+    font-size: 10pt;
+  }
+
+  .certificate-title {
+    font-size: 49pt;
+  }
+
+  .recipient-intro,
+  .course-intro {
+    font-size: 16pt;
+  }
+
+  .recipient-name {
+    font-size: 40pt;
+  }
+
+  .recipient-name.recipient-name--lg {
+    font-size: 34pt;
+  }
+
+  .recipient-name.recipient-name--md {
+    font-size: 28pt;
+  }
+
+  .recipient-name.recipient-name--sm {
+    font-size: 23pt;
+    line-height: 1.04;
+    margin-top: 4px;
+    margin-bottom: 8px;
+    padding: 0 10px 5px;
+  }
+
+  .recipient-name.recipient-name--xs {
+    font-size: 18pt;
+    line-height: 1.04;
+    margin-top: 3px;
+    margin-bottom: 7px;
+    padding: 0 8px 4px;
+  }
+
+  .course-name {
+    font-size: 29pt;
+  }
+
+  .course-name.course-name--lg {
+    font-size: 25pt;
+  }
+
+  .course-name.course-name--md {
+    font-size: 21pt;
+  }
+
+  .course-name.course-name--sm {
+    font-size: 17pt;
+    line-height: 1.06;
+    padding: 7px 22px 9px;
+  }
+
+  .course-name.course-name--xs {
+    font-size: 14.5pt;
+    line-height: 1.06;
+    padding: 6px 18px 8px;
+  }
+
+  .completion-date strong {
+    font-size: 12pt;
+  }
+}
+</style>
+<main class="certificate" aria-label="Certificate of completion">
+  <div class="certificate__inner-frame" aria-hidden="true"></div>
+  <div class="corner-shape corner-shape--top-blue" aria-hidden="true"></div>
+  <div class="corner-shape corner-shape--top-coral" aria-hidden="true"></div>
+  <div class="corner-shape corner-shape--bottom-blue" aria-hidden="true"></div>
+  <div class="corner-shape corner-shape--bottom-coral" aria-hidden="true"></div>
+  <div class="certificate__frame" aria-hidden="true"></div>
+
+  <header class="certificate__header">
+    <div class="brand">
+      <img
+        class="brand__logo"
+        src="{{ logo_path | e }}"
+        alt="Reliant Care LTD logo"
+      >
+      <div class="brand__details">
+        <p class="brand__name">Reliant Care LTD</p>
+        <p class="brand__address">
+          226A Imperial Drive, Rayners Lane, Harrow, HA2 7HJ
+        </p>
+      </div>
+    </div>
+
+    <div class="certificate-meta">
+      <p class="certificate-meta__id">
+        <span>Certificate ID</span>
+        <strong>{{ (certificate_id or "RC-XXXX-XXXX") | e }}</strong>
+      </p>
+      <p class="certificate-meta__date">
+        <span class="meta-label">Date issued</span>
+        <time>{{ (issue_date or "DD Month YYYY") | e }}</time>
+      </p>
+    </div>
+  </header>
+
+  <section class="certificate__body">
+    <h1 class="certificate-title">
+      <span class="certificate-title__main">Certificate</span>
+      <span class="certificate-title__accent">of Completion</span>
+    </h1>
+
+    <div class="title-divider" aria-hidden="true">
+      <span class="title-divider__line">
+        <svg viewBox="0 0 100 2" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="titleLineLeft" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#092957" stop-opacity="0"/>
+              <stop offset="1" stop-color="#092957" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="2" fill="url(#titleLineLeft)"/>
+        </svg>
+      </span>
+      <span class="title-divider__star">★</span>
+      <span class="title-divider__line">
+        <svg viewBox="0 0 100 2" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="titleLineRight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#c6282d" stop-opacity="1"/>
+              <stop offset="1" stop-color="#c6282d" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="100" height="2" fill="url(#titleLineRight)"/>
+        </svg>
+      </span>
+    </div>
+
+    <p class="recipient-intro">This certificate is presented to</p>
+    <h2 class="recipient-name {{ name_class }}">
+      {{ (member_name or "Employee Name") | e }}
+    </h2>
+
+    <p class="course-intro">For successfully completing</p>
+    <p class="course-name {{ title_class }}">
+      <svg class="course-name__bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="coursePillGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#06234b"/>
+            <stop offset="1" stop-color="#123c70"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" fill="url(#coursePillGradient)"/>
+      </svg>
+      <span class="course-name__text">{{ (course_name or "Course Name") | e }}</span>
+    </p>
+  </section>
+
+  <footer class="certificate__footer">
+    <div class="signature-block">
+      <span class="signature-block__line" aria-hidden="true"></span>
+      <span class="footer-label">Authorised signatory</span>
+    </div>
+
+    <div class="completion-date">
+      <span class="footer-label">Completion date</span>
+      <strong>{{ (completion_date or "DD Month YYYY") | e }}</strong>
+    </div>
+  </footer>
+</main>
