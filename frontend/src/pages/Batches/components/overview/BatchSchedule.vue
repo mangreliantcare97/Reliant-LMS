@@ -63,8 +63,8 @@
 					{{ entry.date ? dayjs(entry.date).format('ddd, D MMM') : '' }}
 				</span>
 				<a
-					v-if="entry.url"
-					:href="entry.url"
+					v-if="safeUrl(entry.url)"
+					:href="safeUrl(entry.url)"
 					class="min-w-0 flex-1 truncate text-ink-gray-8 hover:underline"
 				>
 					{{ entry.title || entry.reference_docname }}
@@ -83,6 +83,7 @@ import { Button, createResource } from 'frappe-ui'
 import InfoTip from '@/components/InfoTip.vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from '@/utils/dayjs'
+import { safeUrl } from '@/utils/safeUrl'
 import { openBatchForm } from '@/composables/useBatchForms'
 import { injectBatchForm } from '@/pages/Batches/composables/useBatchForm'
 import OverviewEmptyTile from '@/pages/Batches/components/overview/OverviewEmptyTile.vue'
