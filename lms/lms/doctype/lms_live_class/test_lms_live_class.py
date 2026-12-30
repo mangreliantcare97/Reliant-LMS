@@ -36,10 +36,15 @@ class TestLMSLiveClass(BaseTestUtils):
 		mock_api.events.return_value.patch.return_value.execute.return_value = {}
 		mock_api.events.return_value.delete.return_value.execute.return_value = None
 
+		mock_account = MagicMock()
+		mock_account.google_calendar_id = "test-gcal-calendar-id"
+		mock_account.push_to_google_calendar = 1
+		mock_account.name = "Test Google Calendar"
+
 		cls.mock_api = mock_api
 		gcal_patcher = patch(
 			f"{GOOGLE_CALENDAR_MODULE}.get_google_calendar_object",
-			return_value=(mock_api, MagicMock()),
+			return_value=(mock_api, mock_account),
 		)
 		gcal_patcher.start()
 		cls.addClassCleanup(gcal_patcher.stop)

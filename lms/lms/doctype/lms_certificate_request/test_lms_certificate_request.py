@@ -103,11 +103,15 @@ class TestEvaluationCalendarEvents(BaseTestUtils):
 		self.google = MagicMock()
 		self.google.events.return_value.insert.side_effect = self._google_insert
 		self.google.events.return_value.get.return_value.execute.return_value = {"id": "gcal-1"}
+		self.google_account = MagicMock()
+		self.google_account.google_calendar_id = "eval-gcal-calendar-id"
+		self.google_account.push_to_google_calendar = 1
+		self.google_account.name = "Eval Google Calendar"
 		self.fail_for = None
 		for patcher in (
 			patch(
 				f"{GOOGLE_CALENDAR_MODULE}.get_google_calendar_object",
-				return_value=(self.google, MagicMock()),
+				return_value=(self.google, self.google_account),
 			),
 			patch.object(frappe.db, "commit"),
 		):
